@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-findeal-navy: #064A78;
+    --color-findeal-darknavy: #032F4F;
+    --color-findeal-orange: #F15A24;
+    --color-findeal-lightblue: #F4F8FC;
+    --color-findeal-lightgray: #F5F7FA;
+}
+
+.bg-findeal-navy { background-color: #064A78; }
+.bg-findeal-darknavy { background-color: #032F4F; }
+.bg-findeal-orange { background-color: #F15A24; }
+.bg-findeal-lightblue { background-color: #F4F8FC; }
+.bg-findeal-lightgray { background-color: #F5F7FA; }
+
+.text-findeal-navy { color: #064A78; }
+.text-findeal-darknavy { color: #032F4F; }
+.text-findeal-orange { color: #F15A24; }
+
+.border-findeal-navy { border-color: #064A78; }
+.border-findeal-orange { border-color: #F15A24; }
+
+.hover\:bg-findeal-orange-hover:hover { background-color: #D94814; }
+.hover\:bg-findeal-navy-hover:hover { background-color: #043659; }
