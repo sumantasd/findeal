@@ -22,4 +22,19 @@ class ApplicationStatusHistory extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function getOldStatusAttribute()
+    {
+        return $this->attributes['from_status'] ?? null;
+    }
+
+    public function getNewStatusAttribute()
+    {
+        return $this->attributes['to_status'] ?? null;
+    }
 }

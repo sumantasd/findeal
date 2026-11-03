@@ -25,10 +25,10 @@
                 <tbody class="divide-y divide-slate-100 font-medium text-[#172B45]">
                     @forelse($tasks as $t)
                     <tr class="hover:bg-slate-50">
-                        <td class="p-4 text-slate-500 font-mono font-bold">{{ $t->scheduled_at }}</td>
+                        <td class="p-4 text-slate-500 font-mono font-bold">{{ $t->scheduled_at ?? $t->follow_up_date }}</td>
                         <td class="p-4 font-bold text-[#064A78]">{{ $t->lead->full_name ?? 'Lead' }}</td>
-                        <td class="p-4 font-semibold text-slate-700">{{ $t->employee->user->name ?? 'Staff' }}</td>
-                        <td class="p-4 text-slate-700 max-w-xs truncate">{{ $t->notes }}</td>
+                        <td class="p-4 font-semibold text-slate-700">{{ $t->employee->user->name ?? $t->user->name ?? 'Staff' }}</td>
+                        <td class="p-4 text-slate-700 max-w-xs truncate">{{ $t->notes ?? $t->remarks }}</td>
                         <td class="p-4"><span class="px-2.5 py-1 rounded-md text-[10px] font-black uppercase bg-amber-50 text-amber-700">{{ $t->status }}</span></td>
                     </tr>
                     @empty

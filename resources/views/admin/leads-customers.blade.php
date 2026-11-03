@@ -26,8 +26,8 @@
                     @forelse($customers as $c)
                     <tr class="hover:bg-slate-50">
                         <td class="p-4 font-mono font-bold text-[#064A78]">CUST-{{ $c->id }}</td>
-                        <td class="p-4 font-bold text-[#172B45]">{{ $c->user->name ?? 'Customer' }}</td>
-                        <td class="p-4 text-slate-600">{{ $c->user->email }}</td>
+                        <td class="p-4 font-bold text-[#172B45]">{{ $c->user?->name ?? 'Customer' }}</td>
+                        <td class="p-4 text-slate-600">{{ $c->user?->email ?? 'N/A' }}</td>
                         <td class="p-4 font-mono font-bold">{{ $c->pan_number ?? 'N/A' }}</td>
                         <td class="p-4 text-slate-700">{{ $c->city ?? 'N/A' }}</td>
                     </tr>

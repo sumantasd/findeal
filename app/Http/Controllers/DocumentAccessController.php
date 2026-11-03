@@ -61,4 +61,23 @@ class DocumentAccessController extends Controller
 
         return Storage::disk('local')->download($doc->file_path, $doc->document_name);
     }
+
+    public function downloadPartnerKycDocument($id, Request $request)
+    {
+        $kyc = PartnerKyc::findOrFail($id);
+        $user = Auth::user();
+
+        if ($user->isPartner() && $kyc->partner_id !== $user->partner?->id) {
+            abort(403, 'Unauthorized access to partner KYC document.');
+        }
+
+        $type = $request->query('type', 'pan_file');
+        $path = $kyc->$type;
+
+        if (!$path || !Storage::disk('local')->exists($path)) {
+            abort(404, 'File not found on secure storage.');
+        }
+
+        return Storage::disk('local')->download($path);
+    }
 }

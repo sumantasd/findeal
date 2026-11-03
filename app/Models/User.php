@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -33,6 +34,12 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Status checks
+    public function getIsActiveAttribute(): bool
+    {
+        return $this->status === 'active';
     }
 
     // Role checks
@@ -101,6 +108,25 @@ class User extends Authenticatable
                 return true;
             }
         }
+
+        if ($this->role) {
+            $primaryRole = Role::where('name', $this->role)->first();
+            if ($primaryRole && $primaryRole->permissions()->where('name', $permissionName)->exists()) {
+                return true;
+            }
+        }
+
         return false;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        if ($this->isAdmin() || $this->isSuperAdmin()) {
+            $url = route('admin.password.reset', ['token' => $token, 'email' => $this->getEmailForPasswordReset()]);
+        } else {
+            $url = url('/reset-password/' . $token . '?email=' . urlencode($this->getEmailForPasswordReset()));
+        }
+
+        $this->notify(new \App\Notifications\AdminResetPasswordNotification($url));
     }
 }

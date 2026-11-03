@@ -56,13 +56,13 @@
                     <input type="password" name="password_confirmation" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold">
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-xl gradient-emerald text-white font-extrabold text-sm shadow-md hover:shadow-lg transition">
-                    Create Account & Continue
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-[#F4511E] hover:bg-[#D84315] active:bg-[#BF360C] text-white font-extrabold text-sm shadow-md hover:shadow-lg transition-all focus:outline-none focus:ring-4 focus:ring-[#F4511E]/30 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2">
+                    <span>Create Account & Continue</span>
                 </button>
             </form>
 
             <div class="mt-6 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
-                Already registered? <a href="{{ route('login') }}" class="font-bold text-emerald-600 hover:underline">Sign In</a>
+                Already registered? <a href="{{ route('login') }}" class="font-bold text-[#F4511E] hover:underline">Sign In</a>
             </div>
         </div>
     </div>

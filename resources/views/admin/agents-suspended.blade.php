@@ -26,8 +26,8 @@
                     @forelse($suspendedAgents as $agent)
                     <tr class="hover:bg-slate-50">
                         <td class="p-4 font-mono font-bold text-slate-500">{{ $agent->dsa_code ?? 'DSA-'.$agent->id }}</td>
-                        <td class="p-4 font-bold text-[#172B45]">{{ $agent->user->name ?? 'Agent' }}</td>
-                        <td class="p-4 text-slate-600">{{ $agent->user->email }}</td>
+                        <td class="p-4 font-bold text-[#172B45]">{{ $agent->user?->name ?? 'Agent' }}</td>
+                        <td class="p-4 text-slate-600">{{ $agent->user?->email ?? 'N/A' }}</td>
                         <td class="p-4"><span class="px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-extrabold text-[10px]">Suspended</span></td>
                         <td class="p-4 text-right">
                             <form action="{{ route('admin.agents.status', $agent->id) }}" method="POST" class="inline-block">

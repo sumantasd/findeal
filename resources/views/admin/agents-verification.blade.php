@@ -24,8 +24,8 @@
                 <tbody class="divide-y divide-slate-100 font-medium text-[#172B45]">
                     @forelse($pendingAgents as $agent)
                     <tr class="hover:bg-slate-50">
-                        <td class="p-4 font-bold text-[#064A78]">{{ $agent->user->name ?? 'Applicant' }}</td>
-                        <td class="p-4">{{ $agent->user->email }} | {{ $agent->user->phone ?? 'N/A' }}</td>
+                        <td class="p-4 font-bold text-[#064A78]">{{ $agent->user?->name ?? 'Applicant' }}</td>
+                        <td class="p-4">{{ $agent->user?->email ?? 'N/A' }} | {{ $agent->user?->phone ?? 'N/A' }}</td>
                         <td class="p-4 text-slate-500 font-mono">{{ $agent->created_at->format('Y-m-d') }}</td>
                         <td class="p-4">
                             <form action="{{ route('admin.agents.status', $agent->id) }}" method="POST" class="inline-block">

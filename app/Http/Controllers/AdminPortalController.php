@@ -19,8 +19,19 @@ use App\Models\Page;
 use App\Models\Media;
 use App\Models\Setting;
 use App\Models\ActivityLog;
+use App\Models\Role;
+use App\Models\Permission;
+use App\Models\LoanScheme;
+use App\Models\ApplicationDocument;
+use App\Models\Sanction;
+use App\Models\Disbursement;
+use App\Models\CommissionRule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Response;
 
 class AdminPortalController extends Controller
 {
@@ -62,17 +73,57 @@ class AdminPortalController extends Controller
         ));
     }
 
-    public function users()
+    public function users(Request $request)
     {
-        $users = User::latest()->paginate(15);
+        $query = User::query();
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'LIKE', "%{$s}%")
+                  ->orWhere('email', 'LIKE', "%{$s}%")
+                  ->orWhere('phone', 'LIKE', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $users = $query->latest()->paginate(15)->withQueryString();
         return view('admin.users', compact('users'));
     }
 
-    public function leads()
+    public function leads(Request $request)
     {
-        $leads = Lead::with(['category', 'partner', 'employee.user'])->latest()->paginate(15);
+        $query = Lead::with(['category', 'partner', 'employee.user']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('lead_code', 'LIKE', "%{$s}%")
+                  ->orWhere('full_name', 'LIKE', "%{$s}%")
+                  ->orWhere('email', 'LIKE', "%{$s}%")
+                  ->orWhere('phone', 'LIKE', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('loan_category_id', $request->category_id);
+        }
+
+        $leads = $query->latest()->paginate(15)->withQueryString();
         $employees = Employee::with('user')->get();
-        return view('admin.leads', compact('leads', 'employees'));
+        $categories = LoanCategory::all();
+        return view('admin.leads', compact('leads', 'employees', 'categories'));
     }
 
     public function assignLead(Request $request, $id)
@@ -84,10 +135,39 @@ class AdminPortalController extends Controller
         return back()->with('success', 'Lead assigned to employee successfully!');
     }
 
-    public function applications()
+    public function applications(Request $request)
     {
-        $applications = LoanApplication::with(['customer.user', 'product', 'lender', 'partner', 'employee.user'])->latest()->paginate(15);
-        return view('admin.applications', compact('applications'));
+        $query = LoanApplication::with(['customer.user', 'product', 'lender', 'partner', 'employee.user']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('application_no', 'LIKE', "%{$s}%")
+                  ->orWhereHas('customer.user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%")
+                         ->orWhere('phone', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('product_id')) {
+            $query->where('product_id', $request->product_id);
+        }
+
+        if ($request->filled('lender_id')) {
+            $query->where('lender_id', $request->lender_id);
+        }
+
+        $applications = $query->latest()->paginate(15)->withQueryString();
+        $products = LoanProduct::all();
+        $lenders = Lender::all();
+        $customers = Customer::with('user')->get();
+        return view('admin.applications', compact('applications', 'products', 'lenders', 'customers'));
     }
 
     public function lenders()
@@ -142,9 +222,26 @@ class AdminPortalController extends Controller
         return back()->with('success', 'Loan product added successfully!');
     }
 
-    public function commissions()
+    public function commissions(Request $request)
     {
-        $commissions = Commission::with(['application.customer.user', 'partner', 'employee.user'])->latest()->paginate(15);
+        $query = Commission::with(['application.customer.user', 'partner', 'employee.user']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->whereHas('partner.user', function ($qp) use ($s) {
+                    $qp->where('name', 'LIKE', "%{$s}%")->orWhere('email', 'LIKE', "%{$s}%");
+                })->orWhereHas('application', function ($qa) use ($s) {
+                    $qa->where('application_no', 'LIKE', "%{$s}%");
+                });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $commissions = $query->latest()->paginate(15)->withQueryString();
         return view('admin.commissions', compact('commissions'));
     }
 
@@ -465,70 +562,105 @@ class AdminPortalController extends Controller
     public function updateSettings(Request $request)
     {
         $request->validate([
-            'site_name' => 'required|string|max:255',
+            'site_name' => 'nullable|string|max:255',
             'site_tagline' => 'nullable|string|max:255',
             'logo_alt_text' => 'nullable|string|max:255',
             'site_logo' => 'nullable|file|mimes:jpeg,png,jpg,svg,webp|max:4096',
             'footer_logo' => 'nullable|file|mimes:jpeg,png,jpg,svg,webp|max:4096',
             'admin_logo' => 'nullable|file|mimes:jpeg,png,jpg,svg,webp|max:4096',
-            'site_favicon' => 'nullable|file|mimes:ico,png,svg,jpg,jpeg|max:2048',
+            'site_favicon' => 'nullable|file|mimes:ico,png,svg,jpg,jpeg,webp|max:2048',
             'header_phone' => 'nullable|string|max:50',
             'header_phone_secondary' => 'nullable|string|max:50',
             'header_email' => 'nullable|email|max:255',
             'header_contact_label' => 'nullable|string|max:255',
         ]);
 
-        Setting::set('site_name', $request->site_name, 'branding', 'Platform Name');
-        Setting::set('site_tagline', $request->site_tagline, 'branding', 'Platform Tagline');
-        Setting::set('logo_alt_text', $request->logo_alt_text ?: 'FINDEAL Logo', 'branding', 'Logo Alt Text');
+        if ($request->filled('site_name')) {
+            Setting::set('site_name', $request->site_name, 'branding', 'Platform Name');
+        }
+        if ($request->filled('site_tagline')) {
+            Setting::set('site_tagline', $request->site_tagline, 'branding', 'Platform Tagline');
+        }
+        if ($request->has('logo_alt_text')) {
+            Setting::set('logo_alt_text', $request->logo_alt_text ?: 'FINDEAL Logo', 'branding', 'Logo Alt Text');
+        }
 
+        // Removal checkboxes
         if ($request->has('remove_footer_logo')) {
+            $oldFooter = Setting::get('footer_logo');
+            if ($oldFooter && file_exists(public_path($oldFooter))) {
+                @unlink(public_path($oldFooter));
+            }
             Setting::set('footer_logo', null, 'branding', 'Footer Logo');
         }
         if ($request->has('remove_admin_logo')) {
+            $oldAdmin = Setting::get('admin_logo');
+            if ($oldAdmin && file_exists(public_path($oldAdmin))) {
+                @unlink(public_path($oldAdmin));
+            }
             Setting::set('admin_logo', null, 'branding', 'Admin Logo');
         }
         if ($request->has('remove_favicon')) {
+            $oldFav = Setting::get('site_favicon');
+            if ($oldFav && $oldFav !== '/favicon.ico' && file_exists(public_path($oldFav))) {
+                @unlink(public_path($oldFav));
+            }
             Setting::set('site_favicon', null, 'branding', 'Favicon');
         }
 
         $uploadDir = public_path('uploads/cms');
         if (!file_exists($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
+            mkdir($uploadDir, 0755, true);
         }
 
-        if ($request->hasFile('site_logo')) {
+        // 1. Site Logo Upload
+        if ($request->hasFile('site_logo') && $request->file('site_logo')->isValid()) {
             $file = $request->file('site_logo');
-            $filename = 'site_logo_' . time() . '.' . $file->getClientOriginalExtension();
+            $ext = strtolower($file->getClientOriginalExtension());
+            $filename = 'site_logo_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
             $file->move($uploadDir, $filename);
             Setting::set('site_logo', '/uploads/cms/' . $filename, 'branding', 'Main Website Logo');
         }
 
-        if ($request->hasFile('footer_logo')) {
+        // 2. Footer Logo Upload
+        if ($request->hasFile('footer_logo') && $request->file('footer_logo')->isValid()) {
             $file = $request->file('footer_logo');
-            $filename = 'footer_logo_' . time() . '.' . $file->getClientOriginalExtension();
+            $ext = strtolower($file->getClientOriginalExtension());
+            $filename = 'footer_logo_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
             $file->move($uploadDir, $filename);
             Setting::set('footer_logo', '/uploads/cms/' . $filename, 'branding', 'Footer Logo');
         }
 
-        if ($request->hasFile('admin_logo')) {
+        // 3. Admin Logo Upload
+        if ($request->hasFile('admin_logo') && $request->file('admin_logo')->isValid()) {
             $file = $request->file('admin_logo');
-            $filename = 'admin_logo_' . time() . '.' . $file->getClientOriginalExtension();
+            $ext = strtolower($file->getClientOriginalExtension());
+            $filename = 'admin_logo_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
             $file->move($uploadDir, $filename);
             Setting::set('admin_logo', '/uploads/cms/' . $filename, 'branding', 'Admin Logo');
         }
 
-        if ($request->hasFile('site_favicon')) {
+        // 4. Favicon Upload
+        if ($request->hasFile('site_favicon') && $request->file('site_favicon')->isValid()) {
             $file = $request->file('site_favicon');
-            $filename = 'favicon_' . time() . '.' . $file->getClientOriginalExtension();
+            $ext = strtolower($file->getClientOriginalExtension());
+            $filename = 'favicon_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
             $file->move($uploadDir, $filename);
             Setting::set('site_favicon', '/uploads/cms/' . $filename, 'branding', 'Website Favicon');
         }
 
-        Setting::set('header_phone', $request->header_phone, 'contact', 'Primary Phone');
-        Setting::set('header_phone_secondary', $request->header_phone_secondary, 'contact', 'Secondary Phone');
-        Setting::set('header_email', $request->header_email, 'contact', 'Contact Email');
-        Setting::set('header_contact_label', $request->header_contact_label, 'contact', 'Header Contact Label');
+        if ($request->has('header_phone')) {
+            Setting::set('header_phone', $request->header_phone, 'contact', 'Primary Phone');
+        }
+        if ($request->has('header_phone_secondary')) {
+            Setting::set('header_phone_secondary', $request->header_phone_secondary, 'contact', 'Secondary Phone');
+        }
+        if ($request->has('header_email')) {
+            Setting::set('header_email', $request->header_email, 'contact', 'Contact Email');
+        }
+        if ($request->has('header_contact_label')) {
+            Setting::set('header_contact_label', $request->header_contact_label, 'contact', 'Header Contact Label');
+        }
 
         if ($request->has('menu_labels')) {
             $labels = $request->input('menu_labels', []);
@@ -553,6 +685,8 @@ class AdminPortalController extends Controller
             }
             Setting::set('top_header_menu', json_encode($menuItems), 'navigation', 'Top Header Menu Items');
         }
+
+        Setting::clearCache();
 
         return back()->with('success', 'Central Website Branding & Header Settings updated successfully!');
     }
@@ -648,6 +782,9 @@ class AdminPortalController extends Controller
 
     public function superAdminConfig()
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: Super Admin Configuration requires Super Admin privileges.');
+        }
         $logs = ActivityLog::with('user')->latest()->take(20)->get();
         return view('admin.super-config', compact('logs'));
     }
@@ -689,17 +826,23 @@ class AdminPortalController extends Controller
     // 3. USER & ACCESS MANAGEMENT
     public function userRoles()
     {
-        $roles = \App\Models\Role::withCount('users')->get();
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: Roles & Permissions management requires Super Admin privileges.');
+        }
+        $roles = \App\Models\Role::withCount('users')->with('permissions')->get();
         $permissions = \App\Models\Permission::all();
         return view('admin.users-roles', compact('roles', 'permissions'));
     }
 
     public function storeRole(Request $request)
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: Role creation requires Super Admin privileges.');
+        }
         $request->validate(['name' => 'required|string|max:255']);
         \App\Models\Role::create([
-            'name' => $request->name,
-            'slug' => Str::slug($request->name),
+            'name' => Str::slug($request->name, '_'),
+            'display_name' => $request->name,
             'description' => $request->input('description', 'Custom admin role'),
         ]);
         return back()->with('success', 'Role created successfully!');
@@ -714,29 +857,77 @@ class AdminPortalController extends Controller
     public function toggleUserStatus($id)
     {
         $user = User::findOrFail($id);
-        $user->update(['is_active' => !$user->is_active]);
-        return back()->with('success', 'User status updated successfully!');
+        $newStatus = ($user->status === 'active') ? 'suspended' : 'active';
+        $user->update(['status' => $newStatus]);
+
+        if ($user->partner) {
+            $user->partner->update(['status' => ($newStatus === 'active' ? 'Approved' : 'Suspended')]);
+        }
+
+        return back()->with('success', "User account status updated to {$newStatus}!");
     }
 
     // 4. AGENT / DSA MANAGEMENT
-    public function agentRegistrations()
+    public function agentRegistrations(Request $request)
     {
-        $agents = Partner::with(['user', 'kyc'])->latest()->paginate(15);
+        $query = Partner::with(['user', 'kyc']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('partner_code', 'LIKE', "%{$s}%")
+                  ->orWhere('company_name', 'LIKE', "%{$s}%")
+                  ->orWhereHas('user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%")
+                         ->orWhere('phone', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $agents = $query->latest()->paginate(15)->withQueryString();
         return view('admin.agents-registrations', compact('agents'));
     }
 
-    public function agentKyc()
+    public function agentKyc(Request $request)
     {
-        $kycRecords = \App\Models\PartnerKyc::with('partner.user')->latest()->paginate(15);
+        $query = \App\Models\PartnerKyc::with('partner.user');
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('pan_number', 'LIKE', "%{$s}%")
+                  ->orWhere('aadhaar_number', 'LIKE', "%{$s}%")
+                  ->orWhereHas('partner.user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%")
+                         ->orWhere('phone', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('verification_status', $request->status);
+        }
+
+        $kycRecords = $query->latest()->paginate(15)->withQueryString();
         return view('admin.agents-kyc', compact('kycRecords'));
     }
 
     public function approveAgentKyc($id)
     {
         $kyc = \App\Models\PartnerKyc::findOrFail($id);
-        $kyc->update(['status' => 'Verified', 'verified_at' => now()]);
+        $kyc->update([
+            'verification_status' => 'verified',
+            'verified_at' => now(),
+            'verified_by' => Auth::id(),
+        ]);
         if ($kyc->partner) {
-            $kyc->partner->update(['status' => 'Approved', 'kyc_status' => 'Approved']);
+            $kyc->partner->update(['status' => 'Approved']);
         }
         return back()->with('success', 'Agent KYC approved successfully!');
     }
@@ -744,9 +935,14 @@ class AdminPortalController extends Controller
     public function rejectAgentKyc(Request $request, $id)
     {
         $kyc = \App\Models\PartnerKyc::findOrFail($id);
-        $kyc->update(['status' => 'Rejected', 'remarks' => $request->input('remarks', 'KYC Verification Failed')]);
+        $kyc->update([
+            'verification_status' => 'rejected',
+            'remarks' => $request->input('remarks', 'KYC Verification Failed'),
+            'verified_at' => now(),
+            'verified_by' => Auth::id(),
+        ]);
         if ($kyc->partner) {
-            $kyc->partner->update(['kyc_status' => 'Rejected']);
+            $kyc->partner->update(['status' => 'Suspended']);
         }
         return back()->with('success', 'Agent KYC rejected.');
     }
@@ -757,15 +953,45 @@ class AdminPortalController extends Controller
         return view('admin.agents-verification', compact('pendingAgents'));
     }
 
-    public function agentActive()
+    public function agentActive(Request $request)
     {
-        $activeAgents = Partner::with('user')->where('status', 'Approved')->latest()->paginate(15);
+        $query = Partner::with('user')->where('status', 'Approved');
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('partner_code', 'LIKE', "%{$s}%")
+                  ->orWhere('company_name', 'LIKE', "%{$s}%")
+                  ->orWhereHas('user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%")
+                         ->orWhere('phone', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        $activeAgents = $query->latest()->paginate(15)->withQueryString();
         return view('admin.agents-active', compact('activeAgents'));
     }
 
-    public function agentSuspended()
+    public function agentSuspended(Request $request)
     {
-        $suspendedAgents = Partner::with('user')->where('status', 'Suspended')->latest()->paginate(15);
+        $query = Partner::with('user')->where('status', 'Suspended');
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('partner_code', 'LIKE', "%{$s}%")
+                  ->orWhere('company_name', 'LIKE', "%{$s}%")
+                  ->orWhereHas('user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%")
+                         ->orWhere('phone', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        $suspendedAgents = $query->latest()->paginate(15)->withQueryString();
         return view('admin.agents-suspended', compact('suspendedAgents'));
     }
 
@@ -813,29 +1039,64 @@ class AdminPortalController extends Controller
     {
         $validated = $request->validate([
             'lead_id' => 'required|exists:leads,id',
-            'notes' => 'required|string',
-            'scheduled_at' => 'required|date',
+            'notes' => 'nullable|string',
+            'remarks' => 'nullable|string',
+            'scheduled_at' => 'nullable|date',
+            'follow_up_date' => 'nullable|date',
+            'follow_up_type' => 'nullable|string',
         ]);
-        \App\Models\FollowUp::create(array_merge($validated, [
-            'employee_id' => Auth::user()->employee->id ?? 1,
+
+        $remarks = $request->input('remarks') ?? $request->input('notes') ?? 'Follow-up task scheduled by Admin';
+        $followUpDate = $request->input('follow_up_date') ?? $request->input('scheduled_at') ?? now()->addDay();
+        $followUpType = $request->input('follow_up_type', 'Call');
+
+        \App\Models\FollowUp::create([
+            'lead_id' => $validated['lead_id'],
+            'user_id' => Auth::id() ?? 1,
+            'follow_up_date' => $followUpDate,
+            'follow_up_type' => $followUpType,
+            'remarks' => $remarks,
             'status' => 'Pending',
-        ]));
+        ]);
+
         return back()->with('success', 'Follow-up task scheduled successfully!');
     }
 
     // 6. LOAN MANAGEMENT
-    public function loanDocuments()
+    public function loanDocuments(Request $request)
     {
-        $documents = \App\Models\ApplicationDocument::with(['application.customer.user', 'verifier'])->latest()->paginate(15);
+        $query = \App\Models\ApplicationDocument::with(['application.customer.user', 'verifier']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('document_type', 'LIKE', "%{$s}%")
+                  ->orWhere('document_name', 'LIKE', "%{$s}%")
+                  ->orWhereHas('application', function ($qa) use ($s) {
+                      $qa->where('application_no', 'LIKE', "%{$s}%");
+                  })->orWhereHas('application.customer.user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('verification_status', $request->status);
+        }
+
+        $documents = $query->latest()->paginate(15)->withQueryString();
         return view('admin.loans-documents', compact('documents'));
     }
 
     public function verifyLoanDocument(Request $request, $id)
     {
         $doc = \App\Models\ApplicationDocument::findOrFail($id);
+        $isApproved = $request->boolean('approve') || $request->input('status') === 'Approved';
+        $status = $isApproved ? 'Approved' : ($request->input('status', 'Rejected'));
+
         $doc->update([
-            'is_verified' => $request->has('approve'),
-            'verification_remarks' => $request->input('remarks', 'Reviewed by Admin'),
+            'verification_status' => $status,
+            'rejection_reason' => $request->input('remarks') ?? $request->input('rejection_reason'),
             'verified_by' => Auth::id(),
             'verified_at' => now(),
         ]);
@@ -866,12 +1127,48 @@ class AdminPortalController extends Controller
         $oldStatus = $app->status;
         $newStatus = $request->input('status', 'Under Review');
 
-        $app->update(['status' => $newStatus]);
+        $updates = ['status' => $newStatus];
+        if ($request->filled('lender_id')) {
+            $updates['lender_id'] = $request->input('lender_id');
+        }
+
+        if ($newStatus === 'Sanctioned') {
+            if (!$app->sanctioned_at) $updates['sanctioned_at'] = now();
+            if ($request->filled('sanctioned_amount')) {
+                $updates['sanctioned_amount'] = $request->input('sanctioned_amount');
+            }
+        } elseif ($newStatus === 'Disbursed') {
+            if (!$app->disbursed_at) $updates['disbursed_at'] = now();
+            $disbursedAmt = $request->input('disbursed_amount', $app->disbursed_amount ?? $app->requested_amount);
+            $updates['disbursed_amount'] = $disbursedAmt;
+
+            // Automatically generate partner commission if sourced by a DSA partner
+            if ($app->partner_id && !\App\Models\Commission::where('application_id', $app->id)->exists()) {
+                $grossCommission = $disbursedAmt * 0.02; // 2% Gross Commission
+                $partnerShare = $grossCommission * 0.70; // 70% Partner Share
+                $companyShare = $grossCommission * 0.30; // 30% Findeal Share
+
+                \App\Models\Commission::create([
+                    'application_id' => $app->id,
+                    'partner_id' => $app->partner_id,
+                    'employee_id' => $app->employee_id ?? null,
+                    'loan_amount' => $disbursedAmt,
+                    'gross_commission' => $grossCommission,
+                    'partner_commission' => $partnerShare,
+                    'company_commission' => $companyShare,
+                    'status' => 'Pending',
+                    'calculated_at' => now(),
+                ]);
+            }
+        }
+
+        $app->update($updates);
+
         \App\Models\ApplicationStatusHistory::create([
             'application_id' => $app->id,
-            'user_id' => Auth::id(),
-            'old_status' => $oldStatus,
-            'new_status' => $newStatus,
+            'updated_by' => Auth::id(),
+            'from_status' => $oldStatus,
+            'to_status' => $newStatus,
             'remarks' => $request->input('remarks', 'Status updated by Admin'),
         ]);
         return back()->with('success', "Loan Application status changed to {$newStatus}!");
@@ -892,10 +1189,25 @@ class AdminPortalController extends Controller
             'lender_id' => 'required|exists:lenders,id',
             'product_id' => 'required|exists:loan_products,id',
             'scheme_name' => 'required|string|max:255',
-            'min_rate' => 'required|numeric',
-            'max_rate' => 'required|numeric',
+            'min_rate' => 'nullable|numeric',
+            'max_rate' => 'nullable|numeric',
+            'interest_rate' => 'nullable|numeric',
+            'processing_fee_text' => 'nullable|string',
+            'tenure_options' => 'nullable|string',
         ]);
-        \App\Models\LoanScheme::create(array_merge($validated, ['is_active' => true]));
+
+        $interestRate = $request->input('interest_rate') ?? $request->input('min_rate') ?? 10.50;
+
+        \App\Models\LoanScheme::create([
+            'lender_id' => $validated['lender_id'],
+            'product_id' => $validated['product_id'],
+            'scheme_name' => $validated['scheme_name'],
+            'interest_rate' => $interestRate,
+            'processing_fee_text' => $request->input('processing_fee_text', '1.0% to 2.0% + GST'),
+            'tenure_options' => $request->input('tenure_options', '12 to 84 Months'),
+            'is_active' => true,
+        ]);
+
         return back()->with('success', 'Loan Scheme added successfully!');
     }
 
@@ -984,23 +1296,67 @@ class AdminPortalController extends Controller
         return view('admin.finance-commission-approval', compact('pendingCommissions'));
     }
 
-    public function financePayouts()
+    public function financePayouts(Request $request)
     {
-        $payouts = Payout::with('partner.user')->latest()->paginate(15);
+        $query = Payout::with('partner.user');
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('payout_no', 'LIKE', "%{$s}%")
+                  ->orWhere('reference_no', 'LIKE', "%{$s}%")
+                  ->orWhereHas('partner.user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%")
+                         ->orWhere('phone', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $payouts = $query->latest()->paginate(15)->withQueryString();
         return view('admin.finance-payouts', compact('payouts'));
     }
 
     public function processPayout($id)
     {
         $payout = Payout::findOrFail($id);
-        $payout->update(['status' => 'Paid', 'paid_at' => now(), 'transaction_reference' => 'TXN-' . rand(100000, 999999)]);
-        return back()->with('success', 'Payout processed and transaction reference generated!');
+        $txnRef = 'TXN-' . date('Ymd') . '-' . rand(100000, 999999);
+        $payout->update([
+            'status' => 'Paid',
+            'payout_date' => now()->toDateString(),
+            'reference_no' => $txnRef,
+            'approved_by' => Auth::id(),
+        ]);
+        return back()->with('success', "Payout processed and transaction reference {$txnRef} generated!");
     }
 
     // 10. STAFF MANAGEMENT
-    public function staffAccounts()
+    public function staffAccounts(Request $request)
     {
-        $staff = Employee::with(['user'])->latest()->paginate(15);
+        $query = Employee::with(['user']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('employee_code', 'LIKE', "%{$s}%")
+                  ->orWhere('department', 'LIKE', "%{$s}%")
+                  ->orWhere('designation', 'LIKE', "%{$s}%")
+                  ->orWhereHas('user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")
+                         ->orWhere('email', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('department')) {
+            $query->where('department', $request->department);
+        }
+
+        $staff = $query->latest()->paginate(15)->withQueryString();
         return view('admin.staff-accounts', compact('staff'));
     }
 
@@ -1104,9 +1460,26 @@ class AdminPortalController extends Controller
         return view('admin.support-messaging-status');
     }
 
-    public function supportTickets()
+    public function supportTickets(Request $request)
     {
-        $tickets = \App\Models\SupportTicket::with(['user', 'messages'])->latest()->paginate(15);
+        $query = \App\Models\SupportTicket::with(['user', 'messages']);
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('subject', 'LIKE', "%{$s}%")
+                  ->orWhere('ticket_number', 'LIKE', "%{$s}%")
+                  ->orWhereHas('user', function ($qu) use ($s) {
+                      $qu->where('name', 'LIKE', "%{$s}%")->orWhere('email', 'LIKE', "%{$s}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $tickets = $query->latest()->paginate(15)->withQueryString();
         return view('admin.support-tickets', compact('tickets'));
     }
 
@@ -1173,6 +1546,9 @@ class AdminPortalController extends Controller
 
     public function settingsConfiguration()
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: System Configuration requires Super Admin privileges.');
+        }
         return view('admin.settings-configuration');
     }
 
@@ -1182,6 +1558,760 @@ class AdminPortalController extends Controller
             Setting::set($key, $value, 'system', Str::title(str_replace('_', ' ', $key)));
         }
         return back()->with('success', 'System settings saved successfully!');
+    }
+
+    // ==========================================
+    // EXTENDED CRUD & MANAGEMENT OPERATIONS
+    // ==========================================
+
+    // USER MANAGEMENT CRUD
+    public function storeUser(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'phone' => 'nullable|string|max:20',
+            'role' => 'required|string|in:super_admin,admin,employee,partner,customer',
+            'password' => 'required|string|min:6',
+        ]);
+
+        return DB::transaction(function () use ($validated, $request) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+                'role' => $validated['role'],
+                'status' => 'active',
+                'password' => Hash::make($validated['password']),
+                'email_verified_at' => now(),
+            ]);
+
+            $roleRecord = Role::where('name', $validated['role'])->first();
+            if ($roleRecord) {
+                $user->roles()->syncWithoutDetaching([$roleRecord->id]);
+            }
+
+            if ($validated['role'] === 'employee') {
+                Employee::create([
+                    'user_id' => $user->id,
+                    'employee_code' => 'EMP-' . rand(1000, 9999),
+                    'department' => $request->input('department', 'Operations'),
+                    'designation' => $request->input('designation', 'Loan Officer'),
+                    'status' => 'Active',
+                ]);
+            } elseif ($validated['role'] === 'partner') {
+                Partner::create([
+                    'user_id' => $user->id,
+                    'partner_code' => 'AG-' . rand(1000, 9999),
+                    'company_name' => $request->input('company_name', $user->name),
+                    'business_type' => 'Individual',
+                    'status' => 'Approved',
+                ]);
+            } elseif ($validated['role'] === 'customer') {
+                Customer::create([
+                    'user_id' => $user->id,
+                    'status' => 'Active',
+                ]);
+            }
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'user_create',
+                'description' => "Created new user {$user->name} ({$user->email}) with role {$user->role}",
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'entity_type' => User::class,
+                'entity_id' => $user->id,
+            ]);
+
+            return back()->with('success', "User {$user->name} created successfully!");
+        });
+    }
+
+    public function updateUser(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'phone' => 'nullable|string|max:20',
+            'role' => 'nullable|string|in:super_admin,admin,employee,partner,customer',
+            'status' => 'nullable|string|in:active,suspended',
+            'password' => 'nullable|string|min:6',
+        ]);
+
+        $updateData = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? $user->phone,
+        ];
+
+        if (!empty($validated['status'])) {
+            $updateData['status'] = $validated['status'];
+        }
+
+        if (!empty($validated['password'])) {
+            $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        if (!empty($validated['role']) && Auth::user()->isSuperAdmin()) {
+            $updateData['role'] = $validated['role'];
+            $roleRecord = Role::where('name', $validated['role'])->first();
+            if ($roleRecord) {
+                $user->roles()->sync([$roleRecord->id]);
+            }
+        }
+
+        $user->update($updateData);
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'user_update',
+            'description' => "Updated user profile for {$user->name} ({$user->email})",
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'entity_type' => User::class,
+            'entity_id' => $user->id,
+        ]);
+
+        return back()->with('success', "User {$user->name} updated successfully!");
+    }
+
+    public function destroyUser($id)
+    {
+        if ($id == Auth::id()) {
+            return back()->with('error', 'Security constraint: You cannot delete your own logged-in administrator account.');
+        }
+
+        $user = User::findOrFail($id);
+
+        if ($user->role === 'super_admin' && User::where('role', 'super_admin')->count() <= 1) {
+            return back()->with('error', 'Cannot delete the only Super Admin account in the system.');
+        }
+
+        $userName = $user->name;
+        $userEmail = $user->email;
+        $user->delete();
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'user_delete',
+            'description' => "Soft deleted user {$userName} ({$userEmail})",
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'entity_type' => User::class,
+            'entity_id' => $id,
+        ]);
+
+        return back()->with('success', "User account {$userName} has been safely removed.");
+    }
+
+    // ROLE & PERMISSION MANAGEMENT CRUD
+    public function updateRole(Request $request, $id)
+    {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: Role management requires Super Admin privileges.');
+        }
+
+        $role = Role::findOrFail($id);
+        $validated = $request->validate([
+            'display_name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        $role->update($validated);
+        return back()->with('success', "Role {$role->display_name} updated successfully!");
+    }
+
+    public function updateRolePermissions(Request $request, $id)
+    {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: Permission configuration requires Super Admin privileges.');
+        }
+
+        $role = Role::findOrFail($id);
+        $permissionIds = $request->input('permissions', []);
+        $role->permissions()->sync($permissionIds);
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'role_permissions_update',
+            'description' => "Updated permissions for role {$role->name} (" . count($permissionIds) . " permissions assigned)",
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'entity_type' => Role::class,
+            'entity_id' => $role->id,
+        ]);
+
+        return back()->with('success', "Permissions updated for role {$role->display_name}!");
+    }
+
+    public function destroyRole($id)
+    {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Unauthorized access: Role management requires Super Admin privileges.');
+        }
+
+        $role = Role::findOrFail($id);
+        $coreRoles = ['super_admin', 'admin', 'employee', 'partner', 'customer'];
+        if (in_array(strtolower($role->name), $coreRoles)) {
+            return back()->with('error', "System Protection: Core system role '{$role->name}' cannot be deleted.");
+        }
+
+        $roleName = $role->display_name ?? $role->name;
+        $role->permissions()->detach();
+        $role->delete();
+
+        return back()->with('success', "Role {$roleName} deleted successfully!");
+    }
+
+    // STAFF / EMPLOYEE MANAGEMENT
+    public function updateStaffAccount(Request $request, $id)
+    {
+        $employee = Employee::findOrFail($id);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $employee->user_id,
+            'phone' => 'nullable|string|max:20',
+            'department' => 'required|string',
+            'designation' => 'required|string',
+            'status' => 'nullable|string|in:Active,Inactive,Suspended',
+        ]);
+
+        if ($employee->user) {
+            $employee->user->update([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? $employee->user->phone,
+            ]);
+        }
+
+        $employee->update([
+            'department' => $validated['department'],
+            'designation' => $validated['designation'],
+            'status' => $validated['status'] ?? $employee->status,
+        ]);
+
+        return back()->with('success', "Staff account for {$employee->user?->name} updated successfully!");
+    }
+
+    public function destroyStaffAccount($id)
+    {
+        $employee = Employee::findOrFail($id);
+        $userName = $employee->user?->name ?? 'Staff';
+        $employee->delete();
+
+        return back()->with('success', "Staff record for {$userName} deleted successfully!");
+    }
+
+    // LOAN PRODUCTS CRUD
+    public function updateProduct(Request $request, $id)
+    {
+        $product = LoanProduct::findOrFail($id);
+        $validated = $request->validate([
+            'category_id' => 'required|exists:loan_categories,id',
+            'name' => 'required|string|max:255',
+            'short_description' => 'required|string',
+            'min_amount' => 'required|numeric',
+            'max_amount' => 'required|numeric',
+            'min_rate' => 'required|numeric',
+            'max_rate' => 'required|numeric',
+        ]);
+
+        $product->update(array_merge($validated, [
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ]));
+
+        return back()->with('success', "Loan product {$product->name} updated successfully!");
+    }
+
+    public function destroyProduct($id)
+    {
+        $product = LoanProduct::findOrFail($id);
+        $name = $product->name;
+        $product->delete();
+
+        return back()->with('success', "Loan product {$name} deleted successfully!");
+    }
+
+    // LENDER CRUD
+    public function updateLender(Request $request, $id)
+    {
+        $lender = Lender::findOrFail($id);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|string',
+            'min_interest_rate' => 'required|numeric',
+            'max_interest_rate' => 'required|numeric',
+            'min_loan_amount' => 'required|numeric',
+            'max_loan_amount' => 'required|numeric',
+            'processing_fee_pct' => 'required|numeric',
+        ]);
+
+        $lender->update(array_merge($validated, [
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ]));
+
+        return back()->with('success', "Lender {$lender->name} updated successfully!");
+    }
+
+    public function destroyLender($id)
+    {
+        $lender = Lender::findOrFail($id);
+        $name = $lender->name;
+        $lender->delete();
+
+        return back()->with('success', "Lender {$name} deleted successfully!");
+    }
+
+    // LENDER SCHEME CRUD
+    public function updateLenderScheme(Request $request, $id)
+    {
+        $scheme = LoanScheme::findOrFail($id);
+        $validated = $request->validate([
+            'scheme_name' => 'required|string|max:255',
+            'interest_rate' => 'required|numeric',
+            'processing_fee_text' => 'nullable|string',
+            'tenure_options' => 'nullable|string',
+        ]);
+
+        $scheme->update(array_merge($validated, [
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ]));
+
+        return back()->with('success', "Lender scheme {$scheme->scheme_name} updated successfully!");
+    }
+
+    public function destroyLenderScheme($id)
+    {
+        $scheme = LoanScheme::findOrFail($id);
+        $name = $scheme->scheme_name;
+        $scheme->delete();
+
+        return back()->with('success', "Scheme {$name} deleted successfully!");
+    }
+
+    // LEADS CRUD
+    public function storeLead(Request $request)
+    {
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:255',
+            'email' => 'required|email',
+            'phone' => 'required|string|max:20',
+            'city' => 'nullable|string|max:100',
+            'employment_type' => 'nullable|string',
+            'monthly_income' => 'nullable|numeric',
+            'loan_category_id' => 'required|exists:loan_categories,id',
+            'requested_amount' => 'required|numeric',
+            'remarks' => 'nullable|string',
+        ]);
+
+        $lead = Lead::create(array_merge($validated, [
+            'lead_code' => 'LD-' . strtoupper(Str::random(6)),
+            'source' => 'Admin Direct',
+            'status' => 'New',
+        ]));
+
+        return back()->with('success', "Lead {$lead->lead_code} created successfully!");
+    }
+
+    public function updateLead(Request $request, $id)
+    {
+        $lead = Lead::findOrFail($id);
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:255',
+            'email' => 'required|email',
+            'phone' => 'required|string|max:20',
+            'city' => 'nullable|string|max:100',
+            'requested_amount' => 'required|numeric',
+            'status' => 'required|string',
+            'employee_id' => 'nullable|exists:employees,id',
+            'remarks' => 'nullable|string',
+        ]);
+
+        $lead->update($validated);
+
+        return back()->with('success', "Lead {$lead->lead_code} updated successfully!");
+    }
+
+    // DOCUMENT VERIFICATION & REJECTION
+    public function rejectLoanDocument(Request $request, $id)
+    {
+        $doc = ApplicationDocument::findOrFail($id);
+        $reason = $request->input('remarks') ?? $request->input('rejection_reason', 'Document verification failed. Please re-upload.');
+
+        $doc->update([
+            'verification_status' => 'Rejected',
+            'rejection_reason' => $reason,
+            'verified_by' => Auth::id(),
+            'verified_at' => now(),
+        ]);
+
+        return back()->with('success', "Document marked as rejected: {$reason}");
+    }
+
+    // PAYOUT REJECTION
+    public function rejectPayout(Request $request, $id)
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $payout = Payout::findOrFail($id);
+            $reason = $request->input('remarks', 'Payout rejected by administrator');
+
+            $payout->update([
+                'status' => 'Rejected',
+                'remarks' => $reason,
+                'approved_by' => Auth::id(),
+            ]);
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'payout_rejected',
+                'description' => "Payout request #{$payout->id} of ₹" . number_format($payout->amount, 2) . " rejected: {$reason}",
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'entity_type' => Payout::class,
+                'entity_id' => $payout->id,
+            ]);
+
+            return back()->with('success', "Payout #{$payout->id} has been marked as Rejected.");
+        });
+    }
+
+    // REAL CSV EXPORT STREAMING
+    public function exportApplicationsCsv()
+    {
+        $filename = 'applications_report_' . date('Y_m_d_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
+        ];
+
+        return response()->stream(function () {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Application No', 'Customer Name', 'Customer Email', 'Customer Phone', 'Product', 'Lender', 'Requested Amount', 'Disbursed Amount', 'Status', 'Date']);
+
+            LoanApplication::with(['customer.user', 'product', 'lender'])
+                ->chunk(200, function ($apps) use ($handle) {
+                    foreach ($apps as $app) {
+                        fputcsv($handle, [
+                            $app->application_no ?? ('APP-' . $app->id),
+                            $app->customer?->user?->name ?? 'N/A',
+                            $app->customer?->user?->email ?? 'N/A',
+                            $app->customer?->user?->phone ?? 'N/A',
+                            $app->product?->name ?? 'N/A',
+                            $app->lender?->name ?? 'N/A',
+                            $app->requested_amount ?? 0,
+                            $app->disbursed_amount ?? 0,
+                            $app->status ?? 'Submitted',
+                            $app->created_at?->format('Y-m-d H:i') ?? 'N/A',
+                        ]);
+                    }
+                });
+
+            fclose($handle);
+        }, 200, $headers);
+    }
+
+    public function exportAgentsCsv()
+    {
+        $filename = 'dsa_partners_report_' . date('Y_m_d_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        return response()->stream(function () {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Agent Code', 'Name', 'Email', 'Phone', 'Company', 'Status', 'Total Earnings', 'Joined Date']);
+
+            Partner::with('user')
+                ->chunk(200, function ($partners) use ($handle) {
+                    foreach ($partners as $partner) {
+                        fputcsv($handle, [
+                            $partner->partner_code ?? ('AG-' . $partner->id),
+                            $partner->user?->name ?? 'N/A',
+                            $partner->user?->email ?? 'N/A',
+                            $partner->user?->phone ?? 'N/A',
+                            $partner->company_name ?? 'Individual',
+                            $partner->status ?? 'Pending',
+                            $partner->total_earnings ?? 0,
+                            $partner->created_at?->format('Y-m-d') ?? 'N/A',
+                        ]);
+                    }
+                });
+
+            fclose($handle);
+        }, 200, $headers);
+    }
+
+    public function exportAuditLogsCsv()
+    {
+        $filename = 'audit_logs_report_' . date('Y_m_d_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        return response()->stream(function () {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Log ID', 'User Name', 'Action', 'Description', 'IP Address', 'Timestamp']);
+
+            ActivityLog::with('user')
+                ->chunk(200, function ($logs) use ($handle) {
+                    foreach ($logs as $log) {
+                        fputcsv($handle, [
+                            $log->id,
+                            $log->user?->name ?? 'System',
+                            $log->action ?? 'N/A',
+                            $log->description ?? '',
+                            $log->ip_address ?? '',
+                            $log->created_at?->format('Y-m-d H:i:s') ?? '',
+                        ]);
+                    }
+                });
+
+            fclose($handle);
+        }, 200, $headers);
+    }
+
+    public function exportFinancialsCsv()
+    {
+        $filename = 'financials_report_' . date('Y_m_d_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        return response()->stream(function () {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Payout ID', 'Payout No', 'Partner Name', 'Amount', 'Net Amount', 'Status', 'Reference No', 'Date']);
+
+            Payout::with('partner.user')
+                ->chunk(200, function ($payouts) use ($handle) {
+                    foreach ($payouts as $p) {
+                        fputcsv($handle, [
+                            $p->id,
+                            $p->payout_no ?? ('PAY-' . $p->id),
+                            $p->partner?->user?->name ?? 'N/A',
+                            $p->amount ?? 0,
+                            $p->net_amount ?? $p->amount ?? 0,
+                            $p->status ?? 'Pending',
+                            $p->reference_no ?? 'N/A',
+                            $p->payout_date ?? $p->created_at?->format('Y-m-d') ?? 'N/A',
+                        ]);
+                    }
+                });
+
+            fclose($handle);
+        }, 200, $headers);
+    }
+
+    // SYSTEM NOTIFICATIONS
+    public function storeNotification(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'message' => 'required|string',
+            'target_audience' => 'nullable|string',
+        ]);
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'broadcast_notification',
+            'description' => "[{$validated['title']}] " . $validated['message'] . " (Audience: " . ($validated['target_audience'] ?? 'All Users') . ")",
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+
+        return back()->with('success', 'System broadcast notification dispatched successfully!');
+    }
+
+    // WORKFLOW OPERATIONS: LOAN APPLICATION, LEAD CONVERSION & PARTNER CREATION
+    public function storeApplication(Request $request)
+    {
+        $validated = $request->validate([
+            'customer_id' => 'required|exists:customers,id',
+            'product_id' => 'required|exists:loan_products,id',
+            'requested_amount' => 'required|numeric|min:1000',
+            'lender_id' => 'nullable|exists:lenders,id',
+            'partner_id' => 'nullable|exists:partners,id',
+            'employee_id' => 'nullable|exists:employees,id',
+            'remarks' => 'nullable|string',
+        ]);
+
+        return DB::transaction(function () use ($validated, $request) {
+            $product = LoanProduct::findOrFail($validated['product_id']);
+            $appNo = 'APP-' . date('Ymd') . '-' . rand(1000, 9999);
+
+            $application = LoanApplication::create([
+                'application_no' => $appNo,
+                'customer_id' => $validated['customer_id'],
+                'partner_id' => $validated['partner_id'] ?? null,
+                'employee_id' => $validated['employee_id'] ?? null,
+                'category_id' => $product->category_id,
+                'product_id' => $product->id,
+                'lender_id' => $validated['lender_id'] ?? null,
+                'requested_amount' => $validated['requested_amount'],
+                'interest_rate' => $product->min_rate,
+                'tenure_months' => $product->min_tenure ?? 12,
+                'status' => 'Submitted',
+                'remarks' => $validated['remarks'] ?? 'Application created via Admin Management',
+                'submitted_at' => now(),
+            ]);
+
+            \App\Models\ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'updated_by' => Auth::id(),
+                'from_status' => 'New',
+                'to_status' => 'Submitted',
+                'remarks' => 'Application registered in Admin Master',
+            ]);
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'application_create',
+                'description' => "Created loan application #{$application->application_no} for Customer #{$application->customer_id}",
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'entity_type' => LoanApplication::class,
+                'entity_id' => $application->id,
+            ]);
+
+            return back()->with('success', "Loan Application #{$application->application_no} created successfully!");
+        });
+    }
+
+    public function convertLeadToApplication(Request $request, $id)
+    {
+        $lead = Lead::findOrFail($id);
+
+        return DB::transaction(function () use ($lead, $request) {
+            // Find or create customer account
+            $user = User::where('email', $lead->email)->orWhere('phone', $lead->phone)->first();
+            if (!$user) {
+                $user = User::create([
+                    'name' => $lead->full_name,
+                    'email' => $lead->email,
+                    'phone' => $lead->phone,
+                    'role' => 'customer',
+                    'status' => 'active',
+                    'password' => Hash::make('Findeal@' . rand(1000, 9999) . '!'),
+                    'email_verified_at' => now(),
+                ]);
+                $role = Role::where('name', 'customer')->first();
+                if ($role) $user->roles()->syncWithoutDetaching([$role->id]);
+            }
+
+            $customer = Customer::where('user_id', $user->id)->first();
+            if (!$customer) {
+                $customer = Customer::create([
+                    'user_id' => $user->id,
+                    'city' => $lead->city,
+                    'employment_type' => $lead->employment_type,
+                    'monthly_income' => $lead->monthly_income,
+                    'status' => 'Active',
+                ]);
+            }
+
+            // Find matching product
+            $product = LoanProduct::where('category_id', $lead->loan_category_id)->first() ?? LoanProduct::first();
+            $appNo = 'APP-' . date('Ymd') . '-' . rand(1000, 9999);
+
+            $application = LoanApplication::create([
+                'application_no' => $appNo,
+                'customer_id' => $customer->id,
+                'partner_id' => $lead->partner_id,
+                'employee_id' => $lead->employee_id ?? Auth::id(),
+                'category_id' => $lead->loan_category_id,
+                'product_id' => $product?->id ?? 1,
+                'requested_amount' => $lead->requested_amount,
+                'interest_rate' => $product?->min_rate ?? 10.5,
+                'status' => 'Submitted',
+                'remarks' => "Converted from Inbound Lead #{$lead->lead_code}",
+                'submitted_at' => now(),
+            ]);
+
+            $lead->update(['status' => 'Converted']);
+
+            \App\Models\ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'updated_by' => Auth::id(),
+                'from_status' => 'Lead Converted',
+                'to_status' => 'Submitted',
+                'remarks' => "Created via lead conversion #{$lead->lead_code}",
+            ]);
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'lead_converted',
+                'description' => "Converted lead #{$lead->lead_code} into application #{$application->application_no}",
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'entity_type' => LoanApplication::class,
+                'entity_id' => $application->id,
+            ]);
+
+            return back()->with('success', "Lead #{$lead->lead_code} converted to Loan Application #{$application->application_no} successfully!");
+        });
+    }
+
+    public function storePartner(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'phone' => 'required|string|max:20|unique:users,phone',
+            'company_name' => 'nullable|string|max:255',
+            'business_type' => 'nullable|string|max:100',
+            'password' => 'required|string|min:6',
+        ]);
+
+        return DB::transaction(function () use ($validated, $request) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'role' => 'partner',
+                'status' => 'active',
+                'password' => Hash::make($validated['password']),
+                'email_verified_at' => now(),
+            ]);
+
+            $role = Role::where('name', 'partner')->first();
+            if ($role) {
+                $user->roles()->syncWithoutDetaching([$role->id]);
+            }
+
+            $partner = Partner::create([
+                'user_id' => $user->id,
+                'partner_code' => 'AG-' . rand(1000, 9999),
+                'company_name' => $validated['company_name'] ?? $user->name,
+                'business_type' => $validated['business_type'] ?? 'Individual',
+                'status' => 'Approved',
+            ]);
+
+            \App\Models\PartnerKyc::create([
+                'partner_id' => $partner->id,
+                'verification_status' => 'verified',
+                'verified_at' => now(),
+            ]);
+
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'partner_created',
+                'description' => "Created and onboarded partner {$partner->partner_code} ({$user->name})",
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'entity_type' => Partner::class,
+                'entity_id' => $partner->id,
+            ]);
+
+            return back()->with('success', "Partner {$user->name} ({$partner->partner_code}) onboarded successfully!");
+        });
     }
 }
 

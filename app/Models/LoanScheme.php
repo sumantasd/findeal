@@ -28,4 +28,14 @@ class LoanScheme extends Model
     {
         return $this->belongsTo(Lender::class, 'lender_id');
     }
+
+    public function getMinRateAttribute()
+    {
+        return $this->attributes['interest_rate'] ?? 10.50;
+    }
+
+    public function getMaxRateAttribute()
+    {
+        return isset($this->attributes['interest_rate']) ? number_format($this->attributes['interest_rate'] + 4.5, 2) : 18.00;
+    }
 }

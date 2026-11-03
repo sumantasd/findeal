@@ -14,7 +14,7 @@ class LoanApplication extends Model
         'application_no', 'customer_id', 'partner_id', 'employee_id',
         'category_id', 'product_id', 'lender_id', 'requested_amount',
         'sanctioned_amount', 'disbursed_amount', 'interest_rate',
-        'tenure_months', 'processing_fee', 'status', 'remarks',
+        'tenure_months', 'processing_fee', 'status', 'remarks', 'loan_details',
         'submitted_at', 'sanctioned_at', 'disbursed_at'
     ];
 
@@ -22,6 +22,7 @@ class LoanApplication extends Model
         'submitted_at' => 'datetime',
         'sanctioned_at' => 'datetime',
         'disbursed_at' => 'datetime',
+        'loan_details' => 'array',
     ];
 
     public function customer()

@@ -29,4 +29,9 @@ class ApplicationDocument extends Model
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
+
+    public function getIsVerifiedAttribute(): bool
+    {
+        return in_array($this->attributes['verification_status'] ?? '', ['Approved', 'Verified']);
+    }
 }

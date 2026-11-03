@@ -45,4 +45,9 @@ class Partner extends Model
     {
         return $this->hasMany(Payout::class);
     }
+
+    public function getDsaCodeAttribute()
+    {
+        return $this->attributes['partner_code'] ?? null;
+    }
 }

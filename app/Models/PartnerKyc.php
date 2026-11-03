@@ -26,4 +26,29 @@ class PartnerKyc extends Model
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
+
+    public function getStatusAttribute()
+    {
+        return ucfirst($this->attributes['verification_status'] ?? 'pending');
+    }
+
+    public function getPanNumberAttribute()
+    {
+        return $this->partner?->pan_number;
+    }
+
+    public function getAadhaarNumberAttribute()
+    {
+        return $this->partner?->aadhaar_number;
+    }
+
+    public function getBankAccountNumberAttribute()
+    {
+        return $this->partner?->account_number;
+    }
+
+    public function getIfscCodeAttribute()
+    {
+        return $this->partner?->ifsc_code;
+    }
 }

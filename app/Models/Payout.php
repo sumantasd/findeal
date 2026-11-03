@@ -23,4 +23,14 @@ class Payout extends Model
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
+
+    public function getTransactionReferenceAttribute()
+    {
+        return $this->attributes['reference_no'] ?? null;
+    }
+
+    public function getPaidAtAttribute()
+    {
+        return $this->attributes['payout_date'] ?? null;
+    }
 }

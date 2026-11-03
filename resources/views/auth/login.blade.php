@@ -119,7 +119,7 @@
                         <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#064A78] focus:ring-[#064A78]">
                         <span>Keep me logged in</span>
                     </label>
-                    <a href="{{ route('public.contact') }}" class="text-[#064A78] hover:text-[#F4511E] transition font-bold">Need help signing in?</a>
+                    <a href="{{ route('password.request') }}" class="text-[#064A78] hover:text-[#F4511E] transition font-bold">Forgot Password?</a>
                 </div>
 
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-[#06345B] hover:bg-[#064A78] text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-[#06345B]/20 transition-all flex items-center justify-center gap-2 group">
@@ -128,18 +128,12 @@
                 </button>
             </form>
 
-            <!-- Bottom Registration & Admin Links -->
+            <!-- Bottom Registration Link -->
             <div class="pt-6 border-t border-slate-200/80 space-y-3 text-xs text-slate-500 font-medium">
                 <div class="flex items-center justify-between">
                     <span>Don't have an account?</span>
                     <a href="{{ route('register') }}" class="font-black text-[#F4511E] hover:underline">
                         Register Now &rarr;
-                    </a>
-                </div>
-                <div class="flex items-center justify-between pt-2">
-                    <span>Executive Administrator?</span>
-                    <a href="{{ route('admin.login') }}" class="font-bold text-[#064A78] hover:underline">
-                        Admin Login &rarr;
                     </a>
                 </div>
             </div>

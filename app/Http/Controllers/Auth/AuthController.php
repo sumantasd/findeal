@@ -10,6 +10,10 @@ use App\Models\PartnerKyc;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password as PasswordBroker;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -41,10 +45,20 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        $throttleKey = 'admin_login:' . Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'email' => "Too many failed login attempts. For security, your IP has been temporarily throttled. Please try again in {$seconds} seconds.",
+            ])->onlyInput('email');
+        }
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
 
             if (!$user->isAdmin() && !$user->isSuperAdmin()) {
+                RateLimiter::hit($throttleKey, 60);
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -54,17 +68,90 @@ class AuthController extends Controller
             }
 
             if ($user->status !== 'active') {
+                RateLimiter::hit($throttleKey, 60);
                 Auth::logout();
-                return back()->withErrors(['email' => 'Your administrator account is currently inactive or suspended.']);
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors([
+                    'email' => 'Your administrator account is currently inactive or suspended. Please contact technical support.',
+                ])->onlyInput('email');
             }
 
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
-            return redirect()->route('admin.dashboard');
+            return redirect()->intended(route('admin.dashboard'));
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'The provided administrator credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    public function showAdminForgotPasswordForm()
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            if ($user->isAdmin() || $user->isSuperAdmin()) {
+                return redirect()->route('admin.dashboard');
+            }
+        }
+        return view('auth.admin-forgot-password');
+    }
+
+    public function sendAdminResetLinkEmail(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        // Check if user exists, is active, and has administrator privileges
+        if ($user && ($user->isAdmin() || $user->isSuperAdmin()) && $user->status === 'active') {
+            $token = PasswordBroker::broker()->createToken($user);
+            $user->sendPasswordResetNotification($token);
+        }
+
+        // Anti-enumeration: always return identical status message
+        return back()->with('status', 'If an active administrator account with that email address exists, a secure password reset link has been dispatched to your inbox.');
+    }
+
+    public function showAdminResetPasswordForm(Request $request, $token = null)
+    {
+        return view('auth.admin-reset-password')->with([
+            'token' => $token,
+            'email' => $request->email,
+        ]);
+    }
+
+    public function adminResetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        $response = PasswordBroker::broker()->reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($response == PasswordBroker::PASSWORD_RESET) {
+            return redirect()->route('admin.login')->with('status', 'Your administrator password has been reset successfully. Please sign in with your new credentials.');
+        }
+
+        return back()->withInput($request->only('email'))
+            ->withErrors(['email' => __($response)]);
     }
 
     public function login(Request $request)
@@ -74,21 +161,92 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        $throttleKey = 'user_login:' . Str::transliterate(Str::lower($request->input('email')) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'email' => "Too many failed login attempts. Please try again in {$seconds} seconds.",
+            ])->onlyInput('email');
+        }
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
             $user = Auth::user();
 
             if ($user->status !== 'active') {
+                RateLimiter::hit($throttleKey, 60);
                 Auth::logout();
-                return back()->withErrors(['email' => 'Your account is currently inactive or suspended. Please contact support.']);
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors(['email' => 'Your account is currently inactive or suspended. Please contact support.'])->onlyInput('email');
             }
+
+            RateLimiter::clear($throttleKey);
+            $request->session()->regenerate();
 
             return $this->redirectBasedOnRole($user);
         }
 
+        RateLimiter::hit($throttleKey, 60);
+
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
+    }
+
+    public function showForgotPasswordForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLinkEmail(Request $request)
+    {
+        $request->validate(['email' => ['required', 'email']]);
+
+        $user = User::where('email', $request->email)->first();
+        if ($user && $user->status === 'active') {
+            $token = PasswordBroker::broker()->createToken($user);
+            $user->sendPasswordResetNotification($token);
+        }
+
+        // Generic anti-enumeration response
+        return back()->with('status', 'If an active account exists with that email address, a password reset link has been dispatched to your inbox.');
+    }
+
+    public function showResetPasswordForm(Request $request, $token = null)
+    {
+        return view('auth.reset-password')->with([
+            'token' => $token,
+            'email' => $request->email,
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', Password::defaults()],
+        ]);
+
+        $response = PasswordBroker::broker()->reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($response == PasswordBroker::PASSWORD_RESET) {
+            return redirect()->route('login')->with('success', 'Your password has been reset successfully. Please sign in with your new password.');
+        }
+
+        return back()->withInput($request->only('email'))
+            ->withErrors(['email' => __($response)]);
     }
 
     public function showRegisterForm(Request $request)
@@ -155,9 +313,15 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $isAdmin = Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isSuperAdmin());
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($isAdmin) {
+            return redirect()->route('admin.login')->with('status', 'You have been securely signed out of the administration portal.');
+        }
 
         return redirect()->route('home')->with('success', 'Logged out successfully.');
     }

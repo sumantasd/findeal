@@ -120,8 +120,9 @@
                             <p class="text-[10px] text-slate-400 font-mono mt-0.5">{{ number_format($media->file_size / 1024, 1) }} KB</p>
                         </div>
                         <div class="pt-2 flex items-center justify-between gap-1 border-t border-slate-200/60">
-                            <button onclick="navigator.clipboard.writeText('{{ url($media->file_path) }}'); alert('Image URL copied to clipboard!')" class="text-[10px] font-bold text-[#064A78] hover:text-[#06345B] flex items-center gap-1">
-                                <i data-lucide="copy" class="w-3 h-3"></i> Copy URL
+                            <button x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ url($media->file_path) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="text-[10px] font-bold text-[#064A78] hover:text-[#06345B] flex items-center gap-1 transition">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span x-text="copied ? 'Copied!' : 'Copy URL'" :class="copied ? 'text-emerald-600 font-extrabold' : ''"></span>
                             </button>
 
                             <form action="{{ route('admin.cms.media.destroy', $media->id) }}" method="POST" onsubmit="return confirm('Delete this media asset?')">

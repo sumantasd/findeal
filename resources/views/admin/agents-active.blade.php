@@ -26,8 +26,8 @@
                     @forelse($activeAgents as $agent)
                     <tr class="hover:bg-slate-50">
                         <td class="p-4 font-mono font-bold text-[#064A78]">{{ $agent->dsa_code ?? 'DSA-'.$agent->id }}</td>
-                        <td class="p-4 font-bold text-[#172B45]">{{ $agent->user->name ?? 'Agent' }}</td>
-                        <td class="p-4 text-slate-600">{{ $agent->user->email }}</td>
+                        <td class="p-4 font-bold text-[#172B45]">{{ $agent->user?->name ?? 'Agent' }}</td>
+                        <td class="p-4 text-slate-600">{{ $agent->user?->email ?? 'N/A' }}</td>
                         <td class="p-4 font-black text-[#F4511E]">₹{{ number_format($agent->total_earnings ?? 0, 2) }}</td>
                         <td class="p-4 text-right">
                             <form action="{{ route('admin.agents.status', $agent->id) }}" method="POST" class="inline-block">

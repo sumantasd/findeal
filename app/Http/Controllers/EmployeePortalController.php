@@ -90,8 +90,29 @@ class EmployeePortalController extends Controller
             $updates['sanctioned_at'] = now();
             $updates['sanctioned_amount'] = $request->input('sanctioned_amount', $application->requested_amount);
         } elseif ($newStatus === 'Disbursed') {
+            $disbursedAmt = $request->input('disbursed_amount', $application->sanctioned_amount ?: $application->requested_amount);
             $updates['disbursed_at'] = now();
-            $updates['disbursed_amount'] = $request->input('disbursed_amount', $application->sanctioned_amount);
+            $updates['disbursed_amount'] = $disbursedAmt;
+
+            // Automatically generate partner commission if sourced by a DSA partner
+            if ($application->partner_id && !$application->commission) {
+                $grossCommission = $disbursedAmt * 0.02; // 2% Gross Commission
+                $partnerShare = $grossCommission * 0.70; // 70% DSA Partner Share
+                $companyShare = $grossCommission * 0.30; // 30% Findeal Share
+
+                \App\Models\Commission::create([
+                    'application_id' => $application->id,
+                    'partner_id' => $application->partner_id,
+                    'employee_id' => Auth::user()->employee?->id,
+                    'loan_amount' => $disbursedAmt,
+                    'gross_commission' => $grossCommission,
+                    'partner_commission' => $partnerShare,
+                    'company_commission' => $companyShare,
+                    'status' => 'Approved',
+                    'calculated_at' => now(),
+                    'approved_at' => now(),
+                ]);
+            }
         }
 
         $application->update($updates);

@@ -28,4 +28,19 @@ class FollowUp extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function employee()
+    {
+        return $this->hasOneThrough(Employee::class, User::class, 'id', 'user_id', 'user_id', 'id');
+    }
+
+    public function getScheduledAtAttribute()
+    {
+        return $this->attributes['follow_up_date'] ?? null;
+    }
+
+    public function getNotesAttribute()
+    {
+        return $this->attributes['remarks'] ?? null;
+    }
 }

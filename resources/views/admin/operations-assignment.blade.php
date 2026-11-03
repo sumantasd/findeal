@@ -39,7 +39,7 @@
                         {{ strtoupper(substr($emp->user->name ?? 'E', 0, 1)) }}
                     </div>
                     <div>
-                        <span class="font-bold text-[#172B45] block text-xs">{{ $emp->user->name }}</span>
+                        <span class="font-bold text-[#172B45] block text-xs">{{ $emp->user?->name ?? 'Staff' }}</span>
                         <span class="text-[10px] text-slate-500 font-bold uppercase">{{ $emp->department }}</span>
                     </div>
                 </div>

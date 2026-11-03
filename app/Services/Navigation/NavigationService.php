@@ -1,0 +1,511 @@
+<?php
+
+namespace App\Services\Navigation;
+
+use App\Models\User;
+use App\Models\PartnerKyc;
+use App\Models\LoanApplication;
+use Illuminate\Support\Facades\Schema;
+
+class NavigationService
+{
+    /**
+     * Get permission-filtered and role-specific navigation menu tree.
+     */
+    public function getNavigationForUser(?User $user): array
+    {
+        if (!$user) {
+            return [];
+        }
+
+        if ($user->isSuperAdmin()) {
+            return $this->getSuperAdminNavigation();
+        }
+
+        if ($user->isAdmin()) {
+            return $this->getAdminNavigation($user);
+        }
+
+        if ($user->isEmployee()) {
+            return $this->getEmployeeNavigation($user);
+        }
+
+        if ($user->isPartner()) {
+            return $this->getPartnerNavigation();
+        }
+
+        if ($user->isCustomer()) {
+            return $this->getCustomerNavigation();
+        }
+
+        return [];
+    }
+
+    /**
+     * Super Admin gets full system navigation across all 15 modules.
+     */
+    protected function getSuperAdminNavigation(): array
+    {
+        $pendingKycCount = Schema::hasTable('partner_kycs') ? PartnerKyc::where('verification_status', 'pending')->count() : 0;
+        $pendingLoansCount = Schema::hasTable('loan_applications') ? LoanApplication::whereIn('status', ['submitted', 'under_review', 'pending'])->count() : 0;
+
+        return [
+            [
+                'id' => 'dashboard',
+                'label' => 'Dashboard',
+                'icon' => 'layout-dashboard',
+                'route' => 'admin.dashboard',
+                'active' => 'admin.dashboard*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Overview', 'route' => 'admin.dashboard'],
+                    ['label' => 'KPIs & Metrics', 'route' => 'admin.dashboard.kpis'],
+                    ['label' => 'Recent Activities', 'route' => 'admin.dashboard.activities'],
+                    ['label' => 'Pending Tasks', 'route' => 'admin.dashboard.tasks'],
+                ],
+            ],
+            [
+                'id' => 'website',
+                'label' => 'Website CMS',
+                'icon' => 'globe',
+                'route' => 'admin.cms.homepage',
+                'active' => 'admin.cms*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Homepage CMS', 'route' => 'admin.cms.homepage'],
+                    ['label' => 'Pages & Articles', 'route' => 'admin.cms.pages'],
+                    ['label' => 'Header & Navigation', 'route' => 'admin.cms.navigation'],
+                    ['label' => 'Media Library', 'route' => 'admin.cms.media'],
+                    ['label' => 'Footer Content', 'route' => 'admin.cms.footer'],
+                    ['label' => 'SEO Meta Tags', 'route' => 'admin.cms.seo'],
+                    ['label' => 'Global CMS Settings', 'route' => 'admin.cms.settings'],
+                ],
+            ],
+            [
+                'id' => 'users',
+                'label' => 'Users & Access',
+                'icon' => 'users',
+                'route' => 'admin.users',
+                'active' => 'admin.users*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'User Accounts', 'route' => 'admin.users'],
+                    ['label' => 'Roles & Permissions', 'route' => 'admin.users.roles'],
+                    ['label' => 'User Activity Logs', 'route' => 'admin.users.activity'],
+                ],
+            ],
+            [
+                'id' => 'agents',
+                'label' => 'DSA & Agents',
+                'icon' => 'user-check',
+                'route' => 'admin.agents.active',
+                'active' => 'admin.agents*',
+                'badge' => $pendingKycCount > 0 ? (string)$pendingKycCount : null,
+                'children' => [
+                    ['label' => 'Active DSA Partners', 'route' => 'admin.agents.active'],
+                    ['label' => 'Agent Registrations', 'route' => 'admin.agents.registrations'],
+                    ['label' => 'KYC Verification', 'route' => 'admin.agents.kyc', 'badge' => $pendingKycCount > 0 ? (string)$pendingKycCount : null],
+                    ['label' => 'Agent Verification', 'route' => 'admin.agents.verification'],
+                    ['label' => 'Suspended Agents', 'route' => 'admin.agents.suspended'],
+                ],
+            ],
+            [
+                'id' => 'leads',
+                'label' => 'Leads & Customers',
+                'icon' => 'contact',
+                'route' => 'admin.leads',
+                'active' => 'admin.leads*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'All Inbound Leads', 'route' => 'admin.leads'],
+                    ['label' => 'Website Inquiries', 'route' => 'admin.leads.website'],
+                    ['label' => 'Agent Submitted Leads', 'route' => 'admin.leads.agent'],
+                    ['label' => 'Customer Profiles', 'route' => 'admin.leads.customers'],
+                    ['label' => 'Lead Assignment', 'route' => 'admin.leads.assignment'],
+                ],
+            ],
+            [
+                'id' => 'loans',
+                'label' => 'Loan Management',
+                'icon' => 'file-text',
+                'route' => 'admin.applications',
+                'active' => 'admin.loans*|admin.applications*',
+                'badge' => $pendingLoansCount > 0 ? (string)$pendingLoansCount : null,
+                'children' => [
+                    ['label' => 'All Applications', 'route' => 'admin.applications'],
+                    ['label' => 'Application Timeline', 'route' => 'admin.loans.timeline'],
+                    ['label' => 'Verification Queue', 'route' => 'admin.loans.verification'],
+                    ['label' => 'Loan Documents', 'route' => 'admin.loans.documents'],
+                    ['label' => 'Underwriter Queries', 'route' => 'admin.loans.queries'],
+                ],
+            ],
+            [
+                'id' => 'lenders',
+                'label' => 'Lenders & Schemes',
+                'icon' => 'landmark',
+                'route' => 'admin.lenders',
+                'active' => 'admin.lenders*|admin.products*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Banking Partners', 'route' => 'admin.lenders'],
+                    ['label' => 'Rate Schemes & Matrix', 'route' => 'admin.lenders.schemes'],
+                    ['label' => 'Loan Products', 'route' => 'admin.products'],
+                ],
+            ],
+            [
+                'id' => 'operations',
+                'label' => 'Operations & Tasks',
+                'icon' => 'check-square',
+                'route' => 'admin.operations.tasks',
+                'active' => 'admin.operations*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Pending Staff Tasks', 'route' => 'admin.operations.tasks'],
+                    ['label' => 'Workflow Automation', 'route' => 'admin.operations.workflow'],
+                    ['label' => 'Priority Queue', 'route' => 'admin.operations.priorities'],
+                    ['label' => 'Task Delegation', 'route' => 'admin.operations.assignment'],
+                ],
+            ],
+            [
+                'id' => 'finance',
+                'label' => 'Commissions & Payouts',
+                'icon' => 'wallet',
+                'route' => 'admin.commissions',
+                'active' => 'admin.commissions*|admin.finance*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'DSA Commissions', 'route' => 'admin.commissions'],
+                    ['label' => 'Disbursement Payouts', 'route' => 'admin.finance.payouts'],
+                    ['label' => 'Sanctioned Queue', 'route' => 'admin.finance.sanctions'],
+                    ['label' => 'Disbursements', 'route' => 'admin.finance.disbursements'],
+                    ['label' => 'Commission Rules', 'route' => 'admin.finance.commission-rules'],
+                    ['label' => 'Commission Approvals', 'route' => 'admin.finance.commission-approval'],
+                ],
+            ],
+            [
+                'id' => 'staff',
+                'label' => 'Staff Directory',
+                'icon' => 'briefcase',
+                'route' => 'admin.staff.accounts',
+                'active' => 'admin.staff*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Employee Accounts', 'route' => 'admin.staff.accounts'],
+                    ['label' => 'Departments', 'route' => 'admin.staff.departments'],
+                    ['label' => 'Performance Tracking', 'route' => 'admin.staff.performance'],
+                    ['label' => 'Workload Distribution', 'route' => 'admin.staff.workload'],
+                ],
+            ],
+            [
+                'id' => 'reports',
+                'label' => 'Analytics & Reports',
+                'icon' => 'bar-chart-3',
+                'route' => 'admin.reports.financial',
+                'active' => 'admin.reports*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Financial Reports', 'route' => 'admin.reports.financial'],
+                    ['label' => 'Loan Analytics', 'route' => 'admin.reports.loans'],
+                    ['label' => 'Agent Performance', 'route' => 'admin.reports.agents'],
+                    ['label' => 'Staff Productivity', 'route' => 'admin.reports.staff'],
+                    ['label' => 'Data Exports', 'route' => 'admin.reports.exports'],
+                ],
+            ],
+            [
+                'id' => 'support',
+                'label' => 'Support & Messaging',
+                'icon' => 'headphones',
+                'route' => 'admin.support.tickets',
+                'active' => 'admin.support*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Helpdesk Tickets', 'route' => 'admin.support.tickets'],
+                    ['label' => 'System Notifications', 'route' => 'admin.support.notifications'],
+                    ['label' => 'SMS Gateway Status', 'route' => 'admin.support.messaging-status'],
+                ],
+            ],
+            [
+                'id' => 'audit',
+                'label' => 'Audit & Security',
+                'icon' => 'shield-alert',
+                'route' => 'admin.audit.admin-actions',
+                'active' => 'admin.audit*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Admin Activity Logs', 'route' => 'admin.audit.admin-actions'],
+                    ['label' => 'Status Change Trail', 'route' => 'admin.audit.status-changes'],
+                    ['label' => 'Finance Audit Log', 'route' => 'admin.audit.finance-activity'],
+                    ['label' => 'Document Access Trail', 'route' => 'admin.audit.document-access'],
+                ],
+            ],
+            [
+                'id' => 'settings',
+                'label' => 'System Settings',
+                'icon' => 'settings',
+                'route' => 'admin.settings.configuration',
+                'active' => 'admin.settings*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'General Configuration', 'route' => 'admin.settings.configuration'],
+                    ['label' => 'Security & Session', 'route' => 'admin.settings.security'],
+                    ['label' => 'Authentication Rules', 'route' => 'admin.settings.authentication'],
+                    ['label' => 'Document Rules', 'route' => 'admin.settings.upload-rules'],
+                    ['label' => 'Backup Diagnostics', 'route' => 'admin.settings.backup-status'],
+                ],
+            ],
+            [
+                'id' => 'super_config',
+                'label' => 'Super Config',
+                'icon' => 'sliders',
+                'route' => 'admin.super-config',
+                'active' => 'admin.super-config',
+                'badge' => 'ROOT',
+                'children' => [],
+            ],
+        ];
+    }
+
+    /**
+     * Standard Admin gets permissions-filtered navigation.
+     */
+    protected function getAdminNavigation(User $user): array
+    {
+        $superNav = $this->getSuperAdminNavigation();
+        $filtered = [];
+
+        $modulePermissionMap = [
+            'dashboard' => 'dashboard.view',
+            'website' => 'website.view',
+            'users' => 'users.view',
+            'agents' => 'agents.view',
+            'leads' => 'leads.view',
+            'loans' => 'loans.view',
+            'lenders' => 'lenders.view',
+            'operations' => 'operations.view',
+            'finance' => 'finance.view',
+            'staff' => 'staff.view',
+            'reports' => 'reports.view',
+            'support' => 'support.view',
+            'audit' => 'audit.view',
+            'settings' => 'settings.view',
+        ];
+
+        foreach ($superNav as $item) {
+            // Super Config is strictly restricted to Super Admin
+            if ($item['id'] === 'super_config') {
+                continue;
+            }
+
+            $requiredPerm = $modulePermissionMap[$item['id']] ?? null;
+            if (!$requiredPerm || $user->hasPermission($requiredPerm)) {
+                // If the user has permission for the module, keep it
+                // Also filter sub-items if specific permission checks apply
+                if ($item['id'] === 'users') {
+                    $item['children'] = array_values(array_filter($item['children'], function($c) use ($user) {
+                        if ($c['route'] === 'admin.users.roles') {
+                            return $user->hasPermission('users.roles');
+                        }
+                        return true;
+                    }));
+                }
+
+                $filtered[] = $item;
+            }
+        }
+
+        return $filtered;
+    }
+
+    /**
+     * Employee Navigation.
+     */
+    protected function getEmployeeNavigation(User $user): array
+    {
+        return [
+            [
+                'id' => 'dashboard',
+                'label' => 'Dashboard',
+                'icon' => 'layout-dashboard',
+                'route' => 'employee.dashboard',
+                'active' => 'employee.dashboard',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'leads',
+                'label' => 'Assigned Leads',
+                'icon' => 'contact',
+                'route' => 'employee.leads',
+                'active' => 'employee.leads*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'applications',
+                'label' => 'Customer Applications',
+                'icon' => 'file-text',
+                'route' => 'employee.applications',
+                'active' => 'employee.applications*',
+                'badge' => null,
+                'children' => [],
+            ],
+        ];
+    }
+
+    /**
+     * DSA / Partner Navigation.
+     */
+    protected function getPartnerNavigation(): array
+    {
+        return [
+            [
+                'id' => 'dashboard',
+                'label' => 'Dashboard',
+                'icon' => 'layout-dashboard',
+                'route' => 'partner.dashboard',
+                'active' => 'partner.dashboard',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'leads',
+                'label' => 'My Leads',
+                'icon' => 'user-plus',
+                'route' => 'partner.leads',
+                'active' => 'partner.leads*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'applications',
+                'label' => 'Loan Applications',
+                'icon' => 'file-text',
+                'route' => 'partner.applications',
+                'active' => 'partner.applications*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'All Applications', 'route' => 'partner.applications'],
+                    ['label' => 'Apply for Customer', 'route' => 'partner.applications.apply'],
+                ],
+            ],
+            [
+                'id' => 'followups',
+                'label' => 'Follow-ups',
+                'icon' => 'calendar-clock',
+                'route' => 'partner.followups',
+                'active' => 'partner.followups*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'commissions',
+                'label' => 'My Commissions',
+                'icon' => 'percent',
+                'route' => 'partner.commissions',
+                'active' => 'partner.commissions*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'payouts',
+                'label' => 'Payouts & Earnings',
+                'icon' => 'wallet',
+                'route' => 'partner.payouts',
+                'active' => 'partner.payouts*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'kyc',
+                'label' => 'KYC Verification',
+                'icon' => 'shield-check',
+                'route' => 'partner.kyc',
+                'active' => 'partner.kyc*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'support',
+                'label' => 'Help & Support',
+                'icon' => 'headphones',
+                'route' => 'partner.support',
+                'active' => 'partner.support*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'notifications',
+                'label' => 'Notifications',
+                'icon' => 'bell',
+                'route' => 'partner.notifications',
+                'active' => 'partner.notifications*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'profile',
+                'label' => 'My DSA Profile',
+                'icon' => 'user',
+                'route' => 'partner.profile',
+                'active' => 'partner.profile*',
+                'badge' => null,
+                'children' => [],
+            ],
+        ];
+    }
+
+    /**
+     * Customer Navigation.
+     */
+    protected function getCustomerNavigation(): array
+    {
+        return [
+            [
+                'id' => 'dashboard',
+                'label' => 'Dashboard',
+                'icon' => 'layout-dashboard',
+                'route' => 'customer.dashboard',
+                'active' => 'customer.dashboard',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'apply',
+                'label' => 'Apply for Loan',
+                'icon' => 'send',
+                'route' => 'customer.apply',
+                'active' => 'customer.apply*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'documents',
+                'label' => 'My Documents',
+                'icon' => 'file-check',
+                'route' => 'customer.documents',
+                'active' => 'customer.documents*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'support',
+                'label' => 'Help & Support',
+                'icon' => 'headphones',
+                'route' => 'customer.support',
+                'active' => 'customer.support*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'profile',
+                'label' => 'My Profile',
+                'icon' => 'user',
+                'route' => 'customer.profile',
+                'active' => 'customer.profile*',
+                'badge' => null,
+                'children' => [],
+            ],
+        ];
+    }
+}
+

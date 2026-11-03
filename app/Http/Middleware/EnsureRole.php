@@ -24,6 +24,31 @@ class EnsureRole
 
         $user = $request->user();
 
+        // Check account active status
+        if ($user->status !== 'active') {
+            $isAdmin = $user->isAdmin() || $user->isSuperAdmin();
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your account is currently inactive or suspended. Access denied.',
+                ], 403);
+            }
+
+            if ($isAdmin || $request->is('admin*')) {
+                return redirect()->route('admin.login')->withErrors([
+                    'email' => 'Your administrator account is currently inactive or suspended. Please contact technical support.',
+                ]);
+            }
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Your account is currently inactive or suspended. Please contact technical support.',
+            ]);
+        }
+
         // Super Admin bypass
         if ($user->isSuperAdmin()) {
             return $next($request);

@@ -3,8 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'FINDEAL - Find the Right Financial Solution | Compare Loans & Credit Cards')</title>
-    <meta name="description" content="@yield('meta_description', 'Compare loans, credit cards and insurance from multiple lenders — all in one place on FINDEAL.')">
+    <title>@yield('title', 'FINDEAL - Loan Assistance, Financial Products & DSA Partner Services')</title>
+    <meta name="description" content="@yield('meta_description', 'Explore personal loans, home loans, business loans, vehicle loans and other financial products with FINDEAL. Get information about eligibility, documentation and available lending options.')">
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
+
+    <!-- Open Graph / Social Sharing Metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', 'FINDEAL - Loan Assistance, Financial Products & DSA Partner Services')">
+    <meta property="og:description" content="@yield('meta_description', 'Explore personal loans, home loans, business loans, vehicle loans and other financial products with FINDEAL.')">
+    <meta property="og:image" content="{{ asset('images/findeal_logo.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -12,6 +23,38 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('favicon.ico')) }}" type="image/x-icon">
+
+    <!-- Structured Data (Schema.org / JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "FINDEAL",
+      "legalName": "Findeal Financial Services Private Limited",
+      "url": "https://findeal.in",
+      "logo": "https://findeal.in/images/findeal_logo.png",
+      "email": "info@findeal.in",
+      "telephone": "+917074906556",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Khata No. 3429, Premer Danga, Near PDB High School, Khattimari",
+        "addressLocality": "Cooch Behar",
+        "addressRegion": "West Bengal",
+        "postalCode": "736171",
+        "addressCountry": "IN"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+917074906556",
+          "contactType": "customer support",
+          "email": "support@findeal.in",
+          "areaServed": "IN",
+          "availableLanguage": ["English", "Hindi", "Bengali"]
+        }
+      ]
+    }
+    </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FFFFFF; }
         .bg-findeal-navy { background-color: #064A78; }
@@ -47,19 +90,17 @@
             @if($headerContactLabel)
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider hidden lg:inline">{{ $headerContactLabel }}</span>
             @endif
-            <!-- Phone Number -->
-            <div class="flex items-center gap-3 font-bold text-[#032F4F]">
-                <div class="flex items-center gap-1.5">
+            <!-- Phone Number & Email -->
+            <div class="flex items-center gap-4 font-bold text-[#032F4F]">
+                <a href="tel:+917074906556" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
                     <i data-lucide="phone" class="w-3.5 h-3.5 fill-[#032F4F] text-[#032F4F]"></i>
-                    <span>{{ $headerPhone }}</span>
-                </div>
-                @if($headerPhoneSecondary)
-                    <span class="text-slate-300">|</span>
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="phone-call" class="w-3.5 h-3.5 text-[#F15A24]"></i>
-                        <span>{{ $headerPhoneSecondary }}</span>
-                    </div>
-                @endif
+                    <span>+91 7074906556</span>
+                </a>
+                <span class="text-slate-300">|</span>
+                <a href="mailto:support@findeal.in" class="flex items-center gap-1.5 hover:text-[#F15A24] transition text-slate-600 font-semibold">
+                    <i data-lucide="mail" class="w-3.5 h-3.5 text-[#F15A24]"></i>
+                    <span>support@findeal.in</span>
+                </a>
             </div>
             <!-- Utility Links -->
             <div class="flex items-center gap-3 text-slate-500 font-semibold text-[11px]">
@@ -905,126 +946,521 @@
         @yield('content')
     </main>
 
-    <!-- Corporate Footer (Deep Navy #032F4F) -->
-    <footer class="bg-[#032F4F] text-slate-300 pt-16 pb-0 text-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12">
+            <!-- FINDEAL Exact Reference Footer (Deep Navy #031B2C - 5 Columns, No Newsletter, Exact Reference Layout) -->
+    <style>
+        .findeal-final-footer-grid {
+            width: 100%;
+        }
+        @media (min-width: 1024px) {
+            .findeal-final-footer-grid {
+                display: grid !important;
+                grid-template-columns: 23% 17% 20% 18% 22% !important;
+                gap: 0 !important;
+                align-items: stretch !important;
+            }
+            .findeal-mobile-final-footer {
+                display: none !important;
+            }
+            .col-brand {
+                padding-right: 28px !important;
+            }
+            .col-loans {
+                padding-left: 24px !important;
+                padding-right: 20px !important;
+                border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+            }
+            .col-credit {
+                padding-left: 24px !important;
+                padding-right: 20px !important;
+                border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+            }
+            .col-company {
+                padding-left: 24px !important;
+                padding-right: 20px !important;
+                border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+            }
+            .col-contact {
+                padding-left: 24px !important;
+                border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+            }
+        }
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .findeal-final-footer-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 32px !important;
+            }
+            .findeal-mobile-final-footer {
+                display: none !important;
+            }
+            .col-brand, .col-loans, .col-credit, .col-company, .col-contact {
+                padding: 0 !important;
+                border-left: none !important;
+            }
+        }
+        @media (max-width: 767px) {
+            .findeal-final-footer-grid {
+                display: none !important;
+            }
+            .findeal-mobile-final-footer {
+                display: block !important;
+            }
+        }
+    </style>
+    <footer class="bg-[#031B2C] text-[#A9C0D4] pt-12 pb-0 text-xs relative overflow-hidden">
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            
+            <!-- DESKTOP / TABLET FOOTER GRID (EXACTLY 5 INDEPENDENT SIBLING COLUMNS) -->
+            <div class="findeal-final-footer-grid pb-10">
                 
-                <!-- Col 1: FINDEAL Branding & Visible Social Icons -->
-                <div class="lg:col-span-1 space-y-4">
-                    <div class="bg-white rounded-xl p-2.5 inline-block shadow-xs">
-                        <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-10 w-auto object-contain">
+                <!-- COLUMN 1 — BRAND & SOCIAL MEDIA (~23%) -->
+                <div class="col-brand flex flex-col justify-between">
+                    <div>
+                        <div class="mb-4">
+                            <div class="bg-white rounded-md px-2.5 py-1.5 inline-block shadow-xs border border-slate-200/20">
+                                <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
+                            </div>
+                        </div>
+                        <p class="text-[#A9C0D4] text-xs leading-relaxed font-normal">
+                            {{ \App\Models\Setting::get('footer_description', 'FINDEAL is a financial product discovery and assistance platform helping individuals and businesses explore loan options, eligibility criteria, documentation, and partner opportunities.') }}
+                        </p>
                     </div>
-                    <p class="text-slate-400 text-xs leading-relaxed font-normal">
-                        {{ \App\Models\Setting::get('footer_description', 'FINDEAL is a financial platform helping you compare and explore loans, credit cards and insurance with ease and expert assistance.') }}
+
+                    <div class="pt-5 mt-4 border-t border-slate-800/80">
+                        <span class="text-white font-bold block text-xs tracking-wider mb-3">CONNECT WITH US:</span>
+                        <div class="flex items-center gap-2.5 text-white">
+                            <a href="{{ \App\Models\Setting::get('social_facebook', 'https://facebook.com/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="FINDEAL Facebook" title="Facebook" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] text-slate-300 hover:text-white transition-all duration-200">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_instagram', 'https://instagram.com/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="FINDEAL Instagram" title="Instagram" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] text-slate-300 hover:text-white transition-all duration-200">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_linkedin', 'https://linkedin.com/company/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="FINDEAL LinkedIn" title="LinkedIn" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] text-slate-300 hover:text-white transition-all duration-200">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_twitter', 'https://x.com/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="FINDEAL X Twitter" title="X (Twitter)" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] text-slate-300 hover:text-white transition-all duration-200">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_youtube', 'https://youtube.com/@findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="FINDEAL YouTube" title="YouTube" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center hover:bg-[#F4511E] hover:border-[#F4511E] text-slate-300 hover:text-white transition-all duration-200">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMN 2 — LOANS (~17%) -->
+                <div class="col-loans">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="layers" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm tracking-wide">Loans</h4>
+                    </div>
+                    <ul class="space-y-2 text-xs">
+                        <li>
+                            <a href="{{ route('public.product', 'personal-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Personal Loan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'home-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Home Loan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'business-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Business Loan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'car-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Car Loan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'loan-against-property') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Loan Against Property</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'gold-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Gold Loan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'education-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Education Loan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.product', 'personal-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>All Loan Products</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.compare') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Compare Loans</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- COLUMN 3 — CREDIT & INSURANCE (~20%) -->
+                <div class="col-credit">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="credit-card" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm tracking-wide">Credit & Insurance</h4>
+                    </div>
+                    <ul class="space-y-2 text-xs">
+                        <li>
+                            <a href="{{ route('public.credit-cards') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Credit Cards</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.compare-credit-cards') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Compare Credit Cards</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.credit-cards.eligibility') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Credit Card Eligibility</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.credit-cards.offers') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Credit Card Offers</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.insurance') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Insurance</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.insurance.category', 'health') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Health Insurance</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.insurance.category', 'life') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Life Insurance</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.insurance.category', 'car') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Car Insurance</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.insurance') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>All Insurance</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- COLUMN 4 — COMPANY (~18%) -->
+                <div class="col-company">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="building-2" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm tracking-wide">Company</h4>
+                    </div>
+                    <ul class="space-y-2 text-xs">
+                        <li>
+                            <a href="{{ route('public.about-us') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>About Us</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.mission-vision') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Mission & Vision</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.why-choose-us') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Why Choose FINDEAL</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.team') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Our Team</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.lending-partners') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Lending Partners</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.partner-with-us') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Partner With Us</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.careers') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Careers</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('public.contact') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
+                                <span>Contact Us</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- COLUMN 5 — STAY FINANCIALLY INFORMED & CONTACT (~22%) -->
+                <div class="col-contact">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="send" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm tracking-wide">Stay Financially Informed</h4>
+                    </div>
+                    <p class="text-[#A9C0D4] text-xs leading-relaxed mb-3">
+                        Get useful financial insights, guides and updates.
                     </p>
-                    <div class="flex items-center gap-2.5 text-white pt-2">
-                        <a href="{{ \App\Models\Setting::get('social_facebook', '#') }}" target="_blank" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-[#F15A24] hover:border-[#F15A24] transition text-white" title="Facebook">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                        </a>
-                        <a href="{{ \App\Models\Setting::get('social_instagram', '#') }}" target="_blank" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-[#F15A24] hover:border-[#F15A24] transition text-white" title="Instagram">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                        </a>
-                        <a href="{{ \App\Models\Setting::get('social_linkedin', '#') }}" target="_blank" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-[#F15A24] hover:border-[#F15A24] transition text-white" title="LinkedIn">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                        </a>
-                        <a href="{{ \App\Models\Setting::get('social_twitter', '#') }}" target="_blank" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-[#F15A24] hover:border-[#F15A24] transition text-white" title="X / Twitter">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                        </a>
-                        <a href="{{ \App\Models\Setting::get('social_youtube', '#') }}" target="_blank" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center hover:bg-[#F15A24] hover:border-[#F15A24] transition text-white" title="YouTube">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                        </a>
+
+                    <!-- Subtle Horizontal Divider -->
+                    <div class="border-t border-slate-800/80 my-3.5"></div>
+
+                    <!-- Contact Details with Cyan Icons -->
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">REGISTERED OFFICE:</span>
+                                <a href="https://maps.google.com/?q=Premer+Danga+Khattimari+Cooch+Behar+West+Bengal+736171" target="_blank" rel="noopener noreferrer" class="text-[11px] leading-relaxed text-[#A9C0D4] hover:text-white transition block">
+                                    Khata No. 3429, Premer Danga, Near PDB High School, Khattimari, Cooch Behar, West Bengal – 736171, India.
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">PHONE:</span>
+                                <a href="tel:+917074906556" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    +91 7074906556
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="mail" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">EMAIL:</span>
+                                <a href="mailto:info@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
+                                    info@findeal.in
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="headphones" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">SUPPORT EMAIL:</span>
+                                <a href="mailto:support@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
+                                    support@findeal.in
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Col 2: Products -->
-                <div>
-                    <h4 class="text-white font-black text-sm mb-4">Products</h4>
-                    <ul class="space-y-2.5 text-slate-300 font-medium">
-                        <li><a href="{{ route('public.product', 'personal-loan') }}" class="hover:text-[#F15A24] transition">Personal Loan</a></li>
-                        <li><a href="{{ route('public.product', 'home-loan') }}" class="hover:text-[#F15A24] transition">Home Loan</a></li>
-                        <li><a href="{{ route('public.product', 'business-loan') }}" class="hover:text-[#F15A24] transition">Business Loan</a></li>
-                        <li><a href="{{ route('public.product', 'car-loan') }}" class="hover:text-[#F15A24] transition">Car Loan</a></li>
-                        <li><a href="{{ route('public.product', 'loan-against-property') }}" class="hover:text-[#F15A24] transition">Loan Against Property</a></li>
-                        <li><a href="{{ route('public.credit-cards') }}" class="hover:text-[#F15A24] transition">Credit Cards</a></li>
-                        <li><a href="{{ route('public.insurance') }}" class="hover:text-[#F15A24] transition">Insurance</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 3: Company -->
-                <div>
-                    <h4 class="text-white font-black text-sm mb-4">Company</h4>
-                    <ul class="space-y-2.5 text-slate-300 font-medium">
-                        <li><a href="{{ route('public.about-us') }}" class="hover:text-[#F15A24] transition">About Us</a></li>
-                        <li><a href="{{ route('public.mission-vision') }}" class="hover:text-[#F15A24] transition">Mission & Vision</a></li>
-                        <li><a href="{{ route('public.team') }}" class="hover:text-[#F15A24] transition">Our Team</a></li>
-                        <li><a href="{{ route('public.why-choose-us') }}" class="hover:text-[#F15A24] transition">Why Choose FINDEAL</a></li>
-                        <li><a href="{{ route('public.partner-with-us') }}" class="hover:text-[#F15A24] transition">Partner With Us</a></li>
-                        <li><a href="{{ route('public.become-loan-dsa') }}" class="hover:text-[#F15A24] transition">Become a Loan DSA</a></li>
-                        <li><a href="{{ route('public.become-loan-agent') }}" class="hover:text-[#F15A24] transition">Become a Loan Agent</a></li>
-                        <li><a href="{{ route('public.lending-partners') }}" class="hover:text-[#F15A24] transition">Lending Partners</a></li>
-                        <li><a href="{{ route('public.business-enquiry') }}" class="hover:text-[#F15A24] transition">Business Enquiry</a></li>
-                        <li><a href="{{ route('public.careers') }}" class="hover:text-[#F15A24] transition">Careers</a></li>
-                        <li><a href="{{ route('public.news-updates') }}" class="hover:text-[#F15A24] transition">News & Updates</a></li>
-                        <li><a href="{{ route('public.media-press') }}" class="hover:text-[#F15A24] transition">Media & Press</a></li>
-                        <li><a href="{{ route('public.contact') }}" class="hover:text-[#F15A24] transition">Contact Us</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 4: Resources -->
-                <div>
-                    <h4 class="text-white font-black text-sm mb-4">Resources</h4>
-                    <ul class="space-y-2.5 text-slate-300 font-medium">
-                        <li><a href="{{ route('public.resources', 'financial-guides') }}" class="hover:text-[#F15A24] transition">Financial Guides</a></li>
-                        <li><a href="{{ route('public.calculators') }}" class="hover:text-[#F15A24] transition">Calculators</a></li>
-                        <li><a href="{{ route('public.resources', 'blog') }}" class="hover:text-[#F15A24] transition">Blog</a></li>
-                        <li><a href="{{ route('public.resources', 'faqs') }}" class="hover:text-[#F15A24] transition">FAQs</a></li>
-                        <li><a href="{{ route('public.contact') }}" class="hover:text-[#F15A24] transition">Help Center</a></li>
-                        <li><a href="{{ route('public.privacy-policy') }}" class="hover:text-[#F15A24] transition">Privacy Policy</a></li>
-                        <li><a href="{{ route('public.terms-conditions') }}" class="hover:text-[#F15A24] transition">Terms & Conditions</a></li>
-                        <li><a href="{{ route('public.disclaimer') }}" class="hover:text-[#F15A24] transition">Disclaimer</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 5: Partner With Us & Newsletter -->
-                <div>
-                    <h4 class="text-white font-black text-sm mb-4">Partner With Us</h4>
-                    <ul class="space-y-2 text-slate-300 font-medium mb-6">
-                        <li><a href="{{ route('public.partner-with-us') }}" class="hover:text-[#F15A24] transition">Become a Partner</a></li>
-                        <li><a href="{{ route('login') }}?portal=dsa" class="hover:text-[#F15A24] transition">Partner Login</a></li>
-                        <li><a href="{{ route('public.become-loan-dsa') }}" class="hover:text-[#F15A24] transition">DSA Program</a></li>
-                        <li><a href="{{ route('public.become-loan-agent') }}" class="hover:text-[#F15A24] transition">Loan Agent Network</a></li>
-                        <li><a href="{{ route('public.contact') }}" class="hover:text-[#F15A24] transition">Training & Support</a></li>
-                    </ul>
-
-                    <h5 class="text-white font-black text-xs mb-2">Stay Financially Informed</h5>
-                    <p class="text-slate-400 text-[11px] mb-3 leading-relaxed font-normal">Get useful financial insights, guides and updates.</p>
-                    <form onsubmit="event.preventDefault(); alert('Subscribed to FINDEAL newsletter!');" class="flex items-center gap-1 bg-white rounded-xl p-1">
-                        <input type="email" placeholder="Enter your email" required class="w-full px-3 py-2 text-slate-800 bg-transparent text-xs focus:outline-none font-medium">
-                        <button type="submit" class="w-8 h-8 rounded-lg bg-[#F15A24] text-white flex items-center justify-center hover:bg-orange-600 transition shrink-0">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </button>
-                    </form>
                 </div>
 
             </div>
+
+            <!-- MOBILE STACKED FOOTER (Visible on screens smaller than md) -->
+            <div class="findeal-mobile-final-footer space-y-6 pb-8">
+                
+                <!-- Section 1 Mobile: Brand & Connect With Us -->
+                <div class="space-y-4 border-b border-slate-800/80 pb-5">
+                    <div class="bg-white rounded-md px-2.5 py-1.5 inline-block shadow-xs border border-slate-200/20">
+                        <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
+                    </div>
+                    <p class="text-[#A9C0D4] text-xs leading-relaxed font-normal">
+                        {{ \App\Models\Setting::get('footer_description', 'FINDEAL is a financial product discovery and assistance platform helping individuals and businesses explore loan options, eligibility criteria, documentation, and partner opportunities.') }}
+                    </p>
+                    <div class="pt-2 border-t border-slate-800/80">
+                        <span class="text-white font-bold block text-xs tracking-wider mb-2.5">CONNECT WITH US:</span>
+                        <div class="flex items-center gap-2.5 text-white">
+                            <a href="{{ \App\Models\Setting::get('social_facebook', 'https://facebook.com/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#F4511E] hover:border-[#F4511E] transition">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_instagram', 'https://instagram.com/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#F4511E] hover:border-[#F4511E] transition">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_linkedin', 'https://linkedin.com/company/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#F4511E] hover:border-[#F4511E] transition">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_twitter', 'https://x.com/findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="X Twitter" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#F4511E] hover:border-[#F4511E] transition">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            </a>
+                            <a href="{{ \App\Models\Setting::get('social_youtube', 'https://youtube.com/@findeal') }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-8 h-8 rounded-full border border-slate-700 bg-slate-900/60 flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#F4511E] hover:border-[#F4511E] transition">
+                                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2 Mobile: Loans -->
+                <div class="border-b border-slate-800/80 pb-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="layers" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm">Loans</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <a href="{{ route('public.product', 'personal-loan') }}" class="text-[#A9C0D4] hover:text-white">Personal Loan</a>
+                        <a href="{{ route('public.product', 'home-loan') }}" class="text-[#A9C0D4] hover:text-white">Home Loan</a>
+                        <a href="{{ route('public.product', 'business-loan') }}" class="text-[#A9C0D4] hover:text-white">Business Loan</a>
+                        <a href="{{ route('public.product', 'car-loan') }}" class="text-[#A9C0D4] hover:text-white">Car Loan</a>
+                        <a href="{{ route('public.product', 'loan-against-property') }}" class="text-[#A9C0D4] hover:text-white">Loan Against Property</a>
+                        <a href="{{ route('public.product', 'gold-loan') }}" class="text-[#A9C0D4] hover:text-white">Gold Loan</a>
+                        <a href="{{ route('public.product', 'education-loan') }}" class="text-[#A9C0D4] hover:text-white">Education Loan</a>
+                        <a href="{{ route('public.product', 'personal-loan') }}" class="text-[#A9C0D4] hover:text-white">All Loan Products</a>
+                        <a href="{{ route('public.compare') }}" class="text-[#A9C0D4] hover:text-white">Compare Loans</a>
+                    </div>
+                </div>
+
+                <!-- Section 3 Mobile: Credit & Insurance -->
+                <div class="border-b border-slate-800/80 pb-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="credit-card" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm">Credit & Insurance</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <a href="{{ route('public.credit-cards') }}" class="text-[#A9C0D4] hover:text-white">Credit Cards</a>
+                        <a href="{{ route('public.compare-credit-cards') }}" class="text-[#A9C0D4] hover:text-white">Compare Credit Cards</a>
+                        <a href="{{ route('public.credit-cards.eligibility') }}" class="text-[#A9C0D4] hover:text-white">Credit Card Eligibility</a>
+                        <a href="{{ route('public.credit-cards.offers') }}" class="text-[#A9C0D4] hover:text-white">Credit Card Offers</a>
+                        <a href="{{ route('public.insurance') }}" class="text-[#A9C0D4] hover:text-white">Insurance</a>
+                        <a href="{{ route('public.insurance.category', 'health') }}" class="text-[#A9C0D4] hover:text-white">Health Insurance</a>
+                        <a href="{{ route('public.insurance.category', 'life') }}" class="text-[#A9C0D4] hover:text-white">Life Insurance</a>
+                        <a href="{{ route('public.insurance.category', 'car') }}" class="text-[#A9C0D4] hover:text-white">Car Insurance</a>
+                        <a href="{{ route('public.insurance') }}" class="text-[#A9C0D4] hover:text-white">All Insurance</a>
+                    </div>
+                </div>
+
+                <!-- Section 4 Mobile: Company -->
+                <div class="border-b border-slate-800/80 pb-4">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                        <i data-lucide="building-2" class="w-4 h-4 text-[#19B8F2]"></i>
+                        <h4 class="text-white font-bold text-sm">Company</h4>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <a href="{{ route('public.about-us') }}" class="text-[#A9C0D4] hover:text-white">About Us</a>
+                        <a href="{{ route('public.mission-vision') }}" class="text-[#A9C0D4] hover:text-white">Mission & Vision</a>
+                        <a href="{{ route('public.why-choose-us') }}" class="text-[#A9C0D4] hover:text-white">Why Choose FINDEAL</a>
+                        <a href="{{ route('public.team') }}" class="text-[#A9C0D4] hover:text-white">Our Team</a>
+                        <a href="{{ route('public.lending-partners') }}" class="text-[#A9C0D4] hover:text-white">Lending Partners</a>
+                        <a href="{{ route('public.partner-with-us') }}" class="text-[#A9C0D4] hover:text-white">Partner With Us</a>
+                        <a href="{{ route('public.careers') }}" class="text-[#A9C0D4] hover:text-white">Careers</a>
+                        <a href="{{ route('public.contact') }}" class="text-[#A9C0D4] hover:text-white">Contact Us</a>
+                    </div>
+                </div>
+
+                <!-- Section 5 Mobile: Stay Financially Informed & Contact -->
+                <div class="space-y-4 pb-2">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
+                            <i data-lucide="send" class="w-4 h-4 text-[#19B8F2]"></i>
+                            <h4 class="text-white font-bold text-sm">Stay Financially Informed</h4>
+                        </div>
+                        <p class="text-[#A9C0D4] text-xs leading-relaxed">
+                            Get useful financial insights, guides and updates.
+                        </p>
+                    </div>
+
+                    <div class="border-t border-slate-800/80 my-3"></div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">REGISTERED OFFICE:</span>
+                                <a href="https://maps.google.com/?q=Premer+Danga+Khattimari+Cooch+Behar+West+Bengal+736171" target="_blank" rel="noopener noreferrer" class="text-[11px] leading-relaxed text-[#A9C0D4]">
+                                    Khata No. 3429, Premer Danga, Near PDB High School, Khattimari, Cooch Behar, West Bengal – 736171, India.
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">PHONE:</span>
+                                <a href="tel:+917074906556" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    +91 7074906556
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="mail" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">EMAIL:</span>
+                                <a href="mailto:info@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
+                                    info@findeal.in
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="headphones" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
+                            <div>
+                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">SUPPORT EMAIL:</span>
+                                <a href="mailto:support@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
+                                    support@findeal.in
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
         </div>
 
-        <!-- Separate Footer Bottom Bar (#02263E) -->
-        <div class="bg-[#02263E] border-t border-slate-800/80 py-5">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-slate-400 gap-3 font-medium text-[11px]">
+        <!-- Separate Footer Bottom Bar (Seamless Deep Navy with subtle top border) -->
+        <div class="border-t border-slate-800/80 py-4 relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-[#A9C0D4] gap-3 font-normal text-xs text-center md:text-left">
                 <div>
-                    &copy; 2026 FINDEAL. All Rights Reserved.
+                    &copy; 2023–26 <a href="https://findeal.in/" class="hover:text-white transition font-medium">Findeal Financial Services Private Limited</a>. All Rights Reserved.
                 </div>
-                <div class="flex items-center gap-4 text-slate-400">
+                <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-4 text-[#A9C0D4]">
                     <a href="{{ route('public.privacy-policy') }}" class="hover:text-white transition">Privacy Policy</a>
-                    <span>|</span>
+                    <span class="text-slate-700">|</span>
                     <a href="{{ route('public.terms-conditions') }}" class="hover:text-white transition">Terms & Conditions</a>
-                    <span>|</span>
+                    <span class="text-slate-700">|</span>
                     <a href="{{ route('public.disclaimer') }}" class="hover:text-white transition">Disclaimer</a>
                 </div>
                 <div>
-                    Designed & Developed by Tech Googly
+                    Designed & Developed by <a href="https://techgoogly.com" target="_blank" rel="noopener noreferrer" class="text-[#F4511E] font-semibold hover:underline">Tech Googly</a>
                 </div>
             </div>
         </div>

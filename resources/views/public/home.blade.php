@@ -285,7 +285,7 @@
                 <h2 class="text-2xl sm:text-3xl font-black text-[#032F4F]">{{ $sections['products_title'] ?? 'Popular Financial Products' }}</h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">{{ $sections['products_sub'] ?? 'Explore our most sought-after financial solutions from leading institutions.' }}</p>
             </div>
-            <a href="{{ route('public.compare') }}" class="inline-flex items-center gap-1 text-[#F15A24] font-black text-xs hover:gap-2 transition">
+            <a href="{{ route('public.compare') }}" class="inline-flex items-center gap-1 text-[#F4511E] font-black text-xs hover:gap-2 transition">
                 View All Products <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
         </div>
@@ -294,127 +294,122 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             
             <!-- Card 1: Personal Loan -->
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-44 bg-slate-100 relative overflow-hidden">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10"></div>
-                        <img src="{{ asset('images/findeal_hero_people.jpg') }}" alt="Personal Loan" class="w-full h-full object-cover object-top">
-                        <span class="absolute bottom-3 left-4 z-20 font-black text-white text-base">{{ $sections['p1_title'] ?? 'Personal Loan' }}</span>
+                    <div class="h-48 sm:h-52 bg-slate-900 relative overflow-hidden rounded-t-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent z-10"></div>
+                        <img src="{{ asset('images/findeal_personal_loan.webp') }}" alt="Personal Loan in India" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute bottom-3.5 left-4 z-20 font-black text-white text-base tracking-wide">{{ $sections['p1_title'] ?? 'Personal Loan' }}</span>
                     </div>
-                    <div class="p-5 space-y-2 text-xs font-semibold text-slate-700">
+                    <div class="p-5 space-y-2.5 text-xs font-semibold text-slate-700">
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F15A24]"></span>
-                            <span>{{ $sections['p1_b1'] ?? 'Loan up to ₹40 Lakhs' }}</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
+                            <span>{{ $sections['p1_b1'] ?? 'Loan up to ₹50 Lakhs' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F15A24]"></span>
-                            <span>{{ $sections['p1_b2'] ?? 'Starting 10.50% p.a.*' }}</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
+                            <span>{{ $sections['p1_b2'] ?? 'Starting 10.49% p.a.*' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F15A24]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
                             <span>{{ $sections['p1_b3'] ?? 'Tenure 12 - 60 Months' }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="p-5 pt-0 grid grid-cols-2 gap-2">
-                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#F15A24] hover:bg-orange-600 text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
-                    <a href="{{ route('public.product', 'personal-loan') }}" class="py-2.5 rounded-xl border border-[#064A78] text-[#064A78] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
+                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#F4511E] hover:bg-orange-600 text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
+                    <a href="{{ route('public.product', 'personal-loan') }}" class="py-2.5 rounded-xl border border-[#06345B] text-[#06345B] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
                 </div>
             </div>
 
             <!-- Card 2: Home Loan -->
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-44 bg-[#032F4F] relative overflow-hidden flex items-center justify-center">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10"></div>
-                        <i data-lucide="home" class="w-20 h-20 text-white/20"></i>
-                        <span class="absolute bottom-3 left-4 z-20 font-black text-white text-base">{{ $sections['p2_title'] ?? 'Home Loan' }}</span>
+                    <div class="h-48 sm:h-52 bg-slate-900 relative overflow-hidden rounded-t-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent z-10"></div>
+                        <img src="{{ asset('images/findeal_home_loan.webp') }}" alt="Home Loan in India" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute bottom-3.5 left-4 z-20 font-black text-white text-base tracking-wide">{{ $sections['p2_title'] ?? 'Home Loan' }}</span>
                     </div>
-                    <div class="p-5 space-y-2 text-xs font-semibold text-slate-700">
+                    <div class="p-5 space-y-2.5 text-xs font-semibold text-slate-700">
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#064A78]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
                             <span>{{ $sections['p2_b1'] ?? 'Loan up to ₹5 Crores' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#064A78]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
                             <span>{{ $sections['p2_b2'] ?? 'Starting 8.50% p.a.*' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#064A78]"></span>
-                            <span>{{ $sections['p2_b3'] ?? 'Tenure 5 - 30 Years' }}</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
+                            <span>{{ $sections['p2_b3'] ?? 'Tenure up to 30 Years' }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="p-5 pt-0 grid grid-cols-2 gap-2">
-                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#032F4F] hover:bg-[#064A78] text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
-                    <a href="{{ route('public.product', 'home-loan') }}" class="py-2.5 rounded-xl border border-[#064A78] text-[#064A78] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
+                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#F4511E] hover:bg-orange-600 text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
+                    <a href="{{ route('public.product', 'home-loan') }}" class="py-2.5 rounded-xl border border-[#06345B] text-[#06345B] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
                 </div>
             </div>
 
             <!-- Card 3: Business Loan -->
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-44 bg-slate-100 relative overflow-hidden">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent z-10"></div>
-                        <img src="{{ asset('images/findeal_compare_advisor.jpg') }}" alt="Business Loan" class="w-full h-full object-cover object-top">
-                        <span class="absolute bottom-3 left-4 z-20 font-black text-white text-base">{{ $sections['p3_title'] ?? 'Business Loan' }}</span>
+                    <div class="h-48 sm:h-52 bg-slate-900 relative overflow-hidden rounded-t-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent z-10"></div>
+                        <img src="{{ asset('images/findeal_business_loan.webp') }}" alt="Business Loan for MSME" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute bottom-3.5 left-4 z-20 font-black text-white text-base tracking-wide">{{ $sections['p3_title'] ?? 'Business Loan' }}</span>
                     </div>
-                    <div class="p-5 space-y-2 text-xs font-semibold text-slate-700">
+                    <div class="p-5 space-y-2.5 text-xs font-semibold text-slate-700">
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F15A24]"></span>
-                            <span>{{ $sections['p3_b1'] ?? 'Loan up to ₹1 Crore' }}</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
+                            <span>{{ $sections['p3_b1'] ?? 'Collateral-Free up to ₹1 Crore' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F15A24]"></span>
-                            <span>{{ $sections['p3_b2'] ?? 'Starting 11.00% p.a.*' }}</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
+                            <span>{{ $sections['p3_b2'] ?? 'Starting 11.50% p.a.*' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#F15A24]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
                             <span>{{ $sections['p3_b3'] ?? 'Tenure 12 - 60 Months' }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="p-5 pt-0 grid grid-cols-2 gap-2">
-                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#F15A24] hover:bg-orange-600 text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
-                    <a href="{{ route('public.product', 'business-loan') }}" class="py-2.5 rounded-xl border border-[#064A78] text-[#064A78] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
+                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#F4511E] hover:bg-orange-600 text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
+                    <a href="{{ route('public.product', 'business-loan') }}" class="py-2.5 rounded-xl border border-[#06345B] text-[#06345B] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
                 </div>
             </div>
 
             <!-- Card 4: Credit Cards -->
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-44 bg-[#032F4F] relative overflow-hidden flex items-center justify-center p-5">
-                        <div class="w-full h-24 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-[#064A78] shadow-lg p-3 text-white flex flex-col justify-between transform -rotate-2">
-                            <div class="flex justify-between items-center">
-                                <span class="font-black text-[10px] tracking-wider">FINDEAL CARD</span>
-                                <i data-lucide="wifi" class="w-3.5 h-3.5 opacity-80"></i>
-                            </div>
-                            <span class="text-[9px] font-mono tracking-widest">•••• •••• •••• 8890</span>
-                        </div>
-                        <span class="absolute bottom-3 left-4 z-20 font-black text-white text-base">{{ $sections['p4_title'] ?? 'Credit Cards' }}</span>
+                    <div class="h-48 sm:h-52 bg-slate-900 relative overflow-hidden rounded-t-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent z-10"></div>
+                        <img src="{{ asset('images/findeal_credit_cards.webp') }}" alt="Credit Cards in India" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute bottom-3.5 left-4 z-20 font-black text-white text-base tracking-wide">{{ $sections['p4_title'] ?? 'Credit Cards' }}</span>
                     </div>
-                    <div class="p-5 space-y-2 text-xs font-semibold text-slate-700">
+                    <div class="p-5 space-y-2.5 text-xs font-semibold text-slate-700">
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#064A78]"></span>
-                            <span>{{ $sections['p4_b1'] ?? 'Lifetime Free Cards' }}</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
+                            <span>{{ $sections['p4_b1'] ?? 'Lifetime Free Card Options' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#064A78]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
                             <span>{{ $sections['p4_b2'] ?? 'Reward Points & Cashback' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#064A78]"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F4511E] shrink-0"></span>
                             <span>{{ $sections['p4_b3'] ?? 'Exclusive Lifestyle Perks' }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="p-5 pt-0 grid grid-cols-2 gap-2">
-                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#032F4F] hover:bg-[#064A78] text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
-                    <a href="{{ route('public.compare') }}" class="py-2.5 rounded-xl border border-[#064A78] text-[#064A78] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
+                    <a href="{{ route('register') }}" class="py-2.5 rounded-xl bg-[#F4511E] hover:bg-orange-600 text-white font-black text-xs text-center shadow-xs transition">Apply Now</a>
+                    <a href="{{ route('public.credit-cards') }}" class="py-2.5 rounded-xl border border-[#06345B] text-[#06345B] hover:bg-[#F4F8FC] font-black text-xs text-center transition">View Details</a>
                 </div>
             </div>
 
@@ -976,74 +971,78 @@
                 <h2 class="text-2xl sm:text-3xl font-black text-[#032F4F]">Financial Resources</h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Get expert insights, tips and guides to make better financial decisions.</p>
             </div>
-            <a href="{{ route('public.resources') }}" class="inline-flex items-center gap-1 text-[#F15A24] font-black text-xs hover:gap-2 transition">
+            <a href="{{ route('public.resources') }}" class="inline-flex items-center gap-1 text-[#F4511E] font-black text-xs hover:gap-2 transition">
                 View All Articles <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <!-- Card 1: Loan & Credit Tips -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-40 bg-slate-100 relative overflow-hidden">
-                        <img src="{{ asset('images/findeal_hero_people.jpg') }}" alt="Personal Loan Guide" class="w-full h-full object-cover object-top">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#F15A24] text-white font-black text-[10px]">Financial Guides</span>
+                    <div class="h-44 sm:h-48 bg-slate-100 relative overflow-hidden">
+                        <img src="{{ asset('images/findeal_resource_credit_score.webp') }}" alt="5 Essential Tips to Boost Your CIBIL Score" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#06345B] text-white font-black text-[10px] uppercase tracking-wider shadow-xs">Loan & Credit Tips</span>
                     </div>
                     <div class="p-5 space-y-2">
-                        <h4 class="font-black text-xs text-[#032F4F] line-clamp-2">Personal Loan Guide: Everything You Need to Know</h4>
-                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium">Learn about eligibility, documents, interest rates and more.</p>
+                        <h4 class="font-black text-xs sm:text-sm text-[#032F4F] line-clamp-2 leading-snug group-hover:text-[#F4511E] transition-colors">5 Essential Tips to Boost Your CIBIL Score Before Applying for a Loan</h4>
+                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium leading-relaxed">A credit score above 750 unlocks lower interest rates and faster approvals. Learn proven steps to boost your CIBIL score.</p>
                     </div>
                 </div>
                 <div class="p-5 pt-0">
-                    <a href="{{ route('public.resources') }}" class="text-[#064A78] font-black text-xs hover:text-[#F15A24] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="{{ route('public.blog', '5-tips-to-boost-cibil-score-before-loan-application') }}" class="text-[#06345B] font-black text-xs hover:text-[#F4511E] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <!-- Card 2: Financial Guides -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-40 bg-[#032F4F] relative overflow-hidden flex items-center justify-center p-4">
-                        <i data-lucide="trending-up" class="w-16 h-16 text-white/20"></i>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#064A78] text-white font-black text-[10px]">Loan & Credit Tips</span>
+                    <div class="h-44 sm:h-48 bg-slate-100 relative overflow-hidden">
+                        <img src="{{ asset('images/findeal_resource_personal_finance.webp') }}" alt="How FOIR and Debt to Income Ratio Determine Loan Eligibility" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#F4511E] text-white font-black text-[10px] uppercase tracking-wider shadow-xs">Financial Guides</span>
                     </div>
                     <div class="p-5 space-y-2">
-                        <h4 class="font-black text-xs text-[#032F4F] line-clamp-2">How to Improve Your CIBIL Score</h4>
-                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium">Simple tips to boost your credit score and get better loan offers.</p>
+                        <h4 class="font-black text-xs sm:text-sm text-[#032F4F] line-clamp-2 leading-snug group-hover:text-[#F4511E] transition-colors">How FOIR & Debt-to-Income Ratio Determine Your Loan Sanction</h4>
+                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium leading-relaxed">Understand how lenders evaluate your Fixed Obligation to Income Ratio and find practical ways to maximize your eligibility.</p>
                     </div>
                 </div>
                 <div class="p-5 pt-0">
-                    <a href="{{ route('public.resources') }}" class="text-[#064A78] font-black text-xs hover:text-[#F15A24] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="{{ route('public.blog', 'understanding-foir-and-dti-for-maximum-loan-eligibility') }}" class="text-[#06345B] font-black text-xs hover:text-[#F4511E] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <!-- Card 3: Market Insights -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-40 bg-slate-100 relative overflow-hidden">
-                        <img src="{{ asset('images/findeal_compare_advisor.jpg') }}" alt="Home Loan Guide" class="w-full h-full object-cover object-top">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#F15A24] text-white font-black text-[10px]">Market Insights</span>
+                    <div class="h-44 sm:h-48 bg-slate-100 relative overflow-hidden">
+                        <img src="{{ asset('images/findeal_resource_home_buying.webp') }}" alt="Home Loan Sanction Process in India" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-700 text-white font-black text-[10px] uppercase tracking-wider shadow-xs">Market Insights</span>
                     </div>
                     <div class="p-5 space-y-2">
-                        <h4 class="font-black text-xs text-[#032F4F] line-clamp-2">Home Loan Guide: Step-by-Step Process</h4>
-                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium">From eligibility to disbursal — a complete guide for home loans.</p>
+                        <h4 class="font-black text-xs sm:text-sm text-[#032F4F] line-clamp-2 leading-snug group-hover:text-[#F4511E] transition-colors">Home Loan Sanction Process in India: Complete Step-by-Step Guide</h4>
+                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium leading-relaxed">From property legal verification to credit appraisal, technical valuation and disbursement — navigate every step with confidence.</p>
                     </div>
                 </div>
                 <div class="p-5 pt-0">
-                    <a href="{{ route('public.resources') }}" class="text-[#064A78] font-black text-xs hover:text-[#F15A24] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="{{ route('public.blog', 'home-loan-sanction-process-step-by-step-guide') }}" class="text-[#06345B] font-black text-xs hover:text-[#F4511E] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+            <!-- Card 4: Financial Planning -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between group">
                 <div>
-                    <div class="h-40 bg-[#064A78] relative overflow-hidden flex items-center justify-center p-4">
-                        <i data-lucide="building-2" class="w-16 h-16 text-white/20"></i>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#032F4F] text-white font-black text-[10px]">Financial Planning</span>
+                    <div class="h-44 sm:h-48 bg-slate-100 relative overflow-hidden">
+                        <img src="{{ asset('images/findeal_resource_msme_growth.webp') }}" alt="Credit Card EMI vs Personal Loan" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#06345B] text-white font-black text-[10px] uppercase tracking-wider shadow-xs">Financial Planning</span>
                     </div>
                     <div class="p-5 space-y-2">
-                        <h4 class="font-black text-xs text-[#032F4F] line-clamp-2">Business Loan for MSMEs: A Complete Guide</h4>
-                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium">Learn how to get a business loan and grow your business.</p>
+                        <h4 class="font-black text-xs sm:text-sm text-[#032F4F] line-clamp-2 leading-snug group-hover:text-[#F4511E] transition-colors">Credit Card EMI vs Personal Loan: Which Option Costs Less?</h4>
+                        <p class="text-[11px] text-slate-500 line-clamp-2 font-medium leading-relaxed">Compare effective APR, processing fees, GST on interest and prepayment flexibility to choose the smartest borrowing option.</p>
                     </div>
                 </div>
                 <div class="p-5 pt-0">
-                    <a href="{{ route('public.resources') }}" class="text-[#064A78] font-black text-xs hover:text-[#F15A24] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
+                    <a href="{{ route('public.blog', 'credit-card-emi-vs-personal-loan-which-is-cheaper') }}" class="text-[#06345B] font-black text-xs hover:text-[#F4511E] transition inline-flex items-center gap-1">Read More <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
                 </div>
             </div>
 

@@ -36,7 +36,7 @@
                                 <select name="employee_id" required class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
                                     <option value="">Select Staff</option>
                                     @foreach($employees as $emp)
-                                    <option value="{{ $emp->id }}">{{ $emp->user->name }} ({{ $emp->department }})</option>
+                                    <option value="{{ $emp->id }}">{{ $emp->user?->name ?? ('Staff #' . $emp->id) }} ({{ $emp->department }})</option>
                                     @endforeach
                                 </select>
                                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#06345B] text-white font-bold text-xs">Assign</button>
