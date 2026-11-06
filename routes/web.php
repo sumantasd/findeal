@@ -11,11 +11,18 @@ use App\Http\Controllers\DocumentAccessController;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsurePermission;
 
-// SECURE PRIVATE FILE DOWNLOAD ROUTES
+// SECURE PRIVATE FILE PREVIEW & DOWNLOAD ROUTES
 Route::middleware(['auth'])->group(function () {
     Route::get('/documents/customer/{id}', [DocumentAccessController::class, 'downloadCustomerDocument'])->name('documents.customer.download');
+    Route::get('/documents/customer/{id}/preview', [DocumentAccessController::class, 'previewCustomerDocument'])->name('documents.customer.preview');
+    
     Route::get('/documents/application/{id}', [DocumentAccessController::class, 'downloadApplicationDocument'])->name('documents.application.download');
+    Route::get('/documents/application/{id}/preview', [DocumentAccessController::class, 'previewApplicationDocument'])->name('documents.application.preview');
+    Route::get('/documents/application/{id}/info', [DocumentAccessController::class, 'infoApplicationDocument'])->name('documents.application.info');
+    
     Route::get('/documents/partner-kyc/{id}', [DocumentAccessController::class, 'downloadPartnerKycDocument'])->name('documents.partner-kyc.download');
+    Route::get('/documents/partner-kyc/{id}/preview', [DocumentAccessController::class, 'previewPartnerKycDocument'])->name('documents.partner-kyc.preview');
+    Route::get('/documents/partner-kyc/{id}/info', [DocumentAccessController::class, 'infoPartnerKycDocument'])->name('documents.partner-kyc.info');
 });
 
 // 1. PUBLIC WEBSITE ROUTES
@@ -85,16 +92,47 @@ Route::post('/admin/reset-password', [AuthController::class, 'adminResetPassword
 
 // 3. CUSTOMER PORTAL (CUSTOMER ROLE)
 Route::middleware(['auth', EnsureRole::class . ':customer'])->prefix('customer')->name('customer.')->group(function () {
+    // Module 1: Dashboard
     Route::get('/dashboard', [CustomerPortalController::class, 'dashboard'])->name('dashboard');
+
+    // Module 2: Apply for Loan
     Route::get('/apply', [CustomerPortalController::class, 'showApplyForm'])->name('apply');
     Route::post('/apply', [CustomerPortalController::class, 'storeApplication'])->name('apply.store');
+
+    // Module 3 & 4: My Applications & Tracking
+    Route::get('/applications', [CustomerPortalController::class, 'applications'])->name('applications.index');
     Route::get('/applications/{id}', [CustomerPortalController::class, 'showApplication'])->name('applications.show');
+    Route::post('/applications/{id}/respond-query', [CustomerPortalController::class, 'respondToQuery'])->name('applications.respond-query');
+
+    // Module 5: My Documents
     Route::get('/documents', [CustomerPortalController::class, 'documents'])->name('documents');
     Route::post('/documents', [CustomerPortalController::class, 'storeDocument'])->name('documents.store');
+    Route::post('/documents/{id}/replace', [CustomerPortalController::class, 'replaceDocument'])->name('documents.replace');
+    Route::delete('/documents/{id}', [CustomerPortalController::class, 'destroyDocument'])->name('documents.destroy');
+
+    // Module 6: Repayment Schedule
+    Route::get('/repayments', [CustomerPortalController::class, 'repayments'])->name('repayments');
+
+    // Module 7: Notifications
+    Route::get('/notifications', [CustomerPortalController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/{id}/read', [CustomerPortalController::class, 'markNotificationRead'])->name('notifications.read');
+    Route::post('/notifications/mark-all-read', [CustomerPortalController::class, 'markAllNotificationsRead'])->name('notifications.mark-all-read');
+
+    // Module 8: Help & Support
     Route::get('/support', [CustomerPortalController::class, 'support'])->name('support');
     Route::post('/support', [CustomerPortalController::class, 'createTicket'])->name('support.store');
+    Route::get('/support/{id}', [CustomerPortalController::class, 'showTicket'])->name('support.show');
+    Route::post('/support/{id}/reply', [CustomerPortalController::class, 'replyTicket'])->name('support.reply');
+    Route::post('/support/{id}/close', [CustomerPortalController::class, 'closeTicket'])->name('support.close');
+
+    // Module 9: My Profile
     Route::get('/profile', [CustomerPortalController::class, 'profile'])->name('profile');
     Route::post('/profile', [CustomerPortalController::class, 'updateProfile'])->name('profile.update');
+
+    // Module 10: Security Settings
+    Route::get('/security', [CustomerPortalController::class, 'security'])->name('security');
+    Route::post('/security/password', [CustomerPortalController::class, 'updatePassword'])->name('security.password');
+    Route::post('/security/logout-others', [CustomerPortalController::class, 'logoutOtherSessions'])->name('security.logout-others');
 });
 
 // 4. DSA / PARTNER PORTAL (PARTNER ROLE)
@@ -104,6 +142,7 @@ Route::middleware(['auth', EnsureRole::class . ':partner'])->prefix('partner')->
 
     // Leads Management
     Route::get('/leads', [PartnerPortalController::class, 'leads'])->name('leads');
+    Route::get('/leads/export', [PartnerPortalController::class, 'exportLeads'])->name('leads.export');
     Route::post('/leads', [PartnerPortalController::class, 'storeLead'])->name('leads.store');
     Route::get('/leads/{id}', [PartnerPortalController::class, 'showLead'])->name('leads.show');
     Route::get('/leads/{id}/edit', [PartnerPortalController::class, 'editLead'])->name('leads.edit');
@@ -114,6 +153,7 @@ Route::middleware(['auth', EnsureRole::class . ':partner'])->prefix('partner')->
 
     // Loan Applications
     Route::get('/applications', [PartnerPortalController::class, 'applications'])->name('applications');
+    Route::get('/applications/export', [PartnerPortalController::class, 'exportApplications'])->name('applications.export');
     Route::get('/applications/apply', [PartnerPortalController::class, 'showApplyForm'])->name('applications.apply');
     Route::post('/applications/apply', [PartnerPortalController::class, 'storeApplication'])->name('applications.store');
     Route::get('/applications/{id}', [PartnerPortalController::class, 'showApplication'])->name('applications.show');
@@ -125,15 +165,19 @@ Route::middleware(['auth', EnsureRole::class . ':partner'])->prefix('partner')->
     Route::get('/follow-ups', [PartnerPortalController::class, 'followUps'])->name('followups');
     Route::post('/follow-ups', [PartnerPortalController::class, 'storeFollowUp'])->name('followups.store');
     Route::post('/follow-ups/{id}/status', [PartnerPortalController::class, 'updateFollowUpStatus'])->name('followups.status');
+    Route::post('/follow-ups/{id}/reschedule', [PartnerPortalController::class, 'rescheduleFollowUp'])->name('followups.reschedule');
 
     // Earnings & Payouts
     Route::get('/commissions', [PartnerPortalController::class, 'commissions'])->name('commissions');
+    Route::get('/commissions/export', [PartnerPortalController::class, 'exportCommissions'])->name('commissions.export');
     Route::get('/payouts', [PartnerPortalController::class, 'payouts'])->name('payouts');
+    Route::get('/payouts/export', [PartnerPortalController::class, 'exportPayouts'])->name('payouts.export');
     Route::post('/payouts/request', [PartnerPortalController::class, 'requestPayout'])->name('payouts.request');
 
     // Profile & KYC
     Route::get('/profile', [PartnerPortalController::class, 'profile'])->name('profile');
     Route::post('/profile', [PartnerPortalController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/password', [PartnerPortalController::class, 'updatePassword'])->name('profile.password');
     Route::get('/kyc', [PartnerPortalController::class, 'kyc'])->name('kyc');
     Route::post('/kyc', [PartnerPortalController::class, 'updateKyc'])->name('kyc.update');
 
@@ -143,18 +187,66 @@ Route::middleware(['auth', EnsureRole::class . ':partner'])->prefix('partner')->
     Route::get('/support/{id}', [PartnerPortalController::class, 'showTicket'])->name('support.show');
     Route::post('/support/{id}/reply', [PartnerPortalController::class, 'replyTicket'])->name('support.reply');
     Route::get('/notifications', [PartnerPortalController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/{id}/read', [PartnerPortalController::class, 'markNotificationAsRead'])->name('notifications.read');
+    Route::post('/notifications/mark-all-read', [PartnerPortalController::class, 'markAllNotificationsAsRead'])->name('notifications.mark-all-read');
 });
 
 // 5. EMPLOYEE PORTAL (EMPLOYEE ROLE)
 Route::middleware(['auth', EnsureRole::class . ':employee'])->prefix('employee')->name('employee.')->group(function () {
+    // 1. Dashboard / Workspace
     Route::get('/dashboard', [EmployeePortalController::class, 'dashboard'])->name('dashboard');
+
+    // 2. Lead Management
     Route::get('/leads', [EmployeePortalController::class, 'leads'])->name('leads');
+    Route::get('/leads/{id}', [EmployeePortalController::class, 'showLead'])->name('leads.show');
     Route::post('/leads/{id}', [EmployeePortalController::class, 'updateLead'])->name('leads.update');
+
+    // 3. Loan Application Processing
     Route::get('/applications', [EmployeePortalController::class, 'applications'])->name('applications');
     Route::get('/applications/{id}', [EmployeePortalController::class, 'showApplication'])->name('applications.show');
     Route::post('/applications/{id}/status', [EmployeePortalController::class, 'updateApplicationStatus'])->name('applications.status');
     Route::post('/applications/{id}/note', [EmployeePortalController::class, 'addNote'])->name('applications.note');
+
+    // 4. Follow-up Management
+    Route::get('/followups', [EmployeePortalController::class, 'followups'])->name('followups');
+    Route::post('/followups', [EmployeePortalController::class, 'storeFollowup'])->name('followups.store');
+    Route::post('/followups/{id}/complete', [EmployeePortalController::class, 'completeFollowup'])->name('followups.complete');
+    Route::post('/followups/{id}/reschedule', [EmployeePortalController::class, 'rescheduleFollowup'])->name('followups.reschedule');
+
+    // 5. Document Verification Desk
+    Route::get('/documents', [EmployeePortalController::class, 'documents'])->name('documents');
     Route::post('/documents/{id}/verify', [EmployeePortalController::class, 'verifyDocument'])->name('documents.verify');
+
+    // 6. Customer Management
+    Route::get('/customers', [EmployeePortalController::class, 'customers'])->name('customers');
+    Route::get('/customers/{id}', [EmployeePortalController::class, 'showCustomer'])->name('customers.show');
+
+    // 7. Task Management
+    Route::get('/tasks', [EmployeePortalController::class, 'tasks'])->name('tasks');
+    Route::post('/tasks', [EmployeePortalController::class, 'storeTask'])->name('tasks.store');
+    Route::post('/tasks/{id}/status', [EmployeePortalController::class, 'updateTaskStatus'])->name('tasks.status');
+
+    // 8. Attendance & Work Log
+    Route::get('/attendance', [EmployeePortalController::class, 'attendance'])->name('attendance');
+    Route::post('/attendance/check-in', [EmployeePortalController::class, 'checkIn'])->name('attendance.checkin');
+    Route::post('/attendance/check-out', [EmployeePortalController::class, 'checkOut'])->name('attendance.checkout');
+    Route::post('/attendance/work-log', [EmployeePortalController::class, 'storeWorkLog'])->name('attendance.worklog');
+
+    // 9. Performance Tracking
+    Route::get('/performance', [EmployeePortalController::class, 'performance'])->name('performance');
+
+    // 10. Notifications
+    Route::get('/notifications', [EmployeePortalController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/{id}/read', [EmployeePortalController::class, 'markNotificationAsRead'])->name('notifications.read');
+    Route::post('/notifications/mark-all-read', [EmployeePortalController::class, 'markAllNotificationsAsRead'])->name('notifications.mark-all-read');
+
+    // 11. Profile Management
+    Route::get('/profile', [EmployeePortalController::class, 'profile'])->name('profile');
+    Route::post('/profile', [EmployeePortalController::class, 'updateProfile'])->name('profile.update');
+
+    // 12. Security Settings
+    Route::get('/security', [EmployeePortalController::class, 'security'])->name('security');
+    Route::post('/security/password', [EmployeePortalController::class, 'updatePassword'])->name('security.password');
 });
 
 // 6. ADMIN PANEL & SUPER ADMIN (ADMIN / SUPER ADMIN ROLE)
@@ -225,10 +317,14 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
         Route::get('/leads', [AdminPortalController::class, 'leads'])->name('leads');
         Route::post('/leads', [AdminPortalController::class, 'storeLead'])->name('leads.store');
         Route::put('/leads/{id}', [AdminPortalController::class, 'updateLead'])->name('leads.update');
+        Route::post('/leads/bulk-assign', [AdminPortalController::class, 'bulkAssignLeads'])->name('leads.bulk-assign');
         Route::post('/leads/{id}/convert', [AdminPortalController::class, 'convertLeadToApplication'])->name('leads.convert');
         Route::get('/leads/website', [AdminPortalController::class, 'websiteLeads'])->name('leads.website');
         Route::get('/leads/agent', [AdminPortalController::class, 'agentLeads'])->name('leads.agent');
         Route::get('/leads/customers', [AdminPortalController::class, 'customersIndex'])->name('leads.customers');
+        Route::post('/leads/customers', [AdminPortalController::class, 'storeCustomer'])->name('customers.store');
+        Route::put('/leads/customers/{id}', [AdminPortalController::class, 'updateCustomer'])->name('customers.update');
+        Route::post('/leads/customers/{id}/toggle-status', [AdminPortalController::class, 'toggleCustomerStatus'])->name('customers.toggle-status');
         Route::get('/leads/assignment', [AdminPortalController::class, 'leadAssignment'])->name('leads.assignment');
         Route::post('/leads/{id}/assign', [AdminPortalController::class, 'assignLead'])->name('leads.assign');
         Route::get('/leads/followups', [AdminPortalController::class, 'leadFollowups'])->name('leads.followups');
@@ -247,8 +343,12 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
         Route::get('/loans/documents', [AdminPortalController::class, 'loanDocuments'])->name('loans.documents');
         Route::post('/loans/documents/{id}/verify', [AdminPortalController::class, 'verifyLoanDocument'])->name('loans.documents.verify');
         Route::post('/loans/documents/{id}/reject', [AdminPortalController::class, 'rejectLoanDocument'])->name('loans.documents.reject');
+        Route::post('/loans/documents/{id}/request-reupload', [AdminPortalController::class, 'requestReuploadLoanDocument'])->name('loans.documents.request-reupload');
         Route::get('/loans/verification', [AdminPortalController::class, 'loanVerification'])->name('loans.verification');
         Route::get('/loans/queries', [AdminPortalController::class, 'loanQueries'])->name('loans.queries');
+        Route::post('/loans/queries', [AdminPortalController::class, 'storeLoanQuery'])->name('loans.queries.store');
+        Route::post('/loans/queries/{id}/reply', [AdminPortalController::class, 'replyLoanQuery'])->name('loans.queries.reply');
+        Route::post('/loans/queries/{id}/status', [AdminPortalController::class, 'updateLoanQueryStatus'])->name('loans.queries.status');
         Route::get('/loans/timeline', [AdminPortalController::class, 'loanTimeline'])->name('loans.timeline');
         Route::post('/loans/applications/{id}/status', [AdminPortalController::class, 'updateApplicationStatus'])->name('loans.applications.status');
     });
@@ -270,21 +370,42 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
     // 8. Operations Management
     Route::middleware(EnsurePermission::class . ':operations.view')->group(function () {
         Route::get('/operations/assignment', [AdminPortalController::class, 'operationsAssignment'])->name('operations.assignment');
+        Route::post('/operations/assignment/delegate', [AdminPortalController::class, 'delegateAssignment'])->name('operations.assignment.delegate');
+        Route::post('/operations/assignment/{id}/status', [AdminPortalController::class, 'statusAssignment'])->name('operations.assignment.status');
         Route::get('/operations/tasks', [AdminPortalController::class, 'operationsTasks'])->name('operations.tasks');
+        Route::post('/operations/tasks', [AdminPortalController::class, 'storeTask'])->name('operations.tasks.store');
+        Route::put('/operations/tasks/{id}', [AdminPortalController::class, 'updateTask'])->name('operations.tasks.update');
+        Route::post('/operations/tasks/{id}/status', [AdminPortalController::class, 'changeTaskStatus'])->name('operations.tasks.status');
         Route::get('/operations/priorities', [AdminPortalController::class, 'operationsPriorities'])->name('operations.priorities');
+        Route::post('/operations/priorities/{id}/escalate', [AdminPortalController::class, 'escalatePriority'])->name('operations.priorities.escalate');
+        Route::post('/operations/priorities/{id}/reassign', [AdminPortalController::class, 'reassignPriority'])->name('operations.priorities.reassign');
+        Route::post('/operations/priorities/{id}/resolve', [AdminPortalController::class, 'resolvePriority'])->name('operations.priorities.resolve');
         Route::get('/operations/workflow', [AdminPortalController::class, 'operationsWorkflow'])->name('operations.workflow');
+        Route::post('/operations/workflow/{id}/toggle', [AdminPortalController::class, 'toggleWorkflow'])->name('operations.workflow.toggle');
+        Route::post('/operations/workflow/{id}/test', [AdminPortalController::class, 'testWorkflow'])->name('operations.workflow.test');
     });
 
     // 9. Disbursement & Finance
     Route::middleware(EnsurePermission::class . ':finance.view')->group(function () {
         Route::get('/commissions', [AdminPortalController::class, 'commissions'])->name('commissions');
+        Route::post('/commissions/calculate', [AdminPortalController::class, 'calculateCommission'])->name('commissions.calculate');
         Route::post('/commissions/{id}/approve', [AdminPortalController::class, 'approveCommission'])->name('commissions.approve');
         Route::get('/finance/sanctions', [AdminPortalController::class, 'financeSanctions'])->name('finance.sanctions');
+        Route::post('/finance/sanctions', [AdminPortalController::class, 'storeSanction'])->name('finance.sanctions.store');
+        Route::put('/finance/sanctions/{id}', [AdminPortalController::class, 'updateSanction'])->name('finance.sanctions.update');
         Route::get('/finance/disbursements', [AdminPortalController::class, 'financeDisbursements'])->name('finance.disbursements');
+        Route::post('/finance/disbursements', [AdminPortalController::class, 'storeDisbursement'])->name('finance.disbursements.store');
+        Route::post('/finance/disbursements/{id}/verify', [AdminPortalController::class, 'verifyDisbursement'])->name('finance.disbursements.verify');
+        Route::post('/finance/disbursements/{id}/reverse', [AdminPortalController::class, 'reverseDisbursement'])->name('finance.disbursements.reverse');
         Route::get('/finance/commission-rules', [AdminPortalController::class, 'financeCommissionRules'])->name('finance.commission-rules');
         Route::post('/finance/commission-rules', [AdminPortalController::class, 'storeCommissionRule'])->name('finance.commission-rules.store');
+        Route::put('/finance/commission-rules/{id}', [AdminPortalController::class, 'updateCommissionRule'])->name('finance.commission-rules.update');
+        Route::delete('/finance/commission-rules/{id}', [AdminPortalController::class, 'destroyCommissionRule'])->name('finance.commission-rules.destroy');
         Route::get('/finance/commission-approval', [AdminPortalController::class, 'financeCommissionApproval'])->name('finance.commission-approval');
+        Route::post('/finance/commission-approval/bulk', [AdminPortalController::class, 'bulkApproveCommissions'])->name('finance.commission-approval.bulk');
+        Route::post('/finance/commission-approval/{id}/reject', [AdminPortalController::class, 'rejectCommission'])->name('finance.commission-approval.reject');
         Route::get('/finance/payouts', [AdminPortalController::class, 'financePayouts'])->name('finance.payouts');
+        Route::post('/finance/payouts/{id}/approve', [AdminPortalController::class, 'approvePayout'])->name('finance.payouts.approve');
         Route::post('/finance/payouts/{id}/process', [AdminPortalController::class, 'processPayout'])->name('finance.payouts.process');
         Route::post('/finance/payouts/{id}/reject', [AdminPortalController::class, 'rejectPayout'])->name('finance.payouts.reject');
     });
@@ -294,10 +415,20 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
         Route::get('/staff/accounts', [AdminPortalController::class, 'staffAccounts'])->name('staff.accounts');
         Route::post('/staff/accounts', [AdminPortalController::class, 'storeStaffAccount'])->name('staff.accounts.store');
         Route::put('/staff/accounts/{id}', [AdminPortalController::class, 'updateStaffAccount'])->name('staff.accounts.update');
+        Route::post('/staff/accounts/{id}/toggle-status', [AdminPortalController::class, 'toggleStaffAccountStatus'])->name('staff.accounts.toggle-status');
         Route::delete('/staff/accounts/{id}', [AdminPortalController::class, 'destroyStaffAccount'])->name('staff.accounts.destroy');
+
         Route::get('/staff/departments', [AdminPortalController::class, 'staffDepartments'])->name('staff.departments');
+        Route::post('/staff/departments', [AdminPortalController::class, 'storeDepartment'])->name('staff.departments.store');
+        Route::put('/staff/departments/{id}', [AdminPortalController::class, 'updateDepartment'])->name('staff.departments.update');
+        Route::delete('/staff/departments/{id}', [AdminPortalController::class, 'destroyDepartment'])->name('staff.departments.destroy');
+
         Route::get('/staff/workload', [AdminPortalController::class, 'staffWorkload'])->name('staff.workload');
+        Route::post('/staff/workload/reassign', [AdminPortalController::class, 'reassignStaffTasks'])->name('staff.workload.reassign');
+
         Route::get('/staff/performance', [AdminPortalController::class, 'staffPerformance'])->name('staff.performance');
+        Route::post('/staff/performance', [AdminPortalController::class, 'storePerformanceReview'])->name('staff.performance.store');
+        Route::post('/staff/performance/{id}/approve', [AdminPortalController::class, 'approvePerformanceReview'])->name('staff.performance.approve');
     });
 
     // 11. Reports & Analytics
@@ -307,6 +438,8 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
         Route::get('/reports/staff', [AdminPortalController::class, 'reportsStaff'])->name('reports.staff');
         Route::get('/reports/financial', [AdminPortalController::class, 'reportsFinancial'])->name('reports.financial');
         Route::get('/reports/exports', [AdminPortalController::class, 'reportsExports'])->name('reports.exports');
+        Route::post('/reports/exports/generate', [AdminPortalController::class, 'generateReportExport'])->name('reports.exports.generate');
+        Route::get('/reports/exports/download/{id}', [AdminPortalController::class, 'downloadExportFile'])->name('reports.exports.download');
         Route::get('/reports/exports/applications', [AdminPortalController::class, 'exportApplicationsCsv'])->name('reports.exports.applications');
         Route::get('/reports/exports/agents', [AdminPortalController::class, 'exportAgentsCsv'])->name('reports.exports.agents');
         Route::get('/reports/exports/audit-logs', [AdminPortalController::class, 'exportAuditLogsCsv'])->name('reports.exports.audit-logs');
@@ -317,29 +450,58 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
     Route::middleware(EnsurePermission::class . ':support.view')->group(function () {
         Route::get('/support/notifications', [AdminPortalController::class, 'supportNotifications'])->name('support.notifications');
         Route::post('/support/notifications', [AdminPortalController::class, 'storeNotification'])->name('support.notifications.store');
+        Route::post('/support/notifications/{id}/cancel', [AdminPortalController::class, 'cancelNotification'])->name('support.notifications.cancel');
         Route::get('/support/messaging-status', [AdminPortalController::class, 'supportMessagingStatus'])->name('support.messaging-status');
+        Route::post('/support/messaging-status/test', [AdminPortalController::class, 'testMessagingGateway'])->name('support.messaging-status.test');
         Route::get('/support/tickets', [AdminPortalController::class, 'supportTickets'])->name('support.tickets');
+        Route::post('/support/tickets', [AdminPortalController::class, 'storeSupportTicket'])->name('support.tickets.store');
         Route::post('/support/tickets/{id}/reply', [AdminPortalController::class, 'replySupportTicket'])->name('support.tickets.reply');
+        Route::post('/support/tickets/{id}/status', [AdminPortalController::class, 'updateSupportTicketStatus'])->name('support.tickets.status');
+        Route::post('/support/tickets/{id}/assign', [AdminPortalController::class, 'assignSupportTicket'])->name('support.tickets.assign');
     });
 
     // 13. Audit Logs
     Route::middleware(EnsurePermission::class . ':audit.view')->group(function () {
         Route::get('/audit/admin-actions', [AdminPortalController::class, 'auditAdminActions'])->name('audit.admin-actions');
+        Route::get('/audit/admin-actions/export', [AdminPortalController::class, 'exportActivityLogs'])->name('audit.admin-actions.export');
         Route::get('/audit/status-changes', [AdminPortalController::class, 'auditStatusChanges'])->name('audit.status-changes');
+        Route::get('/audit/status-changes/export', [AdminPortalController::class, 'exportStatusChanges'])->name('audit.status-changes.export');
         Route::get('/audit/document-access', [AdminPortalController::class, 'auditDocumentAccess'])->name('audit.document-access');
+        Route::get('/audit/document-access/export', [AdminPortalController::class, 'exportDocumentAccess'])->name('audit.document-access.export');
         Route::get('/audit/finance-activity', [AdminPortalController::class, 'auditFinanceActivity'])->name('audit.finance-activity');
+        Route::get('/audit/finance-activity/export', [AdminPortalController::class, 'exportFinanceActivity'])->name('audit.finance-activity.export');
     });
 
     // 14. System Settings
     Route::middleware(EnsurePermission::class . ':settings.view')->group(function () {
-        Route::get('/settings/security', [AdminPortalController::class, 'settingsSecurity'])->name('settings.security');
-        Route::get('/settings/authentication', [AdminPortalController::class, 'settingsAuthentication'])->name('settings.authentication');
-        Route::get('/settings/upload-rules', [AdminPortalController::class, 'settingsUploadRules'])->name('settings.upload-rules');
-        Route::get('/settings/backup-status', [AdminPortalController::class, 'settingsBackupStatus'])->name('settings.backup-status');
         Route::get('/settings/configuration', [AdminPortalController::class, 'settingsConfiguration'])->name('settings.configuration');
+        Route::post('/settings/configuration', [AdminPortalController::class, 'saveSettingsConfiguration'])->name('settings.configuration.save');
+        Route::get('/settings/security', [AdminPortalController::class, 'settingsSecurity'])->name('settings.security');
+        Route::post('/settings/security/password', [AdminPortalController::class, 'updatePassword'])->name('settings.security.password');
+        Route::post('/settings/security/session/revoke', [AdminPortalController::class, 'revokeSession'])->name('settings.security.session.revoke');
+        Route::post('/settings/security/policy', [AdminPortalController::class, 'saveSecurityPolicy'])->name('settings.security.policy');
+        Route::post('/settings/security/force-logout', [AdminPortalController::class, 'forceLogoutAccount'])->name('settings.security.force-logout');
+        Route::get('/settings/authentication', [AdminPortalController::class, 'settingsAuthentication'])->name('settings.authentication');
+        Route::post('/settings/authentication', [AdminPortalController::class, 'saveSettingsAuthentication'])->name('settings.authentication.save');
+        Route::get('/settings/upload-rules', [AdminPortalController::class, 'settingsUploadRules'])->name('settings.upload-rules');
+        Route::post('/settings/upload-rules', [AdminPortalController::class, 'saveSettingsUploadRules'])->name('settings.upload-rules.save');
+        Route::get('/settings/backup-status', [AdminPortalController::class, 'settingsBackupStatus'])->name('settings.backup-status');
+        Route::post('/settings/backup/create', [AdminPortalController::class, 'createBackup'])->name('settings.backup.create');
+        Route::get('/settings/backup/download/{id}', [AdminPortalController::class, 'downloadBackup'])->name('settings.backup.download');
+        Route::get('/settings/tds', [AdminPortalController::class, 'settingsTds'])->name('settings.tds');
+        Route::post('/settings/tds', [AdminPortalController::class, 'storeTdsSetting'])->name('settings.tds.store');
+        Route::post('/settings/tds/{id}/approve', [AdminPortalController::class, 'approveTdsSetting'])->name('settings.tds.approve');
         Route::post('/settings/update-group', [AdminPortalController::class, 'updateSettingsGroup'])->name('settings.update-group');
         Route::post('/settings/update', [AdminPortalController::class, 'updateSettingsGroup'])->name('settings.update');
     });
 
+    // 15. Admin Profile
+    Route::get('/profile', [AdminPortalController::class, 'profile'])->name('profile');
+    Route::post('/profile', [AdminPortalController::class, 'updateProfile'])->name('profile.update');
+
+    // 16. Super Config (ROOT Authority)
     Route::get('/super-config', [AdminPortalController::class, 'superAdminConfig'])->name('super-config');
+    Route::post('/super-config/update', [AdminPortalController::class, 'updateSuperConfig'])->name('super-config.update');
+    Route::post('/super-config/clear-cache', [AdminPortalController::class, 'clearPlatformCache'])->name('super-config.clear-cache');
+    Route::post('/super-config/purge-jobs', [AdminPortalController::class, 'purgeFailedJobs'])->name('super-config.purge-jobs');
 });

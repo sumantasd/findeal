@@ -36,4 +36,14 @@ class Lead extends Model
     {
         return $this->hasMany(FollowUp::class);
     }
+
+    public function getNameAttribute()
+    {
+        return $this->attributes['full_name'] ?? null;
+    }
+
+    public function getLeadNoAttribute()
+    {
+        return $this->attributes['lead_code'] ?? null;
+    }
 }

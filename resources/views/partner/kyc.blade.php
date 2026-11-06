@@ -111,9 +111,22 @@
                     <input type="file" name="cancelled_cheque" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
                 </div>
 
-                <!-- 5. GST Certificate (Optional) -->
-                <div class="p-4 rounded-2xl border border-slate-200 space-y-2 md:col-span-2">
-                    <span class="font-extrabold text-slate-900 block text-sm">5. GST Registration Certificate (Optional)</span>
+                <!-- 5. Address Proof -->
+                <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <span class="font-extrabold text-slate-900 block text-sm">5. Business / Resident Address Proof</span>
+                    <p class="text-slate-500 text-[11px]">Electricity bill, rent agreement, or bank passbook.</p>
+                    @if($kyc?->address_proof)
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold">
+                            <i data-lucide="check" class="w-4 h-4"></i> Uploaded:
+                            <a href="{{ route('documents.partner-kyc.download', ['id' => $kyc->id, 'type' => 'address_proof']) }}" target="_blank" class="text-[#064A78] hover:underline font-bold">Download File</a>
+                        </div>
+                    @endif
+                    <input type="file" name="address_proof" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                </div>
+
+                <!-- 6. GST Certificate (Optional) -->
+                <div class="p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <span class="font-extrabold text-slate-900 block text-sm">6. GST Registration Certificate (Optional)</span>
                     <p class="text-slate-500 text-[11px]">Upload if registered for GST for TDS/tax invoice processing.</p>
                     @if($kyc?->gst_certificate)
                         <div class="flex items-center gap-2 text-emerald-700 font-bold">
@@ -127,7 +140,7 @@
             </div>
 
             <div class="pt-4 flex justify-end">
-                <button type="submit" class="px-8 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition">
+                <button type="submit" class="px-8 py-3 rounded-2xl bg-[#06345B] hover:bg-[#064A78] text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition">
                     Upload & Submit KYC Documents
                 </button>
             </div>

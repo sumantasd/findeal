@@ -67,9 +67,20 @@
         .text-findeal-orange { color: #F15A24; }
         .border-findeal-navy { border-color: #064A78; }
         .border-findeal-orange { border-color: #F15A24; }
+        @media (max-width: 767px) {
+            input, select, textarea {
+                font-size: 16px !important; /* Prevents auto-zoom in mobile Safari */
+            }
+            .findeal-footer-bottom-bar {
+                padding-bottom: max(6rem, calc(5rem + env(safe-area-inset-bottom, 0px))) !important;
+            }
+        }
     </style>
 </head>
-<body class="bg-white text-slate-800 antialiased flex flex-col min-h-screen" x-data="{ mobileMenuOpen: false }" :class="{ 'overflow-hidden': mobileMenuOpen }">
+<body class="bg-white text-slate-800 antialiased flex flex-col min-h-screen" 
+      x-data="{ mobileMenuOpen: false }" 
+      :class="{ 'overflow-hidden': mobileMenuOpen }"
+      x-init="$watch('mobileMenuOpen', val => { if (val) setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 60); })">
 
     @php
         $headerPhone = \App\Models\Setting::get('header_phone', '+91 96476 80707');
@@ -678,29 +689,80 @@
                     @endauth
                 </div>
 
-                <!-- Mobile menu toggle button with ARIA attributes and clean icon switch -->
-                <button @click="mobileMenuOpen = !mobileMenuOpen" 
-                        :aria-expanded="mobileMenuOpen" 
-                        aria-controls="mobile-navigation-menu"
-                        aria-label="Toggle Navigation Menu"
-                        class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#064A78] transition">
-                    <i data-lucide="menu" class="w-6 h-6" x-show="!mobileMenuOpen"></i>
-                    <i data-lucide="x" class="w-6 h-6 text-[#F15A24]" x-show="mobileMenuOpen" style="display: none;"></i>
+                <!-- Mobile menu toggle and quick action buttons (44px touch targets) -->
+                <div class="flex items-center gap-1 lg:hidden">
+                    <a href="tel:+917074906556" 
+                       class="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-[#064A78] hover:bg-slate-100 transition focus:outline-none" 
+                       aria-label="Call FINDEAL Support"
+                       title="Call Support">
+                        <i data-lucide="phone" class="w-5 h-5"></i>
+                    </a>
+                    <a href="{{ route('login') }}" 
+                       class="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition focus:outline-none" 
+                       aria-label="User Login"
+                       title="Sign In">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </a>
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" 
+                            :aria-expanded="mobileMenuOpen" 
+                            aria-controls="mobile-navigation-menu"
+                            aria-label="Toggle Navigation Menu"
+                            class="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#064A78] transition">
+                        <i data-lucide="menu" class="w-6 h-6" x-show="!mobileMenuOpen"></i>
+                        <i data-lucide="x" class="w-6 h-6 text-[#F15A24]" x-show="mobileMenuOpen" style="display: none;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer Backdrop Overlay (Closes drawer on tap, visual dimming) -->
+    <div x-show="mobileMenuOpen" 
+         x-transition.opacity.duration.300ms
+         @click="mobileMenuOpen = false"
+         class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] lg:hidden"
+         style="display: none;"></div>
+
+    <!-- Mobile Navigation Drawer (Properly Structured Flex Column Layout) -->
+    <div id="mobile-navigation-menu" 
+         x-show="mobileMenuOpen" 
+         x-transition:enter="transition ease-out duration-300 transform"
+         x-transition:enter-start="translate-x-full"
+         x-transition:enter-end="translate-x-0"
+         x-transition:leave="transition ease-in duration-200 transform"
+         x-transition:leave-start="translate-x-0"
+         x-transition:leave-end="translate-x-full"
+         class="fixed inset-y-0 right-0 w-full max-w-sm sm:max-w-md bg-white z-[70] lg:hidden flex flex-col shadow-2xl border-l border-slate-200 h-full max-h-screen select-none"
+         style="display: none;">
+
+        <!-- 1. Drawer Top Header: Logo, Phone, Login/User, and Close Button -->
+        <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+            <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center">
+                <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-10 w-auto object-contain">
+            </a>
+            
+            <div class="flex items-center gap-1.5">
+                <a href="tel:+917074906556" 
+                   class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl text-[#064A78] hover:bg-[#F4F8FC] transition"
+                   title="Call Support">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                </a>
+                <a href="{{ route('login') }}" 
+                   class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl text-slate-700 hover:bg-[#F4F8FC] transition"
+                   title="Login">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                </a>
+                <button @click="mobileMenuOpen = false" 
+                        class="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition focus:outline-none"
+                        aria-label="Close navigation menu">
+                    <i data-lucide="x" class="w-6 h-6 text-[#F15A24]"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Mobile Navigation Menu (Scrollable overlay container with full expandable submenus) -->
-        <div id="mobile-navigation-menu" 
-             x-show="mobileMenuOpen" 
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 -translate-y-2"
-             class="lg:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-8 space-y-3 max-h-[calc(100vh-80px)] overflow-y-auto shadow-2xl z-50 relative"
-             style="display: none;">
+        <!-- 2. Middle Scrollable Navigation Links (Independent Scroll) -->
+        <div class="flex-1 overflow-y-auto px-4 py-3 space-y-2 no-scrollbar"
+             style="scrollbar-width: thin; scrollbar-color: #E2E8F0 transparent;">
             
             <!-- Home -->
             <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition border-b border-slate-100">
@@ -917,17 +979,57 @@
             <a href="{{ route('public.become-loan-dsa') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition border-b border-slate-100">
                 <i data-lucide="users" class="w-4 h-4 text-[#064A78]"></i> DSA Partner Program
             </a>
-            <a href="{{ route('public.contact') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition border-b border-slate-100">
+            <a href="{{ route('public.contact') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition">
                 <i data-lucide="phone" class="w-4 h-4 text-[#064A78]"></i> Contact Us
             </a>
 
-            <!-- Auth Buttons -->
-            <div class="pt-3 flex flex-col gap-2.5">
-                <a href="{{ route('login') }}" @click="mobileMenuOpen = false" class="w-full text-center py-2.5 rounded-xl border-2 border-[#064A78] text-[#064A78] font-black text-xs hover:bg-[#F4F8FC] transition">Login</a>
-                <a href="{{ route('register') }}" @click="mobileMenuOpen = false" class="w-full text-center py-2.5 rounded-xl bg-[#F15A24] text-white font-black text-xs shadow-xs hover:bg-orange-600 transition">Apply Now</a>
-            </div>
+            <!-- Extra clearance at the end of scrollable content -->
+            <div class="h-4"></div>
         </div>
-    </header>
+
+        <!-- 3. Dedicated Bottom Action Area (Always visible, pinned to bottom of drawer) -->
+        <div class="p-4 border-t border-slate-100 bg-white shrink-0 space-y-2 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
+             style="padding-bottom: max(1rem, env(safe-area-inset-bottom, 16px));">
+            @auth
+                <div class="flex items-center gap-2">
+                    @if(Auth::user()->isSuperAdmin() || Auth::user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" @click="mobileMenuOpen = false" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#032F4F] text-white font-bold text-xs uppercase tracking-wider transition truncate">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> Admin Panel
+                        </a>
+                    @elseif(Auth::user()->isEmployee())
+                        <a href="{{ route('employee.dashboard') }}" @click="mobileMenuOpen = false" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#032F4F] text-white font-bold text-xs uppercase tracking-wider transition truncate">
+                            <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i> Staff Portal
+                        </a>
+                    @elseif(Auth::user()->isPartner())
+                        <a href="{{ route('partner.dashboard') }}" @click="mobileMenuOpen = false" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#032F4F] text-white font-bold text-xs uppercase tracking-wider transition truncate">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> DSA Portal
+                        </a>
+                    @else
+                        <a href="{{ route('customer.dashboard') }}" @click="mobileMenuOpen = false" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#032F4F] text-white font-bold text-xs uppercase tracking-wider transition truncate">
+                            <i data-lucide="user" class="w-4 h-4 shrink-0"></i> My Dashboard
+                        </a>
+                    @endif
+                    <form action="{{ route('logout') }}" method="POST" class="shrink-0">
+                        @csrf
+                        <button type="submit" class="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-rose-600 bg-rose-50 hover:bg-rose-100 transition" title="Sign Out">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            @else
+                <div class="grid grid-cols-2 gap-2.5">
+                    <a href="{{ route('login') }}" @click="mobileMenuOpen = false" 
+                       class="min-h-[44px] flex items-center justify-center py-2.5 px-4 rounded-xl border-2 border-[#064A78] text-[#064A78] font-black text-xs hover:bg-[#F4F8FC] active:scale-95 transition text-center">
+                        Login
+                    </a>
+                    <a href="{{ route('register') }}" @click="mobileMenuOpen = false" 
+                       class="min-h-[44px] flex items-center justify-center py-2.5 px-4 rounded-xl bg-[#F15A24] text-white font-black text-xs shadow-xs hover:bg-orange-600 active:scale-95 transition text-center">
+                        Apply Now
+                    </a>
+                </div>
+            @endauth
+        </div>
+    </div>
 
     <!-- Main Content Area -->
     <main class="flex-grow">
@@ -1446,8 +1548,8 @@
 
         </div>
 
-        <!-- Separate Footer Bottom Bar (Seamless Deep Navy with subtle top border) -->
-        <div class="border-t border-slate-800/80 py-4 relative z-10">
+        <!-- Separate Footer Bottom Bar (Seamless Deep Navy with subtle top border & Mobile CTA Clearance) -->
+        <div class="findeal-footer-bottom-bar border-t border-slate-800/80 py-4 relative z-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-[#A9C0D4] gap-3 font-normal text-xs text-center md:text-left">
                 <div>
                     &copy; 2023–26 <a href="https://findeal.in/" class="hover:text-white transition font-medium">Findeal Financial Services Private Limited</a>. All Rights Reserved.
@@ -1465,6 +1567,35 @@
             </div>
         </div>
     </footer>
+
+    <!-- Persistent Mobile App CTA Bar (Visible only on mobile < 768px, suspended when mobile menu is open) -->
+    <div x-show="!mobileMenuOpen"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-4"
+         class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 md:hidden shadow-[0_-4px_16px_rgba(3,47,79,0.08)]"
+         style="padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 10px));">
+        <div class="flex items-center gap-2 max-w-md mx-auto">
+            <a href="tel:+917074906556" 
+               class="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#064A78] text-[#064A78] font-bold text-xs shrink-0 active:scale-95 transition bg-white shadow-2xs">
+                <i data-lucide="phone-call" class="w-4 h-4 text-[#F15A24]"></i>
+                <span class="hidden xs:inline">Call</span>
+            </a>
+            <a href="{{ route('public.compare') }}" 
+               class="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#064A78] text-white font-bold text-xs active:scale-95 transition shadow-xs text-center truncate">
+                <i data-lucide="git-compare" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">Compare Loans</span>
+            </a>
+            <a href="{{ route('register') }}" 
+               class="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#F15A24] text-white font-black text-xs active:scale-95 transition shadow-xs text-center truncate">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">Apply Now</span>
+            </a>
+        </div>
+    </div>
 
     <script>
         lucide.createIcons();

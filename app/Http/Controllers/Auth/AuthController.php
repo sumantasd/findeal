@@ -313,7 +313,20 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $isAdmin = Auth::check() && (Auth::user()->isAdmin() || Auth::user()->isSuperAdmin());
+        $user = Auth::user();
+        $isAdmin = $user && ($user->isAdmin() || $user->isSuperAdmin());
+
+        if ($user) {
+            \App\Models\ActivityLog::create([
+                'user_id' => $user->id,
+                'action' => 'user_logout',
+                'description' => "User {$user->name} ({$user->email}) signed out successfully",
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'entity_type' => User::class,
+                'entity_id' => $user->id,
+            ]);
+        }
 
         Auth::logout();
         $request->session()->invalidate();

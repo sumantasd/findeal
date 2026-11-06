@@ -12,9 +12,14 @@
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">My Loan Applications</h1>
             <p class="text-slate-500 text-sm">Track real-time underwriting status, document verification, queries, and disbursements.</p>
         </div>
-        <a href="{{ route('partner.applications.apply') }}" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs tracking-wider uppercase shadow-md transition flex items-center gap-2">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> New Loan Application
-        </a>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('partner.applications.export', request()->query()) }}" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs tracking-wider uppercase shadow-xs transition flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4 text-[#064A78]"></i> Export CSV
+            </a>
+            <a href="{{ route('partner.applications.apply') }}" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs tracking-wider uppercase shadow-md transition flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> New Loan Application
+            </a>
+        </div>
     </div>
 
     <!-- Alerts -->
@@ -63,6 +68,20 @@
                 </a>
             </div>
         </form>
+
+        <!-- Quick Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-3 mt-3 border-t border-slate-100 text-xs">
+            <span class="text-slate-400 font-bold text-[11px] mr-1">Status:</span>
+            @php
+                $appStatusPills = ['' => 'All Applications', 'Draft' => 'Draft', 'Submitted' => 'Submitted', 'Under Verification' => 'Under Verification', 'Query Raised' => 'Query Raised', 'Sanctioned' => 'Sanctioned', 'Disbursed' => 'Disbursed', 'Rejected' => 'Rejected'];
+            @endphp
+            @foreach($appStatusPills as $val => $lbl)
+                <a href="{{ route('partner.applications', array_merge(request()->except('page'), ['status' => $val])) }}"
+                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition {{ request('status', '') === $val ? 'bg-[#06345B] text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    {{ $lbl }}
+                </a>
+            @endforeach
+        </div>
     </div>
 
     <!-- Applications Table -->

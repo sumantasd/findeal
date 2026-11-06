@@ -31,7 +31,7 @@
                 </div>
 
                 <!-- Main Headline -->
-                <h1 class="text-3xl sm:text-4xl lg:text-[50px] font-black text-[#032F4F] tracking-tight leading-[1.08] sm:leading-[1.12]">
+                <h1 class="text-2xl sm:text-4xl lg:text-[50px] font-black text-[#032F4F] tracking-tight leading-[1.12]">
                     {{ $sections['main_heading_l1'] ?? 'Find the Right' }} <br/>
                     <span class="text-[#F15A24]">{{ $sections['main_heading_l2'] ?? 'Financial Solution' }}</span>
                 </h1>
@@ -197,75 +197,76 @@
 <!-- ================================================== -->
 <section class="py-6 sm:py-8 bg-white border-b border-slate-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <!-- Horizontal swipeable chip carousel on mobile (< 640px), balanced grid on tablet & desktop -->
+        <div class="flex sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 overflow-x-auto sm:overflow-visible no-scrollbar pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0">
             
-            <a href="{{ route('public.product', 'personal-loan') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.product', 'personal-loan') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-[#F4F8FC] group-hover:bg-[#064A78] text-[#064A78] group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="user-check" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Personal Loan</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">For your personal needs</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">Personal Loan</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Personal needs</p>
                 </div>
             </a>
 
-            <a href="{{ route('public.product', 'business-loan') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.product', 'business-loan') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-orange-50 group-hover:bg-[#F15A24] text-[#F15A24] group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="briefcase" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Business Loan</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">For business growth</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">Business Loan</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Business growth</p>
                 </div>
             </a>
 
-            <a href="{{ route('public.product', 'home-loan') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.product', 'home-loan') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-[#F4F8FC] group-hover:bg-[#064A78] text-[#064A78] group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="home" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Home Loan</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">Make your dream home</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">Home Loan</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Dream home</p>
                 </div>
             </a>
 
-            <a href="{{ route('public.product', 'loan-against-property') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.product', 'loan-against-property') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-blue-50 group-hover:bg-[#064A78] text-[#064A78] group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="building" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Loan Against Property</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">Unlock your property value</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">LAP Loan</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Property value</p>
                 </div>
             </a>
 
-            <a href="{{ route('public.product', 'personal-loan') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.product', 'car-loan') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-orange-50 group-hover:bg-[#F15A24] text-[#F15A24] group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="car" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Car Loan</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">Drive your dream car</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">Car Loan</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Drive your dream</p>
                 </div>
             </a>
 
-            <a href="{{ route('public.compare') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.compare') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-[#F4F8FC] group-hover:bg-[#064A78] text-[#064A78] group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="credit-card" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Credit Cards</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">Best cards for your lifestyle</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">Credit Cards</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Best cards</p>
                 </div>
             </a>
 
-            <a href="{{ route('public.contact') }}" class="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
+            <a href="{{ route('public.insurance') }}" class="shrink-0 w-[170px] sm:w-auto p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#064A78] hover:bg-[#F4F8FC] transition group flex items-center gap-3 shadow-2xs">
                 <div class="w-9 h-9 rounded-xl bg-teal-50 group-hover:bg-teal-600 text-teal-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
                     <i data-lucide="shield-check" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                    <h3 class="font-black text-xs text-[#032F4F] leading-tight">Insurance</h3>
-                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight">Secure your tomorrow</p>
+                <div class="min-w-0">
+                    <h3 class="font-black text-xs text-[#032F4F] leading-tight truncate">Insurance</h3>
+                    <p class="text-[9.5px] text-slate-500 font-medium leading-tight truncate">Secure tomorrow</p>
                 </div>
             </a>
 

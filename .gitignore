@@ -21,6 +21,9 @@
 /vendor
 /backup
 /scratch
+/storage/backups_*
+/storage/test_results_*.json
+resources/views/_backups_*
 Homestead.json
 Homestead.yaml
 Thumbs.db

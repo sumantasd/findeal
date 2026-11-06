@@ -14,7 +14,7 @@ class LoanApplication extends Model
         'application_no', 'customer_id', 'partner_id', 'employee_id',
         'category_id', 'product_id', 'lender_id', 'requested_amount',
         'sanctioned_amount', 'disbursed_amount', 'interest_rate',
-        'tenure_months', 'processing_fee', 'status', 'remarks', 'loan_details',
+        'tenure_months', 'processing_fee', 'status', 'disbursement_status', 'remarks', 'loan_details',
         'submitted_at', 'sanctioned_at', 'disbursed_at'
     ];
 
@@ -80,8 +80,106 @@ class LoanApplication extends Model
         return $this->hasOne(Disbursement::class, 'application_id');
     }
 
+    public function disbursements()
+    {
+        return $this->hasMany(Disbursement::class, 'application_id');
+    }
+
+    public function queries()
+    {
+        return $this->hasMany(SupportTicket::class, 'application_id');
+    }
+
     public function commission()
     {
         return $this->hasOne(Commission::class, 'application_id');
+    }
+
+    public function commissions()
+    {
+        return $this->hasMany(Commission::class, 'application_id');
+    }
+
+    public function totalVerifiedDisbursedAmount(): float
+    {
+        return (float) $this->disbursements()
+            ->where('status', 'Completed')
+            ->whereNotNull('verified_at')
+            ->sum('disbursed_amount');
+    }
+
+    public function totalDisbursedAmount(): float
+    {
+        return (float) $this->disbursements()
+            ->whereIn('status', ['Completed', 'Pending Verification'])
+            ->sum('disbursed_amount');
+    }
+
+    public function isCommissionEligible(): bool
+    {
+        if (!$this->partner_id) {
+            return false;
+        }
+
+        $sanctioned = (float) ($this->sanctioned_amount ?: $this->requested_amount);
+        if ($sanctioned <= 0) {
+            return false;
+        }
+
+        $disbursedCount = $this->disbursements()->count();
+        if ($disbursedCount === 0) {
+            return false;
+        }
+
+        $hasFailed = $this->disbursements()->where('status', 'Failed')->exists();
+        if ($hasFailed) {
+            return false;
+        }
+
+        $unverifiedCount = $this->disbursements()
+            ->where(function ($q) {
+                $q->whereNull('verified_at')
+                  ->orWhere('status', '!=', 'Completed');
+            })->count();
+
+        if ($unverifiedCount > 0) {
+            return false;
+        }
+
+        $verifiedAmount = $this->totalVerifiedDisbursedAmount();
+        return $verifiedAmount >= ($sanctioned * 0.99);
+    }
+
+    public function getCommissionIneligibilityReason(): ?string
+    {
+        if (!$this->partner_id) {
+            return 'No DSA Partner Associated';
+        }
+
+        $disbursedCount = $this->disbursements()->count();
+        if ($disbursedCount === 0) {
+            if ($this->sanctioned_amount > 0) {
+                return 'Sanctioned but Not Disbursed';
+            }
+            return 'Not Disbursed';
+        }
+
+        $hasFailed = $this->disbursements()->where('status', 'Failed')->exists();
+        if ($hasFailed) {
+            return 'Disbursement Failed';
+        }
+
+        $unverified = $this->disbursements()->whereNull('verified_at')->count();
+        if ($unverified > 0) {
+            return "Pending Verification ({$unverified} tranche" . ($unverified > 1 ? 's' : '') . ")";
+        }
+
+        $sanctioned = (float) ($this->sanctioned_amount ?: $this->requested_amount);
+        $verifiedAmount = $this->totalVerifiedDisbursedAmount();
+        if ($sanctioned > 0 && $verifiedAmount < ($sanctioned * 0.99)) {
+            return 'Partially Disbursed (₹' . number_format($verifiedAmount) . ' of ₹' . number_format($sanctioned) . ')';
+        }
+
+        return null;
     }
 }

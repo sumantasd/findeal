@@ -17,6 +17,8 @@ use App\Models\ApplicationStatusHistory;
 use App\Models\ApplicationNote;
 use App\Models\SupportTicket;
 use App\Models\TicketMessage;
+use App\Models\TdsSetting;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -123,7 +125,53 @@ class PartnerPortalController extends Controller
     }
 
     /**
-     * Store new lead.
+     * Export DSA Leads to CSV.
+     */
+    public function exportLeads(Request $request)
+    {
+        $partner = $this->getPartner();
+        $query = $partner->leads()->with('category')->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('category_id')) {
+            $query->where('loan_category_id', $request->category_id);
+        }
+
+        $leads = $query->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="partner_leads_' . date('Ymd_His') . '.csv"',
+        ];
+
+        $callback = function() use ($leads) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Lead Code', 'Full Name', 'Phone', 'Email', 'City', 'Loan Category', 'Requested Amount (INR)', 'Employment Type', 'Monthly Income (INR)', 'Status', 'Date Added']);
+            foreach ($leads as $l) {
+                fputcsv($file, [
+                    $l->lead_code,
+                    $l->full_name,
+                    $l->phone,
+                    $l->email,
+                    $l->city ?? 'N/A',
+                    $l->category->name ?? 'General',
+                    $l->requested_amount,
+                    $l->employment_type,
+                    $l->monthly_income,
+                    $l->status,
+                    $l->created_at->format('Y-m-d H:i:s'),
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Store new lead with duplicate prevention.
      */
     public function storeLead(Request $request)
     {
@@ -140,6 +188,19 @@ class PartnerPortalController extends Controller
             'monthly_income' => 'required|numeric',
             'remarks' => 'nullable|string',
         ]);
+
+        // Duplicate Lead Prevention: Check if active lead already exists under this partner
+        $existing = $partner->leads()
+            ->where(function($q) use ($request) {
+                $q->where('phone', $request->phone)
+                  ->orWhere('email', $request->email);
+            })
+            ->whereNotIn('status', ['Rejected', 'Closed', 'Converted'])
+            ->first();
+
+        if ($existing) {
+            return back()->withInput()->with('error', "Duplicate lead detected: Active lead #{$existing->lead_code} already exists for this contact ({$existing->full_name}) with status '{$existing->status}'.");
+        }
 
         $leadCode = 'FLD-DSA-' . rand(10000, 99999);
 
@@ -346,6 +407,53 @@ class PartnerPortalController extends Controller
     }
 
     /**
+     * Export DSA Loan Applications to CSV.
+     */
+    public function exportApplications(Request $request)
+    {
+        $partner = $this->getPartner();
+        $query = $partner->applications()->with(['customer.user', 'category', 'product', 'lender'])->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        $apps = $query->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="partner_applications_' . date('Ymd_His') . '.csv"',
+        ];
+
+        $callback = function() use ($apps) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Application No', 'Customer Name', 'Phone', 'Email', 'Loan Category', 'Product Scheme', 'Requested Amount (INR)', 'Tenure (Months)', 'Sanctioned Amount (INR)', 'Disbursed Amount (INR)', 'Status', 'Submitted Date']);
+            foreach ($apps as $a) {
+                fputcsv($file, [
+                    $a->application_no,
+                    $a->customer->user->name ?? 'N/A',
+                    $a->customer->user->phone ?? 'N/A',
+                    $a->customer->user->email ?? 'N/A',
+                    $a->category->name ?? 'Loan',
+                    $a->product->name ?? 'N/A',
+                    $a->requested_amount,
+                    $a->tenure_months,
+                    $a->sanctioned_amount ?? 0,
+                    $a->disbursed_amount ?? 0,
+                    $a->status,
+                    $a->submitted_at ? $a->submitted_at->format('Y-m-d H:i:s') : 'Draft',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
      * Apply for Loan form.
      */
     public function showApplyForm(Request $request)
@@ -379,36 +487,81 @@ class PartnerPortalController extends Controller
     }
 
     /**
-     * Store new Loan Application and auto-generate Document Checklist Engine items.
+     * Store new Loan Application with support for existing or new customer registration.
      */
     public function storeApplication(Request $request)
     {
         $partner = $this->getPartner();
 
-        $validated = $request->validate([
-            'customer_id' => 'required|exists:customers,id',
-            'category_id' => 'required|exists:loan_categories,id',
-            'product_id' => 'nullable|exists:loan_products,id',
-            'requested_amount' => 'required|numeric|min:10000',
-            'tenure_months' => 'required|integer|min:3|max:360',
-            'remarks' => 'nullable|string',
-        ]);
-
-        $appNo = 'APP-' . date('Y') . '-' . rand(100000, 999999);
-        $action = $request->input('action', 'submit');
-        $isDraft = ($action === 'draft');
-        $status = $isDraft ? 'Draft' : 'Draft'; // Initially Draft until documents are verified / submitted
-
-        // Collect loan-type specific dynamic fields into loan_details array
-        $exceptKeys = ['_token', 'customer_id', 'category_id', 'product_id', 'requested_amount', 'tenure_months', 'remarks', 'action'];
-        $rawLoanDetails = $request->except($exceptKeys);
-        $loanDetails = array_filter($rawLoanDetails, fn($value) => $value !== null && $value !== '');
-
         DB::beginTransaction();
         try {
+            // Determine customer: existing or quick new registration
+            $customerId = $request->customer_id;
+
+            if ($request->input('applicant_mode') === 'new' || (!$request->filled('customer_id') && $request->filled('new_customer_name'))) {
+                $custValidated = $request->validate([
+                    'new_customer_name' => 'required|string|max:255',
+                    'new_customer_phone' => 'required|string|max:15',
+                    'new_customer_email' => 'required|email|max:255',
+                    'new_customer_city' => 'nullable|string|max:100',
+                    'new_customer_employment' => 'required|string',
+                    'new_customer_income' => 'required|numeric|min:0',
+                ]);
+
+                $user = User::where('email', $custValidated['new_customer_email'])
+                    ->orWhere('phone', $custValidated['new_customer_phone'])
+                    ->first();
+
+                if (!$user) {
+                    $user = User::create([
+                        'name' => $custValidated['new_customer_name'],
+                        'email' => $custValidated['new_customer_email'],
+                        'phone' => $custValidated['new_customer_phone'],
+                        'role' => 'customer',
+                        'status' => 'active',
+                        'password' => Hash::make('Findeal@2026!'),
+                    ]);
+                }
+
+                $customer = Customer::where('user_id', $user->id)->first();
+                if (!$customer) {
+                    $customer = Customer::create([
+                        'user_id' => $user->id,
+                        'city' => $custValidated['new_customer_city'] ?? null,
+                        'employment_type' => $custValidated['new_customer_employment'],
+                        'monthly_income' => $custValidated['new_customer_income'],
+                        'status' => 'Active',
+                    ]);
+                }
+
+                $customerId = $customer->id;
+            } else {
+                $request->validate([
+                    'customer_id' => 'required|exists:customers,id',
+                ]);
+            }
+
+            $validated = $request->validate([
+                'category_id' => 'required|exists:loan_categories,id',
+                'product_id' => 'nullable|exists:loan_products,id',
+                'requested_amount' => 'required|numeric|min:10000',
+                'tenure_months' => 'required|integer|min:3|max:360',
+                'remarks' => 'nullable|string',
+            ]);
+
+            $appNo = 'APP-' . date('Y') . '-' . rand(100000, 999999);
+            $action = $request->input('action', 'submit');
+            $isDraft = ($action === 'draft');
+            $status = $isDraft ? 'Draft' : 'Draft'; // Initially Draft until documents are uploaded
+
+            // Collect loan-type specific dynamic fields into loan_details array
+            $exceptKeys = ['_token', 'applicant_mode', 'customer_id', 'new_customer_name', 'new_customer_phone', 'new_customer_email', 'new_customer_city', 'new_customer_employment', 'new_customer_income', 'category_id', 'product_id', 'requested_amount', 'tenure_months', 'remarks', 'action'];
+            $rawLoanDetails = $request->except($exceptKeys);
+            $loanDetails = array_filter($rawLoanDetails, fn($value) => $value !== null && $value !== '');
+
             $application = LoanApplication::create([
                 'application_no' => $appNo,
-                'customer_id' => $validated['customer_id'],
+                'customer_id' => $customerId,
                 'partner_id' => $partner->id,
                 'category_id' => $validated['category_id'],
                 'product_id' => $validated['product_id'] ?? null,
@@ -455,7 +608,7 @@ class PartnerPortalController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to create application: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to create application: ' . $e->getMessage());
         }
     }
 
@@ -672,7 +825,9 @@ class PartnerPortalController extends Controller
         $appIds = $partner->applications()->pluck('id');
 
         $followUp = FollowUp::where(function($q) use ($leadIds, $appIds) {
-            $q->whereIn('lead_id', $leadIds)->orWhereIn('application_id', $appIds);
+            $q->whereIn('lead_id', $leadIds)
+              ->orWhereIn('application_id', $appIds)
+              ->orWhere('user_id', Auth::id());
         })->findOrFail($id);
 
         $request->validate([
@@ -682,6 +837,39 @@ class PartnerPortalController extends Controller
         $followUp->update(['status' => $request->status]);
 
         return back()->with('success', "Follow-up status marked as {$request->status}!");
+    }
+
+    /**
+     * Reschedule an existing follow-up.
+     */
+    public function rescheduleFollowUp(Request $request, $id)
+    {
+        $partner = $this->getPartner();
+        $leadIds = $partner->leads()->pluck('id');
+        $appIds = $partner->applications()->pluck('id');
+
+        $followUp = FollowUp::where(function($q) use ($leadIds, $appIds) {
+            $q->whereIn('lead_id', $leadIds)
+              ->orWhereIn('application_id', $appIds)
+              ->orWhere('user_id', Auth::id());
+        })->findOrFail($id);
+
+        $request->validate([
+            'follow_up_date' => 'required|date',
+            'reschedule_reason' => 'nullable|string',
+            'remarks' => 'nullable|string',
+        ]);
+
+        $oldDate = $followUp->follow_up_date;
+        $followUp->follow_up_date = $request->follow_up_date;
+        $reason = $request->input('reschedule_reason') ?? $request->input('remarks');
+        if (!empty($reason)) {
+            $followUp->remarks = ($followUp->remarks ? $followUp->remarks . " | " : "") . "[Rescheduled from " . \Carbon\Carbon::parse($oldDate)->format('d M H:i') . ": {$reason}]";
+        }
+        $followUp->status = 'Pending';
+        $followUp->save();
+
+        return back()->with('success', 'Follow-up appointment rescheduled successfully!');
     }
 
     /**
@@ -697,34 +885,170 @@ class PartnerPortalController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->whereHas('application', function($aq) use ($s) {
+                $aq->where('application_no', 'like', "%{$s}%")
+                   ->orWhereHas('customer.user', function($uq) use ($s) {
+                       $uq->where('name', 'like', "%{$s}%");
+                   });
+            });
+        }
+
         $commissions = $query->paginate(15);
 
-        $totalCommission = $partner->commissions()->sum('partner_commission');
-        $pendingCommission = $partner->commissions()->where('status', 'Pending')->sum('partner_commission');
-        $approvedCommission = $partner->commissions()->where('status', 'Approved')->sum('partner_commission');
-        $paidCommission = $partner->commissions()->where('status', 'Paid')->sum('partner_commission');
+        $totalCommission = (float) $partner->commissions()->sum('partner_commission');
+        $totalTdsDeducted = (float) $partner->commissions()->sum('tds_amount');
+        $totalNetPayable = (float) $partner->commissions()->sum('net_payable');
+        $pendingCommission = (float) $partner->commissions()->where('status', 'Pending')->sum('partner_commission');
+        $approvedCommission = (float) $partner->commissions()->where('status', 'Approved')->sum('partner_commission');
+        $paidCommission = (float) $partner->commissions()->where('status', 'Paid')->sum('partner_commission');
 
-        return view('partner.commissions', compact('partner', 'commissions', 'totalCommission', 'pendingCommission', 'approvedCommission', 'paidCommission'));
+        $totalTds = $totalTdsDeducted;
+        $netPayableAvailable = $totalNetPayable;
+
+        return view('partner.commissions', compact(
+            'partner', 'commissions', 'totalCommission', 'totalTdsDeducted', 'totalNetPayable',
+            'totalTds', 'netPayableAvailable',
+            'pendingCommission', 'approvedCommission', 'paidCommission'
+        ));
     }
 
     /**
-     * Payout Requests & History statement.
+     * Export Commission Ledger to CSV.
+     */
+    public function exportCommissions(Request $request)
+    {
+        $partner = $this->getPartner();
+        $query = $partner->commissions()->with(['application.customer.user', 'application.category', 'application.lender'])->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        $commissions = $query->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="commission_ledger_' . date('Ymd_His') . '.csv"',
+        ];
+
+        $callback = function() use ($commissions) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Commission ID', 'Application No', 'Customer Name', 'Disbursed Volume (INR)', 'Gross Commission (INR)', 'Statutory TDS Rate (%)', 'TDS Deducted (INR)', 'Net Payable (INR)', 'Paid Amount (INR)', 'Status', 'Date']);
+            foreach ($commissions as $c) {
+                fputcsv($file, [
+                    $c->id,
+                    $c->application->application_no ?? 'N/A',
+                    $c->application->customer->user->name ?? 'N/A',
+                    $c->loan_amount ?? $c->application->disbursed_amount ?? 0,
+                    $c->partner_commission ?? $c->gross_commission,
+                    $c->tds_rate ?? 5.00,
+                    $c->tds_amount ?? round(($c->partner_commission ?? $c->gross_commission) * 0.05, 2),
+                    $c->net_payable ?? round(($c->partner_commission ?? $c->gross_commission) * 0.95, 2),
+                    $c->paid_amount ?? 0,
+                    $c->status,
+                    $c->created_at->format('Y-m-d H:i:s'),
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Payout Requests & History statement with filters.
      */
     public function payouts(Request $request)
     {
         $partner = $this->getPartner();
-        $payouts = $partner->payouts()->latest()->paginate(15);
+        $query = $partner->payouts()->latest();
 
-        $approvedCommission = $partner->commissions()->where('status', 'Approved')->sum('partner_commission');
-        $requestedPayouts = $partner->payouts()->whereIn('status', ['Pending', 'Approved', 'Paid'])->sum('amount');
-        $availableForPayout = max(0, $approvedCommission - $requestedPayouts);
-        $paidPayout = $partner->payouts()->where('status', 'Paid')->sum('amount');
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('start_date')) {
+            $query->whereDate('payout_date', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('payout_date', '<=', $request->end_date);
+        }
+
+        $payouts = $query->paginate(15);
+
+        // Calculate available net balance based on net_payable from approved commissions
+        $approvedCommission = (float) $partner->commissions()->whereIn('status', ['Approved', 'Partially Paid', 'Paid'])->sum('net_payable');
+        $paidPayout = (float) $partner->payouts()->where('status', 'Paid')->sum('net_amount');
+        $pendingPayouts = (float) $partner->payouts()->whereIn('status', ['Pending', 'Approved'])->sum('net_amount');
+        $availableForPayout = max(0.0, round($approvedCommission - $paidPayout - $pendingPayouts, 2));
 
         return view('partner.payouts', compact('partner', 'payouts', 'approvedCommission', 'availableForPayout', 'paidPayout'));
     }
 
     /**
-     * Request payout with balance check.
+     * Export Payout History to CSV.
+     */
+    public function exportPayouts(Request $request)
+    {
+        $partner = $this->getPartner();
+        $query = $partner->payouts()->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('start_date')) {
+            $query->whereDate('payout_date', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('payout_date', '<=', $request->end_date);
+        }
+
+        $payouts = $query->get();
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="payout_statement_' . date('Ymd_His') . '.csv"',
+        ];
+
+        $callback = function() use ($payouts) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Payout No', 'Requested Date', 'Gross Amount (INR)', 'Statutory TDS (INR)', 'Net Amount (INR)', 'Payment Mode', 'Bank Ref No', 'Status', 'Rejection Reason / Remarks']);
+            foreach ($payouts as $p) {
+                fputcsv($file, [
+                    $p->payout_no,
+                    $p->payout_date,
+                    $p->amount,
+                    $p->tds_amount ?? 0,
+                    $p->net_amount ?? $p->amount,
+                    $p->payment_mode ?? 'NEFT',
+                    $p->reference_no ?? 'Pending',
+                    $p->status,
+                    $p->rejection_reason ?? $p->remarks ?? '',
+                ]);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Request payout with balance check, statutory TDS snapshot, and row locking.
      */
     public function requestPayout(Request $request)
     {
@@ -732,32 +1056,94 @@ class PartnerPortalController extends Controller
 
         $request->validate([
             'amount' => 'required|numeric|min:100',
-            'remarks' => 'nullable|string',
+            'remarks' => 'nullable|string|max:500',
         ]);
 
-        $approvedCommission = $partner->commissions()->where('status', 'Approved')->sum('partner_commission');
-        $requestedPayouts = $partner->payouts()->whereIn('status', ['Pending', 'Approved', 'Paid'])->sum('amount');
-        $available = max(0, $approvedCommission - $requestedPayouts);
+        $requestedNet = round((float) $request->amount, 2);
 
-        if ($request->amount > $available) {
-            return back()->with('error', "Requested amount exceeds your available approved commission balance (INR " . number_format($available, 2) . ")");
+        try {
+            $payout = DB::transaction(function () use ($partner, $requestedNet, $request) {
+                // Lock partner record to prevent concurrent/race condition requests
+                $lockedPartner = \App\Models\Partner::where('id', $partner->id)->lockForUpdate()->first();
+
+                $approvedNet = (float) $lockedPartner->commissions()
+                    ->whereIn('status', ['Approved', 'Partially Paid', 'Paid'])
+                    ->lockForUpdate()
+                    ->sum('net_payable');
+
+                $activePayoutsNet = (float) $lockedPartner->payouts()
+                    ->whereIn('status', ['Pending', 'Approved', 'Paid'])
+                    ->lockForUpdate()
+                    ->sum('net_amount');
+
+                $availableNet = max(0.0, round($approvedNet - $activePayoutsNet, 2));
+
+                if ($requestedNet > $availableNet) {
+                    throw new \Exception("Requested amount (INR " . number_format($requestedNet, 2) . ") exceeds your available approved net commission balance (INR " . number_format($availableNet, 2) . ").");
+                }
+
+                // Associate with approved unlinked or partially paid commission if available
+                $linkedCommission = $lockedPartner->commissions()
+                    ->whereIn('status', ['Approved', 'Partially Paid'])
+                    ->where(function ($q) {
+                        $q->whereNull('paid_amount')->orWhereColumn('paid_amount', '<', 'net_payable');
+                    })
+                    ->orderBy('approved_at', 'asc')
+                    ->lockForUpdate()
+                    ->first();
+
+                // Determine active statutory TDS rate snapshot (5.00% default)
+                $activeTds = TdsSetting::getActiveSetting();
+                $hasPan = !empty($lockedPartner->pan_number);
+                $tdsRate = $activeTds 
+                    ? ($hasPan ? (float)$activeTds->rate_pan_available : (float)$activeTds->rate_pan_unavailable)
+                    : 5.00;
+
+                // Derive gross amount and statutory TDS snapshot proportional to requested net
+                if ($tdsRate < 100) {
+                    $grossAmount = round($requestedNet / (1 - ($tdsRate / 100)), 2);
+                    $tdsAmount = round($grossAmount - $requestedNet, 2);
+                } else {
+                    $grossAmount = $requestedNet;
+                    $tdsAmount = 0.00;
+                }
+
+                $payoutNo = 'PO-' . date('Ymd') . '-' . str_pad($linkedCommission ? $linkedCommission->id : rand(10000, 99999), 5, '0', STR_PAD_LEFT);
+                if (Payout::where('payout_no', $payoutNo)->exists()) {
+                    $payoutNo .= '-' . rand(10, 99);
+                }
+
+                $newPayout = Payout::create([
+                    'payout_no' => $payoutNo,
+                    'commission_id' => $linkedCommission?->id,
+                    'partner_id' => $lockedPartner->id,
+                    'amount' => $grossAmount,
+                    'tds_amount' => $tdsAmount,
+                    'net_amount' => $requestedNet,
+                    'payment_mode' => 'NEFT',
+                    'reference_no' => null,
+                    'status' => 'Pending',
+                    'payout_date' => now()->toDateString(),
+                    'remarks' => $request->remarks ? strip_tags($request->remarks) : "DSA Payout Request via Partner Portal",
+                ]);
+
+                ActivityLog::create([
+                    'user_id' => Auth::id(),
+                    'action' => 'payout_requested',
+                    'description' => "DSA Partner {$lockedPartner->partner_code} requested payout withdrawal #{$newPayout->payout_no} for net ₹" . number_format($requestedNet, 2) . " (Gross: ₹" . number_format($grossAmount, 2) . ", TDS {$tdsRate}%: ₹" . number_format($tdsAmount, 2) . ")",
+                    'ip_address' => request()->ip(),
+                    'user_agent' => request()->userAgent(),
+                    'entity_type' => Payout::class,
+                    'entity_id' => $newPayout->id,
+                ]);
+
+                return $newPayout;
+            });
+
+            return back()->with('success', "Payout request #{$payout->payout_no} for net amount INR " . number_format($payout->net_amount, 2) . " (Gross: INR " . number_format($payout->amount, 2) . ", TDS: INR " . number_format($payout->tds_amount, 2) . ") submitted for Admin/Finance approval!");
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
         }
-
-        $payoutNo = 'PAY-' . date('Ymd') . '-' . rand(100, 999);
-
-        Payout::create([
-            'payout_no' => $payoutNo,
-            'partner_id' => $partner->id,
-            'amount' => $request->amount,
-            'tds_amount' => 0,
-            'net_amount' => $request->amount,
-            'payment_mode' => 'Bank Transfer',
-            'status' => 'Pending',
-            'payout_date' => now(),
-            'remarks' => $request->remarks ?? 'DSA Payout Request',
-        ]);
-
-        return back()->with('success', "Payout request #{$payoutNo} for INR " . number_format($request->amount, 2) . " submitted for Admin/Finance approval!");
     }
 
     /**
@@ -770,27 +1156,74 @@ class PartnerPortalController extends Controller
     }
 
     /**
-     * Update DSA Profile.
+     * Update DSA Profile with contact, business & banking validation.
      */
     public function updateProfile(Request $request)
     {
         $partner = $this->getPartner();
 
         $validated = $request->validate([
+            'name' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:15',
             'company_name' => 'nullable|string|max:255',
             'business_type' => 'nullable|string|max:100',
+            'pan_number' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
+            'pincode' => 'nullable|string|max:10',
             'bank_name' => 'nullable|string|max:255',
             'account_number' => 'nullable|string|max:50',
             'ifsc_code' => 'nullable|string|max:20',
         ]);
 
-        $partner->update($validated);
+        $partnerFields = array_filter([
+            'company_name' => $validated['company_name'] ?? null,
+            'business_type' => $validated['business_type'] ?? null,
+            'pan_number' => $validated['pan_number'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'state' => $validated['state'] ?? null,
+            'pincode' => $validated['pincode'] ?? null,
+            'bank_name' => $validated['bank_name'] ?? null,
+            'account_number' => $validated['account_number'] ?? null,
+            'ifsc_code' => $validated['ifsc_code'] ?? null,
+        ], fn($v) => $v !== null);
 
-        if ($request->filled('name')) {
-            $partner->user->update(['name' => $request->name]);
+        $partner->update($partnerFields);
+
+        $userUpdates = [];
+        if (!empty($validated['name'])) {
+            $userUpdates['name'] = $validated['name'];
+        }
+        if (!empty($validated['phone'])) {
+            $userUpdates['phone'] = $validated['phone'];
+        }
+        if (!empty($userUpdates)) {
+            $partner->user->update($userUpdates);
         }
 
         return back()->with('success', 'Partner profile details updated successfully!');
+    }
+
+    /**
+     * Update Account Password.
+     */
+    public function updatePassword(Request $request)
+    {
+        $passwordField = $request->has('new_password') ? 'new_password' : 'password';
+
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            $passwordField => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $newPassword = $request->input($passwordField);
+        Auth::user()->update([
+            'password' => Hash::make($newPassword),
+        ]);
+
+        return back()->with('success', 'Your account password has been updated successfully!');
     }
 
     /**
@@ -805,7 +1238,7 @@ class PartnerPortalController extends Controller
     }
 
     /**
-     * Update DSA Partner KYC documents.
+     * Update DSA Partner KYC documents with strict validation & private storage.
      */
     public function updateKyc(Request $request)
     {
@@ -818,6 +1251,7 @@ class PartnerPortalController extends Controller
             'aadhaar_back' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'cancelled_cheque' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
             'gst_certificate' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'address_proof' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
         $updates = ['verification_status' => 'pending'];
@@ -837,6 +1271,9 @@ class PartnerPortalController extends Controller
         if ($request->hasFile('gst_certificate')) {
             $updates['gst_certificate'] = $request->file('gst_certificate')->store('private/partner_kyc/' . $partner->id, 'local');
         }
+        if ($request->hasFile('address_proof')) {
+            $updates['address_proof'] = $request->file('address_proof')->store('private/partner_kyc/' . $partner->id, 'local');
+        }
 
         $kyc->update($updates);
 
@@ -844,12 +1281,28 @@ class PartnerPortalController extends Controller
     }
 
     /**
-     * DSA Support Tickets section.
+     * DSA Support Tickets section with search & filters.
      */
-    public function support()
+    public function support(Request $request)
     {
         $partner = $this->getPartner();
-        $tickets = SupportTicket::where('user_id', Auth::id())->with('messages')->latest()->get();
+        $query = SupportTicket::where('user_id', Auth::id())->with('messages')->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function($q) use ($s) {
+                $q->where('ticket_no', 'like', "%{$s}%")
+                  ->orWhere('subject', 'like', "%{$s}%");
+            });
+        }
+
+        $tickets = $query->paginate(15);
 
         return view('partner.support', compact('partner', 'tickets'));
     }
@@ -942,11 +1395,59 @@ class PartnerPortalController extends Controller
     }
 
     /**
-     * DSA Notifications list.
+     * DSA Notifications list with unread counts & filters.
      */
-    public function notifications()
+    public function notifications(Request $request)
     {
         $partner = $this->getPartner();
-        return view('partner.notifications', compact('partner'));
+        $query = \App\Models\SystemNotificationRecipient::where('user_id', Auth::id())
+            ->with(['notification.sender'])
+            ->latest();
+
+        if ($request->filled('status')) {
+            if ($request->status === 'unread') {
+                $query->whereNull('read_at');
+            } elseif ($request->status === 'read') {
+                $query->whereNotNull('read_at');
+            }
+        }
+
+        $notifications = $query->paginate(15);
+        $unreadCount = \App\Models\SystemNotificationRecipient::where('user_id', Auth::id())
+            ->whereNull('read_at')
+            ->count();
+
+        return view('partner.notifications', compact('partner', 'notifications', 'unreadCount'));
+    }
+
+    /**
+     * Mark single notification as read.
+     */
+    public function markNotificationAsRead($id)
+    {
+        $recipient = \App\Models\SystemNotificationRecipient::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $recipient->update([
+            'read_at' => now(),
+            'status' => 'read',
+        ]);
+
+        return back()->with('success', 'Notification marked as read.');
+    }
+
+    /**
+     * Mark all notifications as read.
+     */
+    public function markAllNotificationsAsRead()
+    {
+        \App\Models\SystemNotificationRecipient::where('user_id', Auth::id())
+            ->whereNull('read_at')
+            ->update([
+                'read_at' => now(),
+                'status' => 'read',
+            ]);
+
+        return back()->with('success', 'All notifications marked as read.');
     }
 }

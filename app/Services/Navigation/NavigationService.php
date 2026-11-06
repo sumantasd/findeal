@@ -31,7 +31,7 @@ class NavigationService
         }
 
         if ($user->isPartner()) {
-            return $this->getPartnerNavigation();
+            return $this->getPartnerNavigation($user);
         }
 
         if ($user->isCustomer()) {
@@ -321,6 +321,27 @@ class NavigationService
      */
     protected function getEmployeeNavigation(User $user): array
     {
+        $employee = $user->employee;
+        $unreadCount = null;
+        if (Schema::hasTable('system_notification_recipients')) {
+            $c = \App\Models\SystemNotificationRecipient::where('user_id', $user->id)->whereNull('read_at')->count();
+            $unreadCount = $c > 0 ? (string)$c : null;
+        }
+
+        $pendingTasksCount = null;
+        if ($employee && Schema::hasTable('employee_tasks')) {
+            $tc = \App\Models\EmployeeTask::where('employee_id', $employee->id)->where('status', 'Pending')->count();
+            $pendingTasksCount = $tc > 0 ? (string)$tc : null;
+        }
+
+        $pendingDocsCount = null;
+        if ($employee && Schema::hasTable('application_documents')) {
+            $dc = \App\Models\ApplicationDocument::whereHas('application', function ($q) use ($employee) {
+                $q->where('employee_id', $employee->id);
+            })->where('verification_status', 'Pending')->count();
+            $pendingDocsCount = $dc > 0 ? (string)$dc : null;
+        }
+
         return [
             [
                 'id' => 'dashboard',
@@ -334,7 +355,7 @@ class NavigationService
             [
                 'id' => 'leads',
                 'label' => 'Assigned Leads',
-                'icon' => 'contact',
+                'icon' => 'user-plus',
                 'route' => 'employee.leads',
                 'active' => 'employee.leads*',
                 'badge' => null,
@@ -342,10 +363,91 @@ class NavigationService
             ],
             [
                 'id' => 'applications',
-                'label' => 'Customer Applications',
+                'label' => 'Loan Applications',
                 'icon' => 'file-text',
                 'route' => 'employee.applications',
                 'active' => 'employee.applications*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'documents',
+                'label' => 'Document Desk',
+                'icon' => 'file-check',
+                'route' => 'employee.documents',
+                'active' => 'employee.documents*',
+                'badge' => $pendingDocsCount,
+                'children' => [],
+            ],
+            [
+                'id' => 'followups',
+                'label' => 'Follow-ups',
+                'icon' => 'calendar',
+                'route' => 'employee.followups',
+                'active' => 'employee.followups*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'tasks',
+                'label' => 'My Tasks',
+                'icon' => 'check-square',
+                'route' => 'employee.tasks',
+                'active' => 'employee.tasks*',
+                'badge' => $pendingTasksCount,
+                'children' => [],
+            ],
+            [
+                'id' => 'customers',
+                'label' => 'Customer Directory',
+                'icon' => 'users',
+                'route' => 'employee.customers',
+                'active' => 'employee.customers*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'attendance',
+                'label' => 'Attendance & Work Log',
+                'icon' => 'clock',
+                'route' => 'employee.attendance',
+                'active' => 'employee.attendance*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'performance',
+                'label' => 'Performance & Goals',
+                'icon' => 'bar-chart-2',
+                'route' => 'employee.performance',
+                'active' => 'employee.performance*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'notifications',
+                'label' => 'Notifications',
+                'icon' => 'bell',
+                'route' => 'employee.notifications',
+                'active' => 'employee.notifications*',
+                'badge' => $unreadCount,
+                'children' => [],
+            ],
+            [
+                'id' => 'profile',
+                'label' => 'My Profile',
+                'icon' => 'user',
+                'route' => 'employee.profile',
+                'active' => 'employee.profile*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'security',
+                'label' => 'Security Settings',
+                'icon' => 'shield-check',
+                'route' => 'employee.security',
+                'active' => 'employee.security*',
                 'badge' => null,
                 'children' => [],
             ],
@@ -355,8 +457,14 @@ class NavigationService
     /**
      * DSA / Partner Navigation.
      */
-    protected function getPartnerNavigation(): array
+    protected function getPartnerNavigation(?User $user = null): array
     {
+        $unreadCount = null;
+        if ($user && Schema::hasTable('system_notification_recipients')) {
+            $c = \App\Models\SystemNotificationRecipient::where('user_id', $user->id)->whereNull('read_at')->count();
+            $unreadCount = $c > 0 ? (string)$c : null;
+        }
+
         return [
             [
                 'id' => 'dashboard',
@@ -439,7 +547,7 @@ class NavigationService
                 'icon' => 'bell',
                 'route' => 'partner.notifications',
                 'active' => 'partner.notifications*',
-                'badge' => null,
+                'badge' => $unreadCount,
                 'children' => [],
             ],
             [
@@ -472,18 +580,45 @@ class NavigationService
             [
                 'id' => 'apply',
                 'label' => 'Apply for Loan',
-                'icon' => 'send',
+                'icon' => 'plus-circle',
                 'route' => 'customer.apply',
                 'active' => 'customer.apply*',
                 'badge' => null,
                 'children' => [],
             ],
             [
+                'id' => 'applications',
+                'label' => 'My Applications',
+                'icon' => 'file-text',
+                'route' => 'customer.applications.index',
+                'active' => 'customer.applications*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
                 'id' => 'documents',
                 'label' => 'My Documents',
-                'icon' => 'file-check',
+                'icon' => 'folder-lock',
                 'route' => 'customer.documents',
                 'active' => 'customer.documents*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'repayments',
+                'label' => 'Repayment Schedule',
+                'icon' => 'calendar-check',
+                'route' => 'customer.repayments',
+                'active' => 'customer.repayments*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'notifications',
+                'label' => 'Notifications',
+                'icon' => 'bell',
+                'route' => 'customer.notifications',
+                'active' => 'customer.notifications*',
                 'badge' => null,
                 'children' => [],
             ],
@@ -501,7 +636,16 @@ class NavigationService
                 'label' => 'My Profile',
                 'icon' => 'user',
                 'route' => 'customer.profile',
-                'active' => 'customer.profile*',
+                'active' => 'customer.profile',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
+                'id' => 'security',
+                'label' => 'Security Settings',
+                'icon' => 'shield-check',
+                'route' => 'customer.security',
+                'active' => 'customer.security*',
                 'badge' => null,
                 'children' => [],
             ],

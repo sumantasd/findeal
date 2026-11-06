@@ -307,18 +307,18 @@
                         </div>
                     </div>
 
-                    <!-- Filter Tabs -->
-                    <div class="flex flex-wrap gap-2 text-xs font-bold">
-                        <button @click="selectedCategory = 'all'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'all', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'all' }" class="px-4 py-2 rounded-xl transition">
+                    <!-- Filter Tabs (Horizontal swipeable on mobile) -->
+                    <div class="flex overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap gap-2 text-xs font-bold pb-1.5 sm:pb-0">
+                        <button @click="selectedCategory = 'all'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'all', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'all' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
                             All Calculators ({{ count($allCalcs) }})
                         </button>
-                        <button @click="selectedCategory = 'loan-emi'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'loan-emi', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'loan-emi' }" class="px-4 py-2 rounded-xl transition">
+                        <button @click="selectedCategory = 'loan-emi'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'loan-emi', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'loan-emi' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
                             Loan EMI Calculators
                         </button>
-                        <button @click="selectedCategory = 'eligibility-planning'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'eligibility-planning', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'eligibility-planning' }" class="px-4 py-2 rounded-xl transition">
+                        <button @click="selectedCategory = 'eligibility-planning'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'eligibility-planning', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'eligibility-planning' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
                             Eligibility & Planning
                         </button>
-                        <button @click="selectedCategory = 'credit-card-interest'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'credit-card-interest', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'credit-card-interest' }" class="px-4 py-2 rounded-xl transition">
+                        <button @click="selectedCategory = 'credit-card-interest'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'credit-card-interest', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'credit-card-interest' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
                             Credit Card & Interest
                         </button>
                     </div>

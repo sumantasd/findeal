@@ -10,9 +10,30 @@ class SupportTicket extends Model
     use HasFactory;
 
     protected $fillable = [
-        'ticket_no', 'user_id', 'subject', 'category', 'priority',
-        'status', 'assigned_employee_id'
+        'ticket_no',
+        'application_id',
+        'user_id',
+        'subject',
+        'category',
+        'priority',
+        'status',
+        'due_date',
+        'assigned_employee_id',
+        'resolution_notes',
+        'resolved_at',
+        'closed_at',
     ];
+
+    protected $casts = [
+        'due_date' => 'date',
+        'resolved_at' => 'datetime',
+        'closed_at' => 'datetime',
+    ];
+
+    public function application()
+    {
+        return $this->belongsTo(LoanApplication::class, 'application_id');
+    }
 
     public function user()
     {
@@ -27,5 +48,15 @@ class SupportTicket extends Model
     public function messages()
     {
         return $this->hasMany(TicketMessage::class, 'ticket_id');
+    }
+
+    public function publicMessages()
+    {
+        return $this->hasMany(TicketMessage::class, 'ticket_id')->where('is_internal', false);
+    }
+
+    public function internalNotes()
+    {
+        return $this->hasMany(TicketMessage::class, 'ticket_id')->where('is_internal', true);
     }
 }

@@ -12,9 +12,14 @@
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">DSA Lead Management</h1>
             <p class="text-slate-500 text-sm">Capture, track, follow up, and convert loan prospects into customer applications.</p>
         </div>
-        <button @click="createModalOpen = true" class="px-5 py-3 rounded-2xl bg-[#F4511E] hover:bg-[#E64A19] text-white font-extrabold text-xs tracking-wider uppercase shadow-md transition flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> Add New Lead
-        </button>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('partner.leads.export', request()->query()) }}" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs tracking-wider uppercase shadow-xs transition flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4 text-[#064A78]"></i> Export CSV
+            </a>
+            <button @click="createModalOpen = true" class="px-5 py-3 rounded-2xl bg-[#F4511E] hover:bg-[#E64A19] text-white font-extrabold text-xs tracking-wider uppercase shadow-md transition flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Add New Lead
+            </button>
+        </div>
     </div>
 
     <!-- Alert Messages -->
@@ -75,6 +80,20 @@
                 </a>
             </div>
         </form>
+
+        <!-- Quick Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-3 mt-3 border-t border-slate-100 text-xs">
+            <span class="text-slate-400 font-bold text-[11px] mr-1">Quick Filter:</span>
+            @php
+                $statusPills = ['' => 'All Leads', 'New' => 'New', 'Contacted' => 'Contacted', 'Follow-up' => 'Follow-up', 'Interested' => 'Interested', 'Documents Pending' => 'Docs Pending', 'Converted' => 'Converted', 'Lost' => 'Lost'];
+            @endphp
+            @foreach($statusPills as $val => $lbl)
+                <a href="{{ route('partner.leads', array_merge(request()->except('page'), ['status' => $val])) }}"
+                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition {{ request('status', '') === $val ? 'bg-[#06345B] text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                    {{ $lbl }}
+                </a>
+            @endforeach
+        </div>
     </div>
 
     <!-- Leads Table -->

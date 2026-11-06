@@ -28,6 +28,11 @@ class LoanProduct extends Model
         return $this->belongsTo(LoanCategory::class, 'category_id');
     }
 
+    public function applications()
+    {
+        return $this->hasMany(LoanApplication::class, 'product_id');
+    }
+
     public function schemes()
     {
         return $this->hasMany(LoanScheme::class, 'product_id');

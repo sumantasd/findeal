@@ -25,4 +25,9 @@ class Lender extends Model
     {
         return $this->hasMany(LoanScheme::class);
     }
+
+    public function applications()
+    {
+        return $this->hasMany(LoanApplication::class);
+    }
 }

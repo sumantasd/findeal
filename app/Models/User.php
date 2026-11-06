@@ -79,6 +79,16 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class);
     }
 
+    public function employeeAttendances()
+    {
+        return $this->hasMany(EmployeeAttendance::class);
+    }
+
+    public function employeeTasks()
+    {
+        return $this->hasMany(EmployeeTask::class);
+    }
+
     public function partner()
     {
         return $this->hasOne(Partner::class);

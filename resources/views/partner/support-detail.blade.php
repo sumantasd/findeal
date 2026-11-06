@@ -49,9 +49,9 @@
                     <p class="text-slate-800 whitespace-pre-line">{{ $msg->message }}</p>
                     @if($msg->attachment_path)
                         <div class="mt-2 pt-2 border-t border-slate-200/60">
-                            <span class="text-[11px] font-bold text-[#064A78] flex items-center gap-1">
-                                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Attachment included
-                            </span>
+                            <a href="{{ asset('storage/' . $msg->attachment_path) }}" target="_blank" class="text-[11px] font-bold text-[#064A78] hover:underline inline-flex items-center gap-1">
+                                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> View / Download Attachment
+                            </a>
                         </div>
                     @endif
                 </div>

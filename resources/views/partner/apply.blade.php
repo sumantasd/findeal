@@ -41,13 +41,30 @@
             @csrf
 
             <!-- SECTION 1: CUSTOMER SELECTION -->
-            <div class="space-y-3">
-                <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-2">
-                    <i data-lucide="user-check" class="w-4 h-4 text-[#F4511E]"></i> 1. Applicant / Customer Profile
-                </h3>
+            <div class="space-y-3" x-data="{ applicantMode: '{{ old('applicant_mode', 'existing') }}' }">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 pb-2 gap-2">
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="user-check" class="w-4 h-4 text-[#F4511E]"></i> 1. Applicant / Customer Profile
+                    </h3>
+                    @if(!$customer)
+                        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                            <button type="button" @click="applicantMode = 'existing'" 
+                                    :class="applicantMode === 'existing' ? 'bg-white text-[#06345B] shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+                                    class="px-3 py-1 rounded-lg transition">
+                                Sourced Customer
+                            </button>
+                            <button type="button" @click="applicantMode = 'new'" 
+                                    :class="applicantMode === 'new' ? 'bg-[#06345B] text-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
+                                    class="px-3 py-1 rounded-lg transition flex items-center gap-1">
+                                <i data-lucide="user-plus" class="w-3 h-3"></i> Quick New Applicant
+                            </button>
+                        </div>
+                    @endif
+                </div>
 
                 @if($customer)
                     <input type="hidden" name="customer_id" value="{{ $customer->id }}">
+                    <input type="hidden" name="applicant_mode" value="existing">
                     <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
                         <div class="space-y-0.5">
                             <span class="font-black text-slate-900 text-sm block">{{ $customer->user->name ?? 'Customer' }}</span>
@@ -58,9 +75,12 @@
                         </span>
                     </div>
                 @else
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Select Sourced Customer Profile *</label>
-                        <select name="customer_id" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:ring-2 focus:ring-[#064A78]">
+                    <input type="hidden" name="applicant_mode" :value="applicantMode">
+
+                    <!-- Mode A: Select Existing Customer -->
+                    <div x-show="applicantMode === 'existing'" class="space-y-2">
+                        <label class="block font-bold text-slate-700">Select Sourced Customer Profile *</label>
+                        <select name="customer_id" :disabled="applicantMode !== 'existing'" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:ring-2 focus:ring-[#064A78]">
                             <option value="">Select Sourced Customer...</option>
                             @foreach($customers as $c)
                                 <option value="{{ $c->id }}" {{ old('customer_id') == $c->id ? 'selected' : '' }}>
@@ -68,7 +88,36 @@
                                 </option>
                             @endforeach
                         </select>
-                        <p class="text-[11px] text-slate-400 mt-1">If the customer is not listed here, convert them from a Lead first.</p>
+                        <p class="text-[11px] text-slate-400">If the customer is not listed here, toggle "Quick New Applicant" above to register them directly.</p>
+                    </div>
+
+                    <!-- Mode B: Quick New Applicant Registration -->
+                    <div x-show="applicantMode === 'new'" class="p-5 rounded-2xl bg-sky-50/50 border border-sky-100 space-y-4">
+                        <div class="flex items-center gap-2 text-sky-900 font-extrabold text-xs">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-sky-600"></i> Register New Customer Profile Automatically
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Customer Full Name *</label>
+                                <input type="text" name="applicant_name" value="{{ old('applicant_name') }}" :disabled="applicantMode !== 'new'" placeholder="Full legal name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Mobile Number *</label>
+                                <input type="text" name="applicant_phone" value="{{ old('applicant_phone') }}" :disabled="applicantMode !== 'new'" placeholder="10-digit mobile" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Email Address *</label>
+                                <input type="email" name="applicant_email" value="{{ old('applicant_email') }}" :disabled="applicantMode !== 'new'" placeholder="applicant@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">PAN Card Number</label>
+                                <input type="text" name="applicant_pan" value="{{ old('applicant_pan') }}" :disabled="applicantMode !== 'new'" placeholder="e.g. ABCDE1234F" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium uppercase">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">City / Location</label>
+                                <input type="text" name="applicant_city" value="{{ old('applicant_city') }}" :disabled="applicantMode !== 'new'" placeholder="Current city" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium">
+                            </div>
+                        </div>
                     </div>
                 @endif
             </div>
