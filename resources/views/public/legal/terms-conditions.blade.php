@@ -32,7 +32,7 @@
 
         <div class="space-y-3">
             <h2 class="text-lg font-black text-[#032F4F]">4. Contact & Support</h2>
-            <p>For questions regarding terms of service, contact <a href="mailto:support@findeal.in" class="text-[#064A78] font-bold underline">support@findeal.in</a>.</p>
+            <p>For questions regarding terms of service, contact <a href="mailto:info@findeal.in" class="text-[#064A78] font-bold underline">info@findeal.in</a>.</p>
         </div>
 
     </div>

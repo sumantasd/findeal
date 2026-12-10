@@ -444,7 +444,7 @@ class LoanManagementService
             fputcsv($handle, [
                 'Application No', 'Customer Name', 'Mobile Number', 'Email',
                 'Loan Product', 'Banking Institution', 'Requested Amount (INR)',
-                'Sanctioned Amount (INR)', 'Disbursed Amount (INR)', 'DSA Code',
+                'Sanctioned Amount (INR)', 'Disbursed Amount (INR)', 'Partner Code',
                 'Assigned Officer', 'Application Status', 'Submission Date', 'Last Updated'
             ]);
 

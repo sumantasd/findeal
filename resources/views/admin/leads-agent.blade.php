@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Agent Submitted Leads - FINDEAL Admin')
-@section('page_title', 'DSA & Agent Submitted Leads')
+@section('portal_title', 'Partner Submitted Leads - FINDEAL Admin')
+@section('page_title', 'Partner Submitted Leads')
 
 @section('portal_content')
 <div x-data="{ 
@@ -17,15 +17,15 @@
     <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-50 text-purple-700">DSA Network</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-50 text-purple-700">Partner Network</span>
                 <span class="text-xs text-slate-400 font-semibold">• Partner Pipeline</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Agent & DSA Submitted Leads</h1>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Direct Selling Agent sourced borrower files awaiting internal review, assignment, and banking submission.</p>
+            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Partner Submitted Leads</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">FINDEAL Partner sourced borrower files awaiting internal review, assignment, and banking submission.</p>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('admin.agents.active') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                <i data-lucide="handshake" class="w-3.5 h-3.5 text-slate-500"></i> Active DSA Network
+                <i data-lucide="handshake" class="w-3.5 h-3.5 text-slate-500"></i> Active Partner Network
             </a>
             <a href="{{ route('admin.leads') }}" class="px-3.5 py-2 rounded-xl bg-[#06345B] hover:bg-[#084273] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="list" class="w-3.5 h-3.5 text-[#F4511E]"></i> All Leads
@@ -36,7 +36,7 @@
     <!-- Quick Metric Cards -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
-            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Total DSA Leads</span>
+            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Total Partner Leads</span>
             <div class="flex items-baseline justify-between mt-1.5">
                 <span class="text-2xl font-black text-[#172B45]">{{ number_format($totalAgentLeads) }}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-50 text-purple-700">Brokered</span>
@@ -80,10 +80,10 @@
 
                 <div>
                     <select name="partner_id" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-[#F4511E] text-slate-700 bg-slate-50/50 font-medium">
-                        <option value="">All Partner DSAs</option>
+                        <option value="">All FINDEAL Partners</option>
                         @foreach($partners as $ptr)
                             <option value="{{ $ptr->id }}" {{ $selectedPartner == $ptr->id ? 'selected' : '' }}>
-                                {{ $ptr->partner_code }} - {{ $ptr->company_name ?? ($ptr->user->name ?? 'DSA') }}
+                                {{ $ptr->partner_code }} - {{ $ptr->company_name ?? ($ptr->user->name ?? 'Partner') }}
                             </option>
                         @endforeach
                     </select>
@@ -131,10 +131,10 @@
         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <div class="w-2.5 h-2.5 rounded-full bg-purple-500"></div>
-                <h3 class="text-xs font-bold text-[#172B45] uppercase tracking-wider">DSA Sourced Borrower Leads</h3>
+                <h3 class="text-xs font-bold text-[#172B45] uppercase tracking-wider">Partner Sourced Borrower Leads</h3>
                 <span class="text-[11px] font-black px-2 py-0.5 rounded bg-slate-100 text-slate-600">{{ $leads->total() }}</span>
             </div>
-            <span class="text-[11px] text-slate-400 font-medium">DSA ownership and referral codes preserved</span>
+            <span class="text-[11px] text-slate-400 font-medium">Partner ownership and referral codes preserved</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -144,7 +144,7 @@
                         <th class="py-3 px-4">Lead Code</th>
                         <th class="py-3 px-4">Applicant & Contact</th>
                         <th class="py-3 px-4">Requirement</th>
-                        <th class="py-3 px-4">Referring DSA Partner</th>
+                        <th class="py-3 px-4">Referring FINDEAL Partner</th>
                         <th class="py-3 px-4">Assigned Staff</th>
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4 text-right">Actions</th>
@@ -171,7 +171,7 @@
                         </td>
                         <td class="py-3 px-4">
                             <div class="font-bold text-purple-800 font-mono text-[11px]">{{ $lead->partner?->partner_code ?? 'N/A' }}</div>
-                            <div class="text-[10px] text-slate-500 truncate max-w-[140px]">{{ $lead->partner?->company_name ?? ($lead->partner?->user?->name ?? 'DSA Partner') }}</div>
+                            <div class="text-[10px] text-slate-500 truncate max-w-[140px]">{{ $lead->partner?->company_name ?? ($lead->partner?->user?->name ?? 'FINDEAL Partner') }}</div>
                         </td>
                         <td class="py-3 px-4">
                             @if($lead->employee?->user)
@@ -211,7 +211,7 @@
                                     <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i> Details
                                 </button>
                                 @if($lead->status !== 'Converted')
-                                    <form action="{{ route('admin.leads.convert', $lead->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Convert this DSA lead into a loan application?');">
+                                    <form action="{{ route('admin.leads.convert', $lead->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Convert this partner lead into a loan application?');">
                                         @csrf
                                         <button type="submit" class="px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
                                             Convert
@@ -228,9 +228,9 @@
                                 <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto">
                                     <i data-lucide="handshake" class="w-6 h-6"></i>
                                 </div>
-                                <h4 class="text-sm font-bold text-[#172B45]">No Agent Leads Found</h4>
+                                <h4 class="text-sm font-bold text-[#172B45]">No Partner Leads Found</h4>
                                 <p class="text-xs text-slate-400 leading-relaxed">
-                                    No leads submitted by partner agents match the active filter criteria.
+                                    No leads submitted by FINDEAL Partners match the active filter criteria.
                                 </p>
                             </div>
                         </td>
@@ -266,7 +266,7 @@
                             <i data-lucide="handshake" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="text-base font-black text-[#172B45]">DSA Lead Details</h3>
+                            <h3 class="text-base font-black text-[#172B45]">Partner Lead Details</h3>
                             <span class="text-xs font-mono font-bold text-purple-800" x-text="selectedLead?.lead_code"></span>
                         </div>
                     </div>
@@ -278,8 +278,8 @@
                 <div class="p-6 space-y-4 text-xs text-slate-600">
                     <div class="p-3 bg-purple-50/70 border border-purple-200/60 rounded-xl flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] font-bold text-purple-700 uppercase tracking-wider block">Referring DSA Partner</span>
-                            <span class="font-bold text-purple-950 text-xs mt-0.5 block" x-text="(selectedLead?.partner?.company_name || selectedLead?.partner?.user?.name || 'DSA Partner') + ' (' + (selectedLead?.partner?.partner_code || 'N/A') + ')'"></span>
+                            <span class="text-[10px] font-bold text-purple-700 uppercase tracking-wider block">Referring FINDEAL Partner</span>
+                            <span class="font-bold text-purple-950 text-xs mt-0.5 block" x-text="(selectedLead?.partner?.company_name || selectedLead?.partner?.user?.name || 'FINDEAL Partner') + ' (' + (selectedLead?.partner?.partner_code || 'N/A') + ')'"></span>
                         </div>
                         <span class="px-2.5 py-1 rounded bg-white text-purple-800 font-mono font-bold text-xs border border-purple-200">
                             Code: <span x-text="selectedLead?.partner?.partner_code"></span>
@@ -314,8 +314,8 @@
                     </div>
 
                     <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/60">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">DSA Submission Remarks</span>
-                        <p class="text-xs text-slate-700 leading-relaxed" x-text="selectedLead?.remarks || 'No specific remarks provided by referring agent.'"></p>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Partner Submission Remarks</span>
+                        <p class="text-xs text-slate-700 leading-relaxed" x-text="selectedLead?.remarks || 'No specific remarks provided by referring partner.'"></p>
                     </div>
                 </div>
 

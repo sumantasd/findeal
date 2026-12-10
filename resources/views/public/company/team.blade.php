@@ -151,9 +151,9 @@
                 </div>
                 <div class="space-y-1">
                     <h3 class="font-black text-[#06345B] text-base">Partner Relationship Network</h3>
-                    <p class="text-xs text-emerald-600 font-extrabold">Advisory & DSA Support</p>
+                    <p class="text-xs text-emerald-600 font-extrabold">Advisory & Partner Support</p>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed">Empowering our nationwide network of DSA partners and advisors with real-time lead tracking and payouts.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Empowering our nationwide network of FINDEAL Partners and advisors with real-time lead tracking and payouts.</p>
             </div>
 
             <!-- Card 4 -->

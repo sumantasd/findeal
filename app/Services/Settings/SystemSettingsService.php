@@ -7,6 +7,7 @@ use App\Models\SystemBackup;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -75,6 +76,15 @@ class SystemSettingsService
             case 'general':
                 if (!empty($data['support_email']) && !filter_var($data['support_email'], FILTER_VALIDATE_EMAIL)) {
                     throw ValidationException::withMessages(['support_email' => 'Support email must be a valid email address.']);
+                }
+                if (isset($data['customer_min_monthly_income']) && (!is_numeric($data['customer_min_monthly_income']) || (float)$data['customer_min_monthly_income'] < 1000)) {
+                    throw ValidationException::withMessages(['customer_min_monthly_income' => 'Minimum monthly income must be at least ₹1,000.']);
+                }
+                if (isset($data['customer_employment_types'])) {
+                    $parsed = array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string)$data['customer_employment_types']) ?: []));
+                    if (count($parsed) === 0) {
+                        throw ValidationException::withMessages(['customer_employment_types' => 'Please provide at least one employment type option.']);
+                    }
                 }
                 break;
 
@@ -380,6 +390,76 @@ class SystemSettingsService
         return response()->download($backup->file_path, basename($backup->file_path), [
             'Content-Type' => 'application/json',
         ]);
+    }
+
+    /**
+     * Securely delete a single generated backup snapshot file after verifying the
+     * server-side hashed backup deletion password.
+     */
+    public function deleteBackup(int $id, string $password, int $adminId): SystemBackup
+    {
+        $hash = (string) config('backup.delete_password_hash', '');
+        if ($hash === '') {
+            throw ValidationException::withMessages([
+                'password' => 'Backup deletion is disabled because BACKUP_DELETE_PASSWORD_HASH is not configured.',
+            ]);
+        }
+
+        $backup = SystemBackup::findOrFail($id);
+
+        if ($password === '' || !Hash::check($password, $hash)) {
+            ActivityLog::create([
+                'user_id'     => $adminId,
+                'action'      => 'backup_delete_failed',
+                'description' => "Failed password verification while attempting to delete backup snapshot '{$backup->backup_name}' (" . basename((string) $backup->file_path) . ').',
+                'ip_address'  => request()->ip(),
+                'user_agent'  => request()->userAgent(),
+                'entity_type' => SystemBackup::class,
+                'entity_id'   => $backup->id,
+            ]);
+
+            throw ValidationException::withMessages([
+                'password' => 'Incorrect backup deletion password. Snapshot was not deleted.',
+            ]);
+        }
+
+        $backupDir = storage_path('app/backups');
+        $realBackupDir = realpath($backupDir) ?: $backupDir;
+        $safeFilename = basename((string) $backup->file_path);
+
+        // Reject empty or traversal-like filenames
+        if ($safeFilename === '' || $safeFilename === '.' || $safeFilename === '..' || str_contains((string) $backup->file_path, '..')) {
+            throw ValidationException::withMessages([
+                'backup' => 'Invalid backup snapshot path.',
+            ]);
+        }
+
+        $candidatePath = $realBackupDir . DIRECTORY_SEPARATOR . $safeFilename;
+        $realCandidate = realpath($candidatePath);
+
+        if ($realCandidate !== false) {
+            if (!str_starts_with($realCandidate, $realBackupDir . DIRECTORY_SEPARATOR) || !is_file($realCandidate)) {
+                throw ValidationException::withMessages([
+                    'backup' => 'Backup file path is outside the authorized backup directory.',
+                ]);
+            }
+            @unlink($realCandidate);
+        }
+
+        $deletedSnapshot = clone $backup;
+        $backup->delete();
+
+        ActivityLog::create([
+            'user_id'     => $adminId,
+            'action'      => 'backup_deleted',
+            'description' => "Deleted backup snapshot '{$deletedSnapshot->backup_name}' ({$safeFilename}).",
+            'ip_address'  => request()->ip(),
+            'user_agent'  => request()->userAgent(),
+            'entity_type' => SystemBackup::class,
+            'entity_id'   => $deletedSnapshot->id,
+        ]);
+
+        return $deletedSnapshot;
     }
 
     /**

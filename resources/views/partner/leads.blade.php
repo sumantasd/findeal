@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'DSA Lead Management - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_title', 'Partner Lead Management - FINDEAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-6" x-data="{ createModalOpen: false }">
@@ -9,7 +9,7 @@
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">DSA Lead Management</h1>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Partner Lead Management</h1>
             <p class="text-slate-500 text-sm">Capture, track, follow up, and convert loan prospects into customer applications.</p>
         </div>
         <div class="flex items-center gap-3">
@@ -171,7 +171,7 @@
                         <tr>
                             <td colspan="7" class="px-6 py-12 text-center text-slate-400">
                                 <i data-lucide="users-round" class="w-12 h-12 mx-auto text-slate-300 mb-3"></i>
-                                <p class="text-sm font-bold">No leads found in your DSA portal.</p>
+                                <p class="text-sm font-bold">No leads found in your partner portal.</p>
                                 <p class="text-xs text-slate-400 mt-1">Click "Add New Lead" above to start adding customer loan inquiries.</p>
                             </td>
                         </tr>
@@ -189,7 +189,7 @@
         <div @click.away="createModalOpen = false" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             <div class="h-16 px-6 bg-[#06345B] text-white flex items-center justify-between">
                 <h3 class="font-extrabold text-base flex items-center gap-2">
-                    <i data-lucide="user-plus" class="w-5 h-5 text-[#F4511E]"></i> Add New DSA Customer Lead
+                    <i data-lucide="user-plus" class="w-5 h-5 text-[#F4511E]"></i> Add New Partner Customer Lead
                 </h3>
                 <button @click="createModalOpen = false" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>

@@ -308,9 +308,12 @@
                     </div>
 
                     <!-- Filter Tabs (Horizontal swipeable on mobile) -->
+                    @php
+                        $publicCalcsCount = collect($allCalcs)->reject(fn($c) => in_array($c['slug'], ['credit-card-emi', 'credit-card-payoff', 'credit-card-repayment']))->count();
+                    @endphp
                     <div class="flex overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap gap-2 text-xs font-bold pb-1.5 sm:pb-0">
                         <button @click="selectedCategory = 'all'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'all', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'all' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
-                            All Calculators ({{ count($allCalcs) }})
+                            All Calculators ({{ $publicCalcsCount }})
                         </button>
                         <button @click="selectedCategory = 'loan-emi'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'loan-emi', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'loan-emi' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
                             Loan EMI Calculators
@@ -319,7 +322,7 @@
                             Eligibility & Planning
                         </button>
                         <button @click="selectedCategory = 'credit-card-interest'" :class="{ 'bg-[#064A78] text-white shadow-xs': selectedCategory === 'credit-card-interest', 'bg-[#F4F8FC] text-slate-700 hover:bg-slate-200': selectedCategory !== 'credit-card-interest' }" class="shrink-0 min-h-[38px] px-4 py-2 rounded-xl transition">
-                            Credit Card & Interest
+                            Interest Calculators
                         </button>
                     </div>
                 </div>
@@ -327,6 +330,7 @@
                 <!-- Calculator Cards Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($allCalcs as $calc)
+                        @continue(in_array($calc['slug'], ['credit-card-emi', 'credit-card-payoff', 'credit-card-repayment']))
                         <div x-show="(selectedCategory === 'all' || selectedCategory === '{{ $calc['category_slug'] }}') && ('{{ strtolower($calc['name']) }}'.includes(searchQuery.toLowerCase()) || '{{ strtolower($calc['desc']) }}'.includes(searchQuery.toLowerCase()))"
                              class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs hover:shadow-md hover:border-[#064A78]/50 transition flex flex-col justify-between group">
                             
@@ -336,7 +340,7 @@
                                         <i data-lucide="{{ $calc['icon'] }}" class="w-6 h-6"></i>
                                     </div>
                                     <span class="px-2.5 py-1 rounded-full bg-blue-50 text-[#064A78] font-black text-[10px] uppercase border border-blue-100">
-                                        {{ $calc['category'] }}
+                                        {{ $calc['category'] === 'Credit Card & Interest' ? 'Interest Calculators' : $calc['category'] }}
                                     </span>
                                 </div>
 

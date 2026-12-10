@@ -139,7 +139,7 @@ class UserManagementService
             'dashboard' => '1. Dashboard & Executive KPIs',
             'website' => '2. Website CMS & Content',
             'users' => '3. User Accounts & Identity',
-            'agents' => '4. DSA Partners & Agents',
+            'agents' => '4. FINDEAL Partners',
             'leads' => '5. Inbound Leads & Customers',
             'loans' => '6. Loan Applications & Documents',
             'lenders' => '7. Banking Institutions & Schemes',
@@ -260,7 +260,7 @@ class UserManagementService
             'User' => 'Users & Identity',
             'Role' => 'Roles & Permissions',
             'LoanApplication' => 'Loan Applications',
-            'Partner' => 'DSA Partners',
+            'Partner' => 'FINDEAL Partners',
             'Payout' => 'Payouts & Finance',
             'system' => 'System Broadcasts',
         ];

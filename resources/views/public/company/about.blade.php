@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @section('title', 'About Us - Making Financial Opportunities More Accessible | FINDEAL')
-@section('meta_description', 'FINDEAL is your trusted platform to explore loan options, credit cards, insurance resources and useful financial tools in one place.')
+@section('meta_description', 'FINDEAL is your trusted platform to explore loan options, financial resources and useful EMI tools in one place.')
 
 @section('content')
 
-<!-- 1. HERO SECTION -->
-<div class="bg-[#F4F8FC] pt-8 pb-16 relative overflow-hidden">
+<!-- 1. ABOUT FINDEAL (HERO SECTION) -->
+<div id="about-findeal" class="bg-[#F4F8FC] pt-8 pb-16 relative overflow-hidden">
     <!-- Decorative background elements -->
     <div class="absolute top-10 right-10 opacity-30 pointer-events-none hidden lg:block">
         <div class="grid grid-cols-6 gap-2">
@@ -36,7 +36,7 @@
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                    FINDEAL helps people explore loan options, credit cards, insurance resources, and financial tools in one place, making financial information easier to understand and compare.
+                    FINDEAL helps people explore loan options, eligibility guides, and financial tools in one place, making financial information easier to understand and compare.
                 </p>
 
                 <!-- Action Buttons -->
@@ -94,25 +94,14 @@
                         </div>
                     </div>
 
-                    <!-- Floating Card 2: Credit Cards (Middle-Left) -->
-                    <div class="absolute top-1/3 -left-6 sm:-left-8 bg-white p-3 sm:p-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-orange-100 text-[#F4511E] flex items-center justify-center shrink-0">
-                            <i data-lucide="credit-card" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-black text-slate-900">Credit Cards</h4>
-                            <p class="text-[10px] font-medium text-slate-500">More Possibilities</p>
-                        </div>
-                    </div>
-
-                    <!-- Floating Card 3: Insurance (Bottom-Left) -->
+                    <!-- Floating Card 2: Lending Partners (Bottom-Left) -->
                     <div class="absolute -bottom-4 -left-4 sm:bottom-4 sm:-left-6 bg-white p-3 sm:p-3.5 rounded-2xl shadow-lg border border-slate-100 flex items-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <i data-lucide="building-2" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h4 class="text-xs font-black text-slate-900">Insurance</h4>
-                            <p class="text-[10px] font-medium text-slate-500">For a Safer Tomorrow</p>
+                            <h4 class="text-xs font-black text-slate-900">Multiple Lenders</h4>
+                            <p class="text-[10px] font-medium text-slate-500">Compare Top Offers</p>
                         </div>
                     </div>
 
@@ -132,8 +121,8 @@
     </div>
 </div>
 
-<!-- 2. WHO WE ARE SECTION -->
-<div class="py-16 bg-white">
+<!-- 2. COMPANY OVERVIEW SECTION -->
+<div id="company-overview" class="py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <!-- Left Column: Team Image -->
@@ -156,44 +145,71 @@
 
             <!-- Right Column: Content -->
             <div class="lg:col-span-6 space-y-4">
-                <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">WHO WE ARE</span>
+                <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">COMPANY OVERVIEW</span>
                 
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#06345B] leading-tight">
                     A Financial Information Platform <span class="text-[#F4511E]">Built For You</span>
                 </h2>
 
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    FINDEAL is a digital platform designed to help individuals explore and understand various financial products and services, including loans, credit cards, insurance and financial tools.
+                    Findeal Financial Services Private Limited (FINDEAL) is a corporate digital lending marketplace designed to help individuals and businesses explore and compare personal loans, home loans, business loans, and property loans.
                 </p>
 
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    We aim to make financial information simple, transparent and easy to access, so you can compare options, learn about key features and connect with relevant providers or agents.
-                </p>
-
-                <p class="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                    FINDEAL does not directly lend money or issue financial products. We provide information, tools and support to help you make informed decisions.
+                    We make loan information simple, transparent, and accessible—empowering borrowers and FINDEAL Partners to connect with trusted banks and NBFCs across India.
                 </p>
             </div>
         </div>
     </div>
 </div>
 
-<!-- 3. OUR PURPOSE (OUR MISSION & VISION) -->
-<div class="py-16 bg-[#F4F8FC]">
+<!-- 3. OUR JOURNEY SECTION -->
+<div id="our-journey" class="py-16 bg-[#F4F8FC] border-y border-slate-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <!-- Section Header -->
         <div class="text-center max-w-2xl mx-auto space-y-2">
-            <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">OUR PURPOSE</span>
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#06345B]">
-                Our Mission & <span class="text-[#F4511E]">Vision</span>
-            </h2>
-            <p class="text-slate-600 text-xs sm:text-sm">We believe better access to financial information can help people make more informed decisions for their future.</p>
+            <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">OUR JOURNEY</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#06345B]">Milestones &amp; Growth</h2>
+            <p class="text-slate-600 text-xs sm:text-sm">From a focused financial advisory desk in West Bengal to a pan-India digital loan assistance platform.</p>
         </div>
 
-        <!-- 2 Side-by-Side Horizontal Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-[#064A78] font-black text-xs">2023</span>
+                <h3 class="font-extrabold text-[#06345B] text-base">Foundation</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Incorporated Findeal Financial Services Private Limited with a clear mission to simplify retail and MSME borrowing.</p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-orange-50 text-[#F4511E] font-black text-xs">2024</span>
+                <h3 class="font-extrabold text-[#06345B] text-base">Lending Tie-Ups</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Expanded institutional partnerships across leading private banks, PSU banks, and RBI-registered NBFCs.</p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-black text-xs">2025</span>
+                <h3 class="font-extrabold text-[#06345B] text-base">Partner Ecosystem</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Launched the digital FINDEAL Partner Portal with end-to-end KYC verification, lead tracking, and payout transparency.</p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-black text-xs">2026</span>
+                <h3 class="font-extrabold text-[#06345B] text-base">Digital Scale</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Delivering responsive loan calculators, structured eligibility tools, and multi-portal workflows nationwide.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. MISSION, VISION & VALUES -->
+<div id="mission-vision-values" class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">MISSION, VISION &amp; VALUES</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#06345B]">
+                Our Mission, Vision &amp; <span class="text-[#F4511E]">Core Values</span>
+            </h2>
+            <p class="text-slate-600 text-xs sm:text-sm">We believe better access to financial information helps borrowers and FINDEAL Partners make confident decisions.</p>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Card 1: Our Mission -->
-            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-orange-100/80 shadow-sm hover:shadow-md transition flex items-start gap-5 group">
+            <div class="bg-[#F4F8FC] p-6 sm:p-8 rounded-3xl border border-orange-100/80 shadow-sm hover:shadow-md transition flex items-start gap-5 group">
                 <div class="w-14 h-14 rounded-full bg-orange-100 text-[#F4511E] flex items-center justify-center shrink-0 mt-1 shadow-xs group-hover:scale-105 transition">
                     <i data-lucide="target" class="w-7 h-7"></i>
                 </div>
@@ -203,13 +219,12 @@
                         <span class="w-8 h-0.5 rounded-full bg-[#F4511E]"></span>
                     </div>
                     <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                        Our mission is to make financial information easier to discover, understand, and compare. We aim to help people explore relevant financial resources and make decisions based on their individual needs.
+                        Our mission is to make loan information easier to discover, understand, and compare. We aim to help people explore relevant lending solutions and make decisions based on their individual needs.
                     </p>
                 </div>
             </div>
 
-            <!-- Card 2: Our Vision -->
-            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-blue-100/80 shadow-sm hover:shadow-md transition flex items-start gap-5 group">
+            <div class="bg-[#F4F8FC] p-6 sm:p-8 rounded-3xl border border-blue-100/80 shadow-sm hover:shadow-md transition flex items-start gap-5 group">
                 <div class="w-14 h-14 rounded-full bg-blue-100 text-[#064A78] flex items-center justify-center shrink-0 mt-1 shadow-xs group-hover:scale-105 transition">
                     <i data-lucide="eye" class="w-7 h-7"></i>
                 </div>
@@ -219,9 +234,28 @@
                         <span class="w-8 h-0.5 rounded-full bg-[#064A78]"></span>
                     </div>
                     <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                        Our vision is to build a more accessible, transparent, and user-friendly digital financial ecosystem where individuals can explore financial options and learn with greater confidence.
+                        Our vision is to build a more accessible, transparent, and user-friendly digital financial ecosystem where individuals can explore loan options and grow with greater confidence.
                     </p>
                 </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h4 class="font-extrabold text-[#06345B] text-sm">Transparency</h4>
+                <p class="text-xs text-slate-600">Clear rates, terms, and payout visibility with zero hidden surprises.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h4 class="font-extrabold text-[#06345B] text-sm">Integrity</h4>
+                <p class="text-xs text-slate-600">Strict compliance, data privacy, and verified institutional processes.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h4 class="font-extrabold text-[#06345B] text-sm">Borrower Focus</h4>
+                <p class="text-xs text-slate-600">Tailored loan options matched to each applicant's financial profile.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <h4 class="font-extrabold text-[#06345B] text-sm">Partner Success</h4>
+                <p class="text-xs text-slate-600">Equipping FINDEAL Partners with reliable digital tools and support.</p>
             </div>
         </div>
     </div>
@@ -254,32 +288,32 @@
                 </a>
             </div>
 
-            <!-- Card 2: Credit Cards (Pastel Blue) -->
+            <!-- Card 2: Compare Loans (Pastel Blue) -->
             <div class="bg-[#F0F7FF] p-5 rounded-2xl border border-blue-100/80 flex flex-col justify-between space-y-4 hover:-translate-y-1 transition group">
                 <div class="space-y-3">
                     <div class="w-10 h-10 rounded-xl bg-white text-[#064A78] flex items-center justify-center shadow-xs">
-                        <i data-lucide="credit-card" class="w-5 h-5"></i>
+                        <i data-lucide="git-compare" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="font-extrabold text-[#06345B] text-sm">Credit Cards</h3>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">Discover credit card features and benefits.</p>
+                    <h3 class="font-extrabold text-[#06345B] text-sm">Compare Loans</h3>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">Compare interest rates and terms across leading lenders.</p>
                 </div>
-                <a href="{{ route('public.credit-cards') }}" class="text-[11px] font-extrabold text-[#064A78] hover:underline inline-flex items-center gap-1">
-                    <span>Explore Cards</span>
+                <a href="{{ route('public.compare') }}" class="text-[11px] font-extrabold text-[#064A78] hover:underline inline-flex items-center gap-1">
+                    <span>Compare Schemes</span>
                     <i data-lucide="arrow-right" class="w-3 h-3 group-hover:translate-x-1 transition"></i>
                 </a>
             </div>
 
-            <!-- Card 3: Insurance Resources (Pastel Green) -->
+            <!-- Card 3: Financial Guides (Pastel Green) -->
             <div class="bg-[#F0FAF5] p-5 rounded-2xl border border-emerald-100/80 flex flex-col justify-between space-y-4 hover:-translate-y-1 transition group">
                 <div class="space-y-3">
                     <div class="w-10 h-10 rounded-xl bg-white text-emerald-600 flex items-center justify-center shadow-xs">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="font-extrabold text-[#06345B] text-sm">Insurance Resources</h3>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">Learn about different insurance options for a more secure future.</p>
+                    <h3 class="font-extrabold text-[#06345B] text-sm">Resource Guides</h3>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">Learn about CIBIL scores, eligibility, and document checklists.</p>
                 </div>
-                <a href="{{ route('public.insurance') }}" class="text-[11px] font-extrabold text-emerald-600 hover:underline inline-flex items-center gap-1">
-                    <span>Explore Insurance</span>
+                <a href="{{ route('public.resources') }}" class="text-[11px] font-extrabold text-emerald-600 hover:underline inline-flex items-center gap-1">
+                    <span>Explore Guides</span>
                     <i data-lucide="arrow-right" class="w-3 h-3 group-hover:translate-x-1 transition"></i>
                 </a>
             </div>
@@ -314,14 +348,14 @@
                 </a>
             </div>
 
-            <!-- Card 6: Agent / DSA Platform (Pastel Yellow) -->
+            <!-- Card 6: Partner Platform (Pastel Yellow) -->
             <div class="bg-[#FEFCE8] p-5 rounded-2xl border border-amber-100/80 flex flex-col justify-between space-y-4 hover:-translate-y-1 transition group">
                 <div class="space-y-3">
                     <div class="w-10 h-10 rounded-xl bg-white text-amber-600 flex items-center justify-center shadow-xs">
                         <i data-lucide="users" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="font-extrabold text-[#06345B] text-sm">Agent / DSA Platform</h3>
-                    <p class="text-[11px] text-slate-600 leading-relaxed">For partners and agents to grow their business with FINDEAL.</p>
+                    <h3 class="font-extrabold text-[#06345B] text-sm">Partner Platform</h3>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">For FINDEAL Partners to grow their business with FINDEAL.</p>
                 </div>
                 <a href="{{ route('public.partner-with-us') }}" class="text-[11px] font-extrabold text-amber-600 hover:underline inline-flex items-center gap-1">
                     <span>Learn More</span>
@@ -353,7 +387,7 @@
                     </div>
                 </div>
                 <h3 class="font-extrabold text-[#06345B] text-base">Explore Options</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Browse loans, credit cards, insurance and resources.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Browse loan options, eligibility guides, and resources.</p>
             </div>
 
             <!-- Step 02 -->
@@ -396,7 +430,7 @@
 </div>
 
 <!-- 6. WHY CHOOSE FINDEAL (WHY FINDEAL) -->
-<div class="py-16 bg-white">
+<div id="why-choose-findeal" class="py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <!-- Section Header -->
         <div class="text-center max-w-2xl mx-auto space-y-2">
@@ -422,7 +456,7 @@
                     <i data-lucide="layout-grid" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-extrabold text-[#06345B] text-base">Multiple Financial Categories</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Discover relevant loan information, credit card resources, insurance information, and other available financial services in one place.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Discover relevant loan information, lender comparisons, eligibility checklists, and other available financial services in one place.</p>
             </div>
 
             <!-- 3. Useful Financial Calculators -->
@@ -464,13 +498,13 @@
     </div>
 </div>
 
-<!-- 7. OUR TEAM (MEET OUR TEAM) -->
-<div class="py-16 bg-[#F4F8FC]">
+<!-- 7. LEADERSHIP & TEAM -->
+<div id="leadership-team" class="py-16 bg-[#F4F8FC]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <!-- Section Header -->
         <div class="text-center max-w-2xl mx-auto space-y-2">
-            <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">THE PEOPLE BEHIND FINDEAL</span>
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#06345B]">Meet Our Team</h2>
+            <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">LEADERSHIP &amp; TEAM</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#06345B]">Leadership &amp; Team</h2>
             <p class="text-slate-600 text-xs sm:text-sm">Behind FINDEAL is a team working to make financial information and digital experiences more accessible, useful, and user-friendly.</p>
         </div>
 
@@ -509,7 +543,7 @@
                     <h3 class="font-black text-[#06345B] text-base">Partner Network</h3>
                     <p class="text-xs text-emerald-600 font-extrabold">Advisory & Partner Relations</p>
                 </div>
-                <p class="text-xs text-slate-600 leading-relaxed">Empowering our nationwide network of DSA partners and advisors with real-time tracking and support.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Empowering our nationwide network of FINDEAL Partners and advisors with real-time tracking and support.</p>
             </div>
 
             <!-- Card 4 -->
@@ -525,14 +559,15 @@
             </div>
         </div>
 
-        <!-- Team Introduction Banner -->
-        <div class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+        <!-- Our Lending Network Banner -->
+        <div id="lending-network" class="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
             <div class="space-y-1">
-                <h4 class="text-lg font-black text-[#06345B]">Working Together to Build Better Financial Experiences</h4>
-                <p class="text-xs text-slate-600 max-w-2xl">Through thoughtful design, useful technology, and a focus on user needs, we continue to improve the way people explore financial information.</p>
+                <span class="text-[10px] font-black uppercase tracking-widest text-[#F4511E]">OUR LENDING NETWORK</span>
+                <h4 class="text-lg font-black text-[#06345B]">Connected With Leading Banks, NBFCs &amp; FINDEAL Partners</h4>
+                <p class="text-xs text-slate-600 max-w-2xl">FINDEAL partners with trusted banks and NBFCs nationwide to bring competitive interest rates, fast underwriting, and transparent loan assistance.</p>
             </div>
-            <a href="{{ route('public.contact') }}" class="px-5 py-2.5 rounded-full bg-[#064A78] hover:bg-[#06345B] text-white text-xs font-bold transition shrink-0">
-                Connect With Us
+            <a href="{{ route('public.lending-partners') }}" class="px-5 py-2.5 rounded-full bg-[#064A78] hover:bg-[#06345B] text-white text-xs font-bold transition shrink-0">
+                Explore Lending Network
             </a>
         </div>
     </div>
@@ -556,7 +591,7 @@
                 <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">Important Information</h2>
 
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    Financial products such as loans, credit cards and insurance are subject to eligibility requirements, costs, terms and conditions set by the respective providers.
+                    Loan products and financial services are subject to eligibility requirements, costs, terms and conditions set by the respective providers.
                 </p>
 
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
@@ -596,7 +631,7 @@
                             <span class="text-lg font-bold text-[#064A78]" x-text="activeFaq === 1 ? '−' : '+'"></span>
                         </button>
                         <div x-show="activeFaq === 1" x-collapse class="p-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-white">
-                            FINDEAL is a digital financial information platform that helps users explore, compare, and calculate personal loans, business loans, home loans, credit cards, and insurance products in one convenient location.
+                            FINDEAL is a digital financial information platform that helps users explore, compare, and calculate personal loans, business loans, home loans, and property loans in one convenient location.
                         </div>
                     </div>
 
@@ -607,18 +642,18 @@
                             <span class="text-lg font-bold text-[#064A78]" x-text="activeFaq === 2 ? '−' : '+'"></span>
                         </button>
                         <div x-show="activeFaq === 2" x-collapse class="p-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-white">
-                            You can explore loan products (Personal, Home, Business, Car, LAP), compare credit card features, review insurance options, use 19+ financial calculators, read educational articles, and download document checklists.
+                            You can explore loan products (Personal, Home, Business, Car, LAP), use interactive loan EMI calculators, read educational articles, and review document checklists.
                         </div>
                     </div>
 
                     <!-- Q3 -->
                     <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden transition">
                         <button @click="activeFaq = (activeFaq === 3 ? null : 3)" class="w-full p-4 sm:p-5 text-left font-extrabold text-[#06345B] text-xs sm:text-sm flex justify-between items-center gap-4 hover:text-[#F4511E] transition">
-                            <span>Does FINDEAL directly provide loans or issue credit cards?</span>
+                            <span>Does FINDEAL directly provide or sanction loans?</span>
                             <span class="text-lg font-bold text-[#064A78]" x-text="activeFaq === 3 ? '−' : '+'"></span>
                         </button>
                         <div x-show="activeFaq === 3" x-collapse class="p-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-white">
-                            No. FINDEAL is an independent information and technology platform. We do not directly issue loans or credit cards. All financial products are evaluated, approved, and disbursed directly by respective licensed banks, NBFCs, and financial service providers.
+                            No. FINDEAL is an independent information and technology platform. We do not directly sanction or disburse loans. All loan products are evaluated, approved, and disbursed directly by respective licensed banks, NBFCs, and financial service providers.
                         </div>
                     </div>
 
@@ -636,7 +671,7 @@
                     <!-- Q5 -->
                     <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden transition">
                         <button @click="activeFaq = (activeFaq === 5 ? null : 5)" class="w-full p-4 sm:p-5 text-left font-extrabold text-[#06345B] text-xs sm:text-sm flex justify-between items-center gap-4 hover:text-[#F4511E] transition">
-                            <span>Does using FINDEAL guarantee loan or credit card approval?</span>
+                            <span>Does using FINDEAL guarantee loan approval?</span>
                             <span class="text-lg font-bold text-[#064A78]" x-text="activeFaq === 5 ? '−' : '+'"></span>
                         </button>
                         <div x-show="activeFaq === 5" x-collapse class="p-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-white">
@@ -651,7 +686,7 @@
                             <span class="text-lg font-bold text-[#064A78]" x-text="activeFaq === 6 ? '−' : '+'"></span>
                         </button>
                         <div x-show="activeFaq === 6" x-collapse class="p-5 pt-0 text-xs text-slate-600 leading-relaxed border-t border-slate-100 bg-white">
-                            You can contact us by submitting an enquiry on our <a href="{{ route('public.contact') }}" class="text-[#064A78] font-bold underline">Contact Us page</a> or emailing us directly at support@findeal.in.
+                            You can contact us by submitting an enquiry on our <a href="{{ route('public.contact') }}" class="text-[#064A78] font-bold underline">Contact Us page</a>, calling <a href="tel:+919800210503" class="text-[#064A78] font-bold underline">+91 98002 10503</a> / <a href="tel:+917679096826" class="text-[#064A78] font-bold underline">+91 76790 96826</a>, or emailing us directly at <a href="mailto:info@findeal.in" class="text-[#064A78] font-bold underline">info@findeal.in</a>.
                         </div>
                     </div>
                 </div>

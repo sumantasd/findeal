@@ -139,7 +139,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="p-4 bg-slate-50 rounded-xl border border-[#E8EDF3] space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-[#06345B]">Personal Loan Checklist</span>
+                        <span class="font-bold text-xs text-[#06345B]">Salaried Personal Loan Checklist</span>
                         <span class="px-2 py-0.5 rounded text-[10px] bg-white font-mono font-bold border border-[#E8EDF3]">4 Docs</span>
                     </div>
                     <ul class="text-[11px] text-[#64748B] space-y-1 list-disc list-inside">
@@ -166,7 +166,7 @@
 
                 <div class="p-4 bg-slate-50 rounded-xl border border-[#E8EDF3] space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-[#06345B]">DSA Partner Onboarding</span>
+                        <span class="font-bold text-xs text-[#06345B]">Partner Onboarding</span>
                         <span class="px-2 py-0.5 rounded text-[10px] bg-white font-mono font-bold border border-[#E8EDF3]">4 Docs</span>
                     </div>
                     <ul class="text-[11px] text-[#64748B] space-y-1 list-disc list-inside">

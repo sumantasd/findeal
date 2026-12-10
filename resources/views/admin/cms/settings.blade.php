@@ -83,7 +83,7 @@
                     </div>
                     <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-center min-h-[80px]">
                         @php
-                            $effectiveSiteLogo = $siteLogo ? asset(ltrim($siteLogo, '/')) : asset('images/findeal_logo.png');
+                            $effectiveSiteLogo = $siteLogo ? asset(ltrim($siteLogo, '/')) : asset('images/findeal-official-logo.jpg');
                         @endphp
                         <img src="{{ $effectiveSiteLogo }}" alt="Main Website Logo" class="max-h-12 w-auto object-contain">
                     </div>

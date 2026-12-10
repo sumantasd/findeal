@@ -17,16 +17,67 @@ use App\Models\SystemNotification;
 use App\Models\SystemNotificationRecipient;
 use App\Models\StatusChangeHistory;
 use App\Models\ActivityLog;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class CustomerPortalController extends Controller
 {
+    public const ALLOWED_CUSTOMER_CATEGORY_SLUGS = [
+        'personal-loan',
+        'business-loan',
+        'commercial-loan',
+        'msme-loan',
+        'working-capital-loan',
+        'professional-loan',
+        'doctor-loan',
+        'home-loan',
+        'loan-against-property',
+        'mortgage-loan',
+        'loan-against-securities',
+        'car-loan',
+        'used-car-loan',
+        'commercial-vehicle-loan',
+    ];
+
+    public const ALLOWED_CUSTOMER_CATEGORY_LABELS = [
+        'car-loan' => 'New Car Loan',
+        'working-capital-loan' => 'Working Capital',
+        'commercial-vehicle-loan' => 'Commercial Vehicle',
+    ];
+    public const DEFAULT_MIN_MONTHLY_INCOME = 15000;
+
+    public const DEFAULT_EMPLOYMENT_TYPES = [
+        'Salaried',
+        'Self-Employed Professional',
+        'Self-Employed Business',
+        'Contractor / Consultant',
+    ];
+
+    public function getMinMonthlyIncome(): int
+    {
+        $val = (int) (Setting::get('customer_min_monthly_income') ?? self::DEFAULT_MIN_MONTHLY_INCOME);
+        return $val >= 1000 ? $val : self::DEFAULT_MIN_MONTHLY_INCOME;
+    }
+
+    public function getEmploymentTypes(): array
+    {
+        $raw = Setting::get('customer_employment_types');
+        if (!empty($raw)) {
+            $items = array_values(array_unique(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $raw) ?: []))));
+            if (!empty($items)) {
+                return $items;
+            }
+        }
+        return self::DEFAULT_EMPLOYMENT_TYPES;
+    }
+
     /**
      * Get or create linked Customer profile for current user.
      */
@@ -148,6 +199,15 @@ class CustomerPortalController extends Controller
             ->take(3)
             ->get();
 
+        // 8. Saved Homepage Eligibility Leads (Optional Continue Loan Application)
+        $savedEligibilityLeads = $customer
+            ? \App\Models\Lead::with(['category', 'loanApplication'])
+                ->where('customer_id', $customer->id)
+                ->latest()
+                ->take(5)
+                ->get()
+            : collect();
+
         return view('customer.dashboard', compact(
             'user',
             'customer',
@@ -156,7 +216,8 @@ class CustomerPortalController extends Controller
             'pendingDocuments',
             'upcomingRepayment',
             'notifications',
-            'loanOffers'
+            'loanOffers',
+            'savedEligibilityLeads'
         ));
     }
 
@@ -177,11 +238,45 @@ class CustomerPortalController extends Controller
                 ->first();
         }
 
-        $categories = LoanCategory::where('is_active', true)->orderBy('name')->get();
-        $products = LoanProduct::where('is_active', true)->with('category')->orderBy('name')->get();
-        $lenders = Lender::where('is_active', true)->orderBy('name')->get();
+        $allowedSlugs = self::ALLOWED_CUSTOMER_CATEGORY_SLUGS;
+        $labelOverrides = self::ALLOWED_CUSTOMER_CATEGORY_LABELS;
 
-        return view('customer.apply', compact('user', 'customer', 'draft', 'categories', 'products', 'lenders'));
+        $categories = LoanCategory::where('is_active', true)
+            ->whereIn('slug', $allowedSlugs)
+            ->get()
+            ->sortBy(fn ($cat) => array_search($cat->slug, $allowedSlugs, true))
+            ->values()
+            ->map(function ($cat) use ($labelOverrides) {
+                if (isset($labelOverrides[$cat->slug])) {
+                    $cat->name = $labelOverrides[$cat->slug];
+                }
+                return $cat;
+            });
+
+        $allowedIds = $categories->pluck('id')->all();
+        $products = LoanProduct::where('is_active', true)
+            ->whereIn('category_id', $allowedIds)
+            ->with('category')
+            ->orderBy('name')
+            ->get();
+        $lenders = Lender::where('is_active', true)->orderBy('name')->get();
+        $minMonthlyIncome = $this->getMinMonthlyIncome();
+        $employmentTypes = $this->getEmploymentTypes();
+        $existingDocs = $draft
+            ? ApplicationDocument::where('application_id', $draft->id)->get()->keyBy('document_type')
+            : collect();
+
+        return view('customer.apply', compact(
+            'user',
+            'customer',
+            'draft',
+            'categories',
+            'products',
+            'lenders',
+            'minMonthlyIncome',
+            'employmentTypes',
+            'existingDocs'
+        ));
     }
 
     /**
@@ -195,37 +290,69 @@ class CustomerPortalController extends Controller
         }
 
         $isDraft = $request->input('action') === 'draft';
+        $minMonthlyIncome = $this->getMinMonthlyIncome();
+        $employmentTypes = $this->getEmploymentTypes();
+
+        if ($request->filled('pan_number')) {
+            $request->merge(['pan_number' => strtoupper(trim((string) $request->input('pan_number')))]);
+        }
+        if (!$request->filled('existing_emi')) {
+            $request->merge(['existing_emi' => 0]);
+        }
+
+        $draft = null;
+        if ($request->filled('draft_id')) {
+            $draft = LoanApplication::where('customer_id', $customer->id)
+                ->where('id', $request->input('draft_id'))
+                ->where('status', 'Draft')
+                ->first();
+        }
+
+        $hasPan = $draft && $draft->documents()->where('document_type', 'PAN Card')->exists();
+        $hasAadhaar = $draft && $draft->documents()->where('document_type', 'Aadhaar Card')->exists();
+        $hasIncome = $draft && $draft->documents()->where('document_type', 'Income Proof / Salary Slip')->exists();
+        $hasBank = $draft && $draft->documents()->where('document_type', 'Bank Account Statement')->exists();
 
         $rules = [
-            'category_id' => 'required|exists:loan_categories,id',
+            'category_id' => [
+                'required',
+                Rule::exists('loan_categories', 'id')->where(function ($query) {
+                    $query->whereIn('slug', self::ALLOWED_CUSTOMER_CATEGORY_SLUGS);
+                }),
+            ],
             'product_id' => 'nullable|exists:loan_products,id',
             'lender_id' => 'nullable|exists:lenders,id',
+            'pan_number' => [$isDraft ? 'nullable' : 'required', 'string', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/'],
+            'city' => [$isDraft ? 'nullable' : 'required', 'string', 'max:100'],
+            'state' => [$isDraft ? 'nullable' : 'required', 'string', 'max:100'],
             'requested_amount' => 'required|numeric|min:10000|max:100000000',
             'tenure_months' => 'required|integer|min:6|max:360',
             'loan_purpose' => 'nullable|string|max:255',
-            'employment_type' => 'nullable|string|max:100',
-            'monthly_income' => 'nullable|numeric|min:0',
+            'employment_type' => [$isDraft ? 'nullable' : 'required', 'string', Rule::in($employmentTypes)],
+            'company_name' => [$isDraft ? 'nullable' : 'required', 'string', 'min:2', 'max:255'],
+            'monthly_income' => [$isDraft ? 'nullable' : 'required', 'numeric', "min:{$minMonthlyIncome}", 'max:100000000'],
             'existing_emi' => 'nullable|numeric|min:0',
             'remarks' => 'nullable|string|max:1000',
-            'pan_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'aadhaar_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'income_proof' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'bank_statement' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'pan_file' => [!$isDraft && !$hasPan ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'aadhaar_file' => [!$isDraft && !$hasAadhaar ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'income_proof' => [!$isDraft && !$hasIncome ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'bank_statement' => [!$isDraft && !$hasBank ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ];
 
-        $validated = $request->validate($rules);
+        $messages = [
+            'pan_number.regex' => 'Please enter a valid 10-character Indian PAN Card Number (e.g. ABCDE1234F).',
+            'monthly_income.min' => 'The current minimum income requirement for applying is ₹' . number_format($minMonthlyIncome) . ' per month.',
+            'pan_file.required' => 'Please upload your PAN Card document.',
+            'aadhaar_file.required' => 'Please upload your Aadhaar / Passport / Voter ID document.',
+            'income_proof.required' => 'Please upload your Salary Slip / ITR / Form 16 document.',
+            'bank_statement.required' => 'Please upload your Bank Statement (Last 6 Months).',
+        ];
 
-        return DB::transaction(function () use ($request, $validated, $customer, $isDraft) {
+        $validated = $request->validate($rules, $messages);
+
+        return DB::transaction(function () use ($request, $validated, $customer, $isDraft, $draft) {
             $status = $isDraft ? 'Draft' : 'Submitted';
-            $application = null;
-
-            // Check if continuing draft
-            if ($request->filled('draft_id')) {
-                $application = LoanApplication::where('customer_id', $customer->id)
-                    ->where('id', $request->input('draft_id'))
-                    ->where('status', 'Draft')
-                    ->first();
-            }
+            $application = $draft;
 
             if (!$application) {
                 // Generate unique application reference
@@ -256,10 +383,14 @@ class CustomerPortalController extends Controller
             if (!is_array($loanDetails)) {
                 $loanDetails = [];
             }
+            $loanDetails['pan_number'] = $validated['pan_number'] ?? ($loanDetails['pan_number'] ?? null);
+            $loanDetails['city'] = $validated['city'] ?? ($loanDetails['city'] ?? null);
+            $loanDetails['state'] = $validated['state'] ?? ($loanDetails['state'] ?? null);
+            $loanDetails['company_name'] = $validated['company_name'] ?? ($loanDetails['company_name'] ?? null);
             $loanDetails['loan_purpose'] = $validated['loan_purpose'] ?? ($loanDetails['loan_purpose'] ?? null);
             $loanDetails['employment_type'] = $validated['employment_type'] ?? ($loanDetails['employment_type'] ?? null);
             $loanDetails['monthly_income'] = $validated['monthly_income'] ?? ($loanDetails['monthly_income'] ?? null);
-            $loanDetails['existing_emi'] = $validated['existing_emi'] ?? ($loanDetails['existing_emi'] ?? null);
+            $loanDetails['existing_emi'] = $validated['existing_emi'] ?? ($loanDetails['existing_emi'] ?? 0);
             $application->loan_details = $loanDetails;
 
             if ($status === 'Submitted' && !$application->submitted_at) {
@@ -268,8 +399,20 @@ class CustomerPortalController extends Controller
 
             $application->save();
 
-            // Update customer profile income / employment details if provided
+            // Safely enrich empty customer profile fields without overwriting verified KYC records
             $customerUpdate = [];
+            if (!empty($validated['pan_number']) && empty($customer->pan_number)) {
+                $customerUpdate['pan_number'] = $validated['pan_number'];
+            }
+            if (!empty($validated['city']) && empty($customer->city)) {
+                $customerUpdate['city'] = $validated['city'];
+            }
+            if (!empty($validated['state']) && empty($customer->state)) {
+                $customerUpdate['state'] = $validated['state'];
+            }
+            if (!empty($validated['company_name']) && empty($customer->company_name)) {
+                $customerUpdate['company_name'] = $validated['company_name'];
+            }
             if (!empty($validated['employment_type']) && empty($customer->employment_type)) {
                 $customerUpdate['employment_type'] = $validated['employment_type'];
             }
@@ -358,7 +501,7 @@ class CustomerPortalController extends Controller
         }
 
         $query = LoanApplication::where('customer_id', $customer->id)
-            ->with(['category', 'product', 'lender', 'sanction', 'disbursements']);
+            ->with(['category', 'product', 'lender', 'partner', 'sanction', 'disbursements']);
 
         // Tab Filters
         $tab = $request->query('tab', 'all');

@@ -23,7 +23,7 @@
         <div class="relative z-10 flex items-center justify-between">
             <a href="{{ route('home') }}" class="group inline-flex items-center gap-3 transition">
                 <div class="bg-white rounded-xl p-2.5 shadow-xl shadow-black/20 group-hover:scale-[1.02] transition">
-                    <img src="{{ \App\Models\Setting::get('admin_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" 
+                    <img src="{{ \App\Models\Setting::get('admin_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" 
                          alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" 
                          class="h-7 sm:h-8 w-auto object-contain">
                 </div>
@@ -46,7 +46,7 @@
             </h1>
 
             <p class="text-slate-200 text-xs sm:text-sm leading-relaxed font-medium">
-                Centralized executive administration for lender management, DSA network operations, customer loan tracking, and real-time portal control.
+                Centralized executive administration for lender management, partner network operations, customer loan tracking, and real-time portal control.
             </p>
 
             <!-- Three Feature Highlights -->
@@ -68,9 +68,9 @@
                         <i data-lucide="users" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h2 class="text-xs sm:text-sm font-extrabold text-white">2. DSA Network Management</h2>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white">2. Partner Network Management</h2>
                         <p class="text-[11px] sm:text-xs text-slate-300 font-medium leading-normal mt-0.5">
-                            End-to-end partner onboarding, multi-tier agent hierarchies, KYC verification, and automated commission payout pipelines.
+                            End-to-end partner onboarding, multi-tier partner hierarchies, KYC verification, and automated commission payout pipelines.
                         </p>
                     </div>
                 </div>

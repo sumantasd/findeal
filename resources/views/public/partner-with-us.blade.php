@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Partner With Us - Build Better Financial Opportunities | FINDEAL')
-@section('meta_description', 'Explore partnership opportunities with FINDEAL for financial institutions, DSAs, distribution networks, and technology integrators.')
+@section('meta_description', 'Explore partnership opportunities with FINDEAL for financial institutions, FINDEAL Partners, distribution networks, and technology integrators.')
 
 @section('content')
 
@@ -26,7 +26,7 @@
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-                    FINDEAL collaborates with financial institutions, distribution networks, DSA partners, and technology integrators to broaden access to credit and build user-centric financial experiences.
+                    FINDEAL collaborates with financial institutions, distribution networks, FINDEAL Partners, and technology integrators to broaden access to credit and build user-centric financial experiences.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -107,8 +107,8 @@
                 <div class="w-12 h-12 rounded-2xl bg-orange-100 text-[#F4511E] flex items-center justify-center shadow-xs">
                     <i data-lucide="users" class="w-6 h-6"></i>
                 </div>
-                <h3 class="font-extrabold text-[#06345B] text-base">DSAs & Distribution Networks</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Direct Selling Agents and credit advisors looking for real-time lead tracking portals.</p>
+                <h3 class="font-extrabold text-[#06345B] text-base">FINDEAL Partners & Distribution Networks</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Financial partners and credit advisors looking for real-time lead tracking portals.</p>
             </div>
 
             <div class="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-3 hover:shadow-md transition">

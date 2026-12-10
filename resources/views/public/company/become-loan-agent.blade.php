@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Become a Loan Agent - Financial Partner Network | FINDEAL')
-@section('meta_description', 'Become a Loan Agent with FINDEAL. Help customers explore loans, check eligibility, and submit application leads.')
+@section('title', 'Become a FINDEAL Partner - Partner Network | FINDEAL')
+@section('meta_description', 'Become a FINDEAL Partner. Help customers explore loans, check eligibility, and submit application leads.')
 
 @section('content')
 
@@ -14,15 +14,15 @@
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
             <a href="{{ route('public.about-us') }}" class="hover:text-[#064A78] transition">Company</a>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
-            <span class="text-[#F4511E] font-bold">Become a Loan Agent</span>
+            <span class="text-[#F4511E] font-bold">Become a FINDEAL Partner</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div class="lg:col-span-7 space-y-6">
-                <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">AGENT NETWORK</span>
+                <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">PARTNER NETWORK</span>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Become a Loan Agent with <span class="text-[#F4511E]">FINDEAL</span>
+                    Become a FINDEAL Partner with <span class="text-[#F4511E]">FINDEAL</span>
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
@@ -39,25 +39,25 @@
 
             <div class="lg:col-span-5 relative">
                 <div class="rounded-3xl overflow-hidden shadow-xl border-4 border-white relative">
-                    <img src="{{ asset('images/findeal_about_team.jpg') }}" alt="FINDEAL Loan Agent Network" class="w-full h-auto object-cover max-h-[420px]">
+                    <img src="{{ asset('images/findeal_about_team.jpg') }}" alt="FINDEAL Partner Network" class="w-full h-auto object-cover max-h-[420px]">
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- 2. ABOUT THE LOAN AGENT ROLE -->
+<!-- 2. ABOUT THE FINDEAL PARTNER ROLE -->
 <div class="py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div class="lg:col-span-6 space-y-4">
                 <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">ROLE SUMMARY</span>
-                <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">Understanding the Loan Agent Role</h2>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">Understanding the FINDEAL Partner Role</h2>
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    Loan Agents focus on initial customer assistance—helping prospective borrowers understand product offerings, gathering basic contact details, and guiding applicants on required KYC documentation.
+                    FINDEAL Partners focus on initial customer assistance—helping prospective borrowers understand product offerings, gathering basic contact details, and guiding applicants on required KYC documentation.
                 </p>
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    While Loan DSAs operate formal referral agreements, Loan Agents work flexibly to refer interested applicants through FINDEAL lead management facilities.
+                    Whether operating formal referral agreements or working flexibly to refer interested applicants, FINDEAL Partners manage everything seamlessly through FINDEAL lead management facilities.
                 </p>
             </div>
 
@@ -77,12 +77,12 @@
     </div>
 </div>
 
-<!-- 3. AGENT REGISTRATION FORM -->
+<!-- 3. PARTNER REGISTRATION FORM -->
 <div id="agent-register" class="py-16 bg-[#F4F8FC]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div class="text-center space-y-2">
             <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">EXPRESS INTEREST</span>
-            <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">Loan Agent Application Form</h2>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">FINDEAL Partner Application Form</h2>
             <p class="text-slate-600 text-xs sm:text-sm">Submit your details to express interest in joining our loan referral network.</p>
         </div>
 
@@ -116,7 +116,7 @@
                 </div>
 
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-[#F4511E] hover:bg-[#d84315] text-white font-extrabold text-xs sm:text-sm shadow-md transition">
-                    Apply as Loan Agent
+                    Apply as FINDEAL Partner
                 </button>
             </form>
         </div>

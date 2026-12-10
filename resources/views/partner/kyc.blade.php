@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Partner KYC Verification - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -10,7 +10,7 @@
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Partner KYC Verification</h1>
-            <p class="text-slate-500 text-sm">Upload identity & registration documents required for DSA partner verification & commission payout compliance.</p>
+            <p class="text-slate-500 text-sm">Upload identity & registration documents required for FINDEAL Partner verification & commission payout compliance.</p>
         </div>
     </div>
 

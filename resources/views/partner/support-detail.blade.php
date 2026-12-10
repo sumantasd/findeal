@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Ticket #' . $ticket->ticket_no . ' - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="max-w-4xl mx-auto space-y-6">

@@ -34,7 +34,7 @@ class PartnerPortalController extends Controller
     {
         $partner = Auth::user()->partner;
         if (!$partner) {
-            abort(403, 'DSA / Partner profile not found.');
+            abort(403, 'FINDEAL Partner profile not found.');
         }
         return $partner;
     }
@@ -45,6 +45,9 @@ class PartnerPortalController extends Controller
     public function dashboard()
     {
         $partner = $this->getPartner();
+        if (!$partner->isOperationalApproved()) {
+            return redirect()->route('partner.application-status');
+        }
 
         // Lead metrics
         $totalLeads = $partner->leads()->count();
@@ -90,6 +93,20 @@ class PartnerPortalController extends Controller
             'totalDisbursedAmount', 'totalCommission', 'pendingCommission', 'approvedCommission', 'paidCommission',
             'pendingPayout', 'paidPayout', 'recentLeads', 'recentApplications', 'recentCommissions', 'recentPayouts', 'upcomingFollowUps'
         ));
+    }
+
+    /**
+     * Limited Franchise Application Status area for pending / unapproved partners.
+     */
+    public function applicationStatus()
+    {
+        $partner = $this->getPartner();
+        if ($partner->isOperationalApproved()) {
+            return redirect()->route('partner.dashboard');
+        }
+        $application = $partner->franchiseApplication()->with(['successfulPayment', 'agreementConfirmation'])->first();
+
+        return view('partner.application-status', compact('partner', 'application'));
     }
 
     /**
@@ -211,7 +228,7 @@ class PartnerPortalController extends Controller
             'status' => 'New',
         ]));
 
-        return back()->with('success', "Lead #{$leadCode} created successfully under your DSA portal!");
+        return back()->with('success', "Lead #{$leadCode} created successfully under your Partner Portal!");
     }
 
     /**
@@ -578,7 +595,7 @@ class PartnerPortalController extends Controller
                 'application_id' => $application->id,
                 'from_status' => null,
                 'to_status' => $status,
-                'remarks' => $isDraft ? 'Application created as Draft' : 'Application created by DSA Partner',
+                'remarks' => $isDraft ? 'Application created as Draft' : 'Application created by FINDEAL Partner',
                 'updated_by' => Auth::id(),
             ]);
 
@@ -638,7 +655,7 @@ class PartnerPortalController extends Controller
             'application_id' => $application->id,
             'from_status' => $oldStatus,
             'to_status' => 'Submitted',
-            'remarks' => 'Application submitted by DSA Partner with complete document checklist',
+            'remarks' => 'Application submitted by FINDEAL Partner with complete document checklist',
             'updated_by' => Auth::id(),
         ]);
 
@@ -735,7 +752,7 @@ class PartnerPortalController extends Controller
         ApplicationNote::create([
             'application_id' => $application->id,
             'user_id' => Auth::id(),
-            'note' => "DSA Query Reply: " . $noteContent,
+            'note' => "Partner Query Reply: " . $noteContent,
             'is_internal' => false,
         ]);
 
@@ -748,7 +765,7 @@ class PartnerPortalController extends Controller
                 'application_id' => $application->id,
                 'from_status' => $oldStatus,
                 'to_status' => 'Under Review',
-                'remarks' => 'Query response submitted by DSA Partner',
+                'remarks' => 'Query response submitted by FINDEAL Partner',
                 'updated_by' => Auth::id(),
             ]);
         }
@@ -1124,13 +1141,13 @@ class PartnerPortalController extends Controller
                     'reference_no' => null,
                     'status' => 'Pending',
                     'payout_date' => now()->toDateString(),
-                    'remarks' => $request->remarks ? strip_tags($request->remarks) : "DSA Payout Request via Partner Portal",
+                    'remarks' => $request->remarks ? strip_tags($request->remarks) : "Partner Payout Request via Partner Portal",
                 ]);
 
                 ActivityLog::create([
                     'user_id' => Auth::id(),
                     'action' => 'payout_requested',
-                    'description' => "DSA Partner {$lockedPartner->partner_code} requested payout withdrawal #{$newPayout->payout_no} for net ₹" . number_format($requestedNet, 2) . " (Gross: ₹" . number_format($grossAmount, 2) . ", TDS {$tdsRate}%: ₹" . number_format($tdsAmount, 2) . ")",
+                    'description' => "FINDEAL Partner {$lockedPartner->partner_code} requested payout withdrawal #{$newPayout->payout_no} for net ₹" . number_format($requestedNet, 2) . " (Gross: ₹" . number_format($grossAmount, 2) . ", TDS {$tdsRate}%: ₹" . number_format($tdsAmount, 2) . ")",
                     'ip_address' => request()->ip(),
                     'user_agent' => request()->userAgent(),
                     'entity_type' => Payout::class,
@@ -1152,58 +1169,54 @@ class PartnerPortalController extends Controller
     public function profile()
     {
         $partner = $this->getPartner();
-        return view('partner.profile', compact('partner'));
+        $franchiseApp = $partner->franchiseApplication;
+        return view('partner.profile', compact('partner', 'franchiseApp'));
     }
 
     /**
-     * Update DSA Profile with contact, business & banking validation.
+     * One-time bank details submission for operationally approved partners only.
+     * Personal, contact, business, and address fields are locked for Partners.
      */
     public function updateProfile(Request $request)
     {
         $partner = $this->getPartner();
 
+        if (!$partner->isOperationalApproved()) {
+            abort(403, 'Bank details can only be submitted after Admin approval and Partner Code activation.');
+        }
+
+        if (!empty($partner->account_number) || !empty($partner->bank_name)) {
+            abort(403, 'Submitted bank details are locked. Please contact FINDEAL Admin for corrections.');
+        }
+
         $validated = $request->validate([
-            'name' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:15',
-            'company_name' => 'nullable|string|max:255',
-            'business_type' => 'nullable|string|max:100',
-            'pan_number' => 'nullable|string|max:20',
-            'address' => 'nullable|string|max:255',
-            'city' => 'nullable|string|max:100',
-            'state' => 'nullable|string|max:100',
-            'pincode' => 'nullable|string|max:10',
-            'bank_name' => 'nullable|string|max:255',
-            'account_number' => 'nullable|string|max:50',
-            'ifsc_code' => 'nullable|string|max:20',
+            'bank_name'      => ['required', 'string', 'min:2', 'max:255'],
+            'account_number' => ['required', 'string', 'digits_between:9,18'],
+            'ifsc_code'      => ['required', 'string', 'regex:/^[A-Z]{4}0[A-Z0-9]{6}$/i'],
+        ], [
+            'account_number.digits_between' => 'Please enter a valid bank account number (9 to 18 digits).',
+            'ifsc_code.regex' => 'Please enter a valid 11-character IFSC code (e.g. HDFC0001234).',
         ]);
 
-        $partnerFields = array_filter([
-            'company_name' => $validated['company_name'] ?? null,
-            'business_type' => $validated['business_type'] ?? null,
-            'pan_number' => $validated['pan_number'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'city' => $validated['city'] ?? null,
-            'state' => $validated['state'] ?? null,
-            'pincode' => $validated['pincode'] ?? null,
-            'bank_name' => $validated['bank_name'] ?? null,
-            'account_number' => $validated['account_number'] ?? null,
-            'ifsc_code' => $validated['ifsc_code'] ?? null,
-        ], fn($v) => $v !== null);
+        $partner->update([
+            'bank_name'      => trim($validated['bank_name']),
+            'account_number' => trim($validated['account_number']),
+            'ifsc_code'      => strtoupper(trim($validated['ifsc_code'])),
+        ]);
 
-        $partner->update($partnerFields);
+        $maskedAcct = str_repeat('X', max(4, strlen($validated['account_number']) - 4)) . substr($validated['account_number'], -4);
 
-        $userUpdates = [];
-        if (!empty($validated['name'])) {
-            $userUpdates['name'] = $validated['name'];
-        }
-        if (!empty($validated['phone'])) {
-            $userUpdates['phone'] = $validated['phone'];
-        }
-        if (!empty($userUpdates)) {
-            $partner->user->update($userUpdates);
-        }
+        ActivityLog::create([
+            'user_id'     => Auth::id(),
+            'action'      => 'partner_bank_details_submitted',
+            'description' => "Partner #{$partner->partner_code} submitted initial payout bank details ({$validated['bank_name']} - {$maskedAcct}).",
+            'ip_address'  => $request->ip(),
+            'user_agent'  => $request->userAgent(),
+            'entity_type' => Partner::class,
+            'entity_id'   => $partner->id,
+        ]);
 
-        return back()->with('success', 'Partner profile details updated successfully!');
+        return back()->with('success', 'Payout bank details saved and locked. Contact FINDEAL Admin if future corrections are required.');
     }
 
     /**

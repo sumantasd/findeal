@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Active DSA Partners - FINDEAL Admin')
-@section('page_title', 'Active DSA Partner Network')
+@section('portal_title', 'Active Partners - FINDEAL Admin')
+@section('page_title', 'Active Partner Network')
 
 @section('portal_content')
 <div x-data="{ 
@@ -58,10 +58,10 @@
         <div>
             <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F4511E]/10 text-[#F4511E]">Partners & Lenders</span>
-                <span class="text-xs text-slate-400 font-semibold">• DSA Network</span>
+                <span class="text-xs text-slate-400 font-semibold">• Partner Network</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Active DSA Partners</h1>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Directory of authorized Direct Selling Agents, referral brokers, and financial institutions actively routing borrower loan files.</p>
+            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Active FINDEAL Partners</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">Directory of authorized FINDEAL Partners and financial distribution partners actively routing borrower loan files.</p>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('admin.agents.active', array_merge(request()->query(), ['export' => 'csv'])) }}" 
@@ -74,10 +74,10 @@
         </div>
     </div>
 
-    <!-- Quick DSA Metrics -->
+    <!-- Quick Partner Metrics -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
-            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Active Approved DSAs</span>
+            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Active Approved Partners</span>
             <div class="flex items-baseline justify-between mt-1.5">
                 <span class="text-2xl font-black text-[#172B45]">{{ number_format($totalActive) }}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Authorized</span>
@@ -112,7 +112,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <!-- Search -->
                 <div>
-                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Search DSA / Agency</label>
+                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Search Partner / Firm</label>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                         <input type="text" name="search" value="{{ $searchQuery }}" placeholder="Partner code, firm, name, phone..."
@@ -136,7 +136,7 @@
                     <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Business Structure</label>
                     <select name="business_type" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-[#F4511E] font-medium text-slate-700 bg-slate-50/50">
                         <option value="">All Business Types</option>
-                        <option value="Individual" {{ $selectedBusinessType === 'Individual' ? 'selected' : '' }}>Individual DSA</option>
+                        <option value="Individual" {{ $selectedBusinessType === 'Individual' ? 'selected' : '' }}>Individual Partner</option>
                         <option value="Proprietorship" {{ $selectedBusinessType === 'Proprietorship' ? 'selected' : '' }}>Proprietorship</option>
                         <option value="Private Limited" {{ $selectedBusinessType === 'Private Limited' ? 'selected' : '' }}>Private Limited</option>
                         <option value="Partnership" {{ $selectedBusinessType === 'Partnership' ? 'selected' : '' }}>Partnership Firm</option>
@@ -170,11 +170,11 @@
         </form>
     </div>
 
-    <!-- Active Agents Table -->
+    <!-- Active Partners Table -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <h2 class="text-sm font-extrabold text-[#172B45] tracking-tight">Active DSA Partners Directory</h2>
+                <h2 class="text-sm font-extrabold text-[#172B45] tracking-tight">Active FINDEAL Partners Directory</h2>
                 <p class="text-[11px] text-slate-500 font-medium">Showing {{ $activeAgents->firstItem() ?? 0 }} to {{ $activeAgents->lastItem() ?? 0 }} of {{ $activeAgents->total() }} partners</p>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Page {{ $activeAgents->currentPage() }} of {{ $activeAgents->lastPage() }}</span>
@@ -312,7 +312,7 @@
                     <tr>
                         <td colspan="8" class="py-12 px-4 text-center text-slate-400">
                             <i data-lucide="user-check" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>
-                            <p class="font-bold text-sm text-[#172B45]">No active DSA partners found matching search criteria.</p>
+                            <p class="font-bold text-sm text-[#172B45]">No active FINDEAL partners found matching search criteria.</p>
                             <a href="{{ route('admin.agents.active') }}" class="inline-block mt-2 px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-600">Reset Filters</a>
                         </td>
                     </tr>
@@ -509,7 +509,7 @@
                         </div>
                         <p class="text-xs text-slate-500 font-medium mt-0.5">
                             Partner: <span class="font-mono font-bold text-[#06345B]" x-text="activeDoc.app_no"></span> &bull; 
-                            DSA: <span class="font-bold text-slate-700" x-text="activeDoc.applicant"></span>
+                            Partner: <span class="font-bold text-slate-700" x-text="activeDoc.applicant"></span>
                         </p>
                     </div>
                 </div>

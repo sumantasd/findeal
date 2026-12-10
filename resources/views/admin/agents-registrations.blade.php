@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Agent Registrations - FINDEAL Admin')
-@section('page_title', 'DSA & Agent Registration Queue')
+@section('portal_title', 'Partner Registrations - FINDEAL Admin')
+@section('page_title', 'Partner Registration Queue')
 
 @section('portal_content')
 <div x-data="{ 
@@ -67,7 +67,7 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F4511E]/10 text-[#F4511E]">Partners & Lenders</span>
                 <span class="text-xs text-slate-400 font-semibold">• Onboarding Funnel</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">DSA / Agent Registrations</h1>
+            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Partner Registrations</h1>
             <p class="text-xs text-slate-500 font-medium mt-0.5">Manage incoming broker registrations, evaluate partner credentials, verify documents, and activate accounts.</p>
         </div>
         <div class="flex items-center gap-2.5">
@@ -100,7 +100,7 @@
             <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Approved & Active</span>
             <div class="flex items-baseline justify-between mt-1.5">
                 <span class="text-2xl font-black text-[#06345B]">{{ number_format($approvedRegistrations) }}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Live DSAs</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Live Partners</span>
             </div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
@@ -168,7 +168,7 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <h2 class="text-sm font-extrabold text-[#172B45] tracking-tight">Agent Applications Queue</h2>
+                <h2 class="text-sm font-extrabold text-[#172B45] tracking-tight">Partner Applications Queue</h2>
                 <p class="text-[11px] text-slate-500 font-medium">Showing {{ $registrations->firstItem() ?? 0 }} to {{ $registrations->lastItem() ?? 0 }} of {{ $registrations->total() }} records</p>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Page {{ $registrations->currentPage() }} of {{ $registrations->lastPage() }}</span>

@@ -33,7 +33,7 @@
                 <span class="text-[#172B45]">Priority Queue</span>
             </div>
             <h1 class="text-xl font-black text-[#172B45] tracking-tight">Operational Priority Escalation Queue</h1>
-            <p class="text-xs text-slate-500 font-medium">Unified real-time desk aggregating high-ticket files, overdue follow-ups, pending agent KYCs, and urgent SLA items.</p>
+            <p class="text-xs text-slate-500 font-medium">Unified real-time desk aggregating high-ticket files, overdue follow-ups, pending partner KYCs, and urgent SLA items.</p>
         </div>
     </div>
 
@@ -78,7 +78,7 @@
             <div>
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Pending Partner KYC</span>
                 <span class="text-2xl font-black text-[#172B45] mt-0.5 block">{{ $metrics['pending_kyc'] ?? 0 }}</span>
-                <span class="text-[10px] text-slate-500 font-semibold mt-1 block">DSA Onboarding Desk</span>
+                <span class="text-[10px] text-slate-500 font-semibold mt-1 block">Partner Onboarding Desk</span>
             </div>
             <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
                 <i data-lucide="shield-alert" class="w-5 h-5"></i>
@@ -141,7 +141,7 @@
                     <tr class="bg-[#F8FAFC] text-slate-500 font-bold border-b border-[#E8EDF3] text-[11px] uppercase tracking-wider">
                         <th class="py-3.5 px-4">Queue ID & Type</th>
                         <th class="py-3.5 px-4">Reference Number</th>
-                        <th class="py-3.5 px-4">Borrower / DSA Partner</th>
+                        <th class="py-3.5 px-4">Borrower / FINDEAL Partner</th>
                         <th class="py-3.5 px-4">Urgency Level</th>
                         <th class="py-3.5 px-4">Assigned Staff</th>
                         <th class="py-3.5 px-4">Due Date</th>

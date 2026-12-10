@@ -64,7 +64,7 @@
             </div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
-            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Partners & Agents</span>
+            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">FINDEAL Partners</span>
             <div class="flex items-baseline justify-between mt-1.5">
                 <span class="text-2xl font-black text-[#172B45]">{{ number_format($partnerUsers) }}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-600">Referral Base</span>
@@ -94,7 +94,7 @@
                         <option value="super_admin" {{ $selectedRole === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
                         <option value="admin" {{ $selectedRole === 'admin' ? 'selected' : '' }}>Administrator</option>
                         <option value="employee" {{ $selectedRole === 'employee' ? 'selected' : '' }}>Employee / Staff</option>
-                        <option value="partner" {{ $selectedRole === 'partner' ? 'selected' : '' }}>DSA Partner</option>
+                        <option value="partner" {{ $selectedRole === 'partner' ? 'selected' : '' }}>FINDEAL Partner</option>
                         <option value="customer" {{ $selectedRole === 'customer' ? 'selected' : '' }}>Customer</option>
                     </select>
                 </div>
@@ -330,7 +330,7 @@
                         <select name="role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#F4511E] font-medium text-slate-700 bg-slate-50/50">
                             <option value="employee">Employee / Staff</option>
                             <option value="admin">Administrator</option>
-                            <option value="partner">DSA Partner / Agent</option>
+                            <option value="partner">FINDEAL Partner</option>
                             <option value="customer">Customer / Borrower</option>
                         </select>
                     </div>

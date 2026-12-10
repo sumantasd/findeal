@@ -1,6 +1,6 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'DSA Commissions - FINDEAL Admin')
+@section('portal_title', 'Partner Commissions - FINDEAL Admin')
 @section('page_title', 'Partner Commission Management & Ledger')
 
 @section('portal_content')
@@ -45,10 +45,10 @@
                 <span>/</span>
                 <span>Commissions & Payouts</span>
                 <span>/</span>
-                <span class="text-[#172B45]">DSA Commissions</span>
+                <span class="text-[#172B45]">Partner Commissions</span>
             </div>
             <h1 class="text-xl font-black text-[#172B45] tracking-tight">Partner Commissions & Earning Desk</h1>
-            <p class="text-xs text-slate-500 font-medium">Review disbursal-verified DSA commissions, statutory TDS withholding, and maker-checker approvals.</p>
+            <p class="text-xs text-slate-500 font-medium">Review disbursal-verified partner commissions, statutory TDS withholding, and maker-checker approvals.</p>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('admin.finance.commission-approval') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E8EDF3] text-slate-700 text-xs font-bold shadow-xs hover:bg-slate-50 transition">
@@ -167,7 +167,7 @@
                 <thead>
                     <tr class="bg-[#F8FAFC] text-slate-500 font-bold border-b border-[#E8EDF3] text-[11px] uppercase tracking-wider">
                         <th class="py-3.5 px-4">Commission ID</th>
-                        <th class="py-3.5 px-4">DSA Partner</th>
+                        <th class="py-3.5 px-4">FINDEAL Partner</th>
                         <th class="py-3.5 px-4">Application Details</th>
                         <th class="py-3.5 px-4">Disbursed (₹)</th>
                         <th class="py-3.5 px-4">Rate & Gross</th>
@@ -191,7 +191,7 @@
                             </td>
 
                             <td class="py-3.5 px-4">
-                                <span class="font-bold text-[#172B45] block">{{ $comm->partner?->user?->name ?? 'DSA Partner' }}</span>
+                                <span class="font-bold text-[#172B45] block">{{ $comm->partner?->user?->name ?? 'FINDEAL Partner' }}</span>
                                 <span class="text-[10px] text-slate-400 font-mono">{{ $comm->partner?->partner_code }}</span>
                             </td>
 
@@ -287,7 +287,7 @@
                     <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i> Approved Business Policy Notice
                 </span>
                 <p class="mt-1 text-[11px] leading-relaxed text-slate-700">
-                    DSA Commission is earned <strong>ONLY after the loan has been completely disbursed and the complete disbursement has been verified</strong>. Commissions cannot be earned on leads, submissions, approvals, sanctions, partial disbursements, or unverified disbursements.
+                    Partner Commission is earned <strong>ONLY after the loan has been completely disbursed and the complete disbursement has been verified</strong>. Commissions cannot be earned on leads, submissions, approvals, sanctions, partial disbursements, or unverified disbursements.
                 </p>
             </div>
 
@@ -372,7 +372,7 @@
             <div class="space-y-4 text-xs">
                 <div class="bg-[#F8FAFC] p-4 rounded-2xl border border-[#E8EDF3] space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-slate-400 font-semibold">DSA Partner:</span>
+                        <span class="text-slate-400 font-semibold">FINDEAL Partner:</span>
                         <span class="font-extrabold text-[#172B45]" x-text="selectedCommission?.partner?.user?.name || 'Partner'"></span>
                     </div>
                     <div class="flex items-center justify-between">
@@ -411,7 +411,7 @@
                         <span class="font-bold" x-text="'-₹' + Number(selectedCommission?.tds_amount || (selectedCommission?.partner_commission * (selectedCommission?.tds_rate || 5.0)/100)).toLocaleString('en-IN')"></span>
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-amber-200">
-                        <span class="font-black text-[#172B45]">Net Payable to DSA:</span>
+                        <span class="font-black text-[#172B45]">Net Payable to Partner:</span>
                         <span class="font-black text-xl text-[#F4511E]" x-text="'₹' + Number(selectedCommission?.net_payable || (selectedCommission?.partner_commission - (selectedCommission?.tds_amount || (selectedCommission?.partner_commission * 0.05)))).toLocaleString('en-IN')"></span>
                     </div>
                     <div class="flex items-center justify-between pt-1 text-slate-500">

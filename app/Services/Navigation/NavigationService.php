@@ -50,6 +50,7 @@ class NavigationService
         $pendingLoansCount = Schema::hasTable('loan_applications') ? LoanApplication::whereIn('status', ['submitted', 'under_review', 'pending'])->count() : 0;
 
         return [
+            // 1. Dashboard (Single clickable item, no submenu)
             [
                 'id' => 'dashboard',
                 'label' => 'Dashboard',
@@ -57,56 +58,33 @@ class NavigationService
                 'route' => 'admin.dashboard',
                 'active' => 'admin.dashboard*',
                 'badge' => null,
-                'children' => [
-                    ['label' => 'Overview', 'route' => 'admin.dashboard'],
-                    ['label' => 'KPIs & Metrics', 'route' => 'admin.dashboard.kpis'],
-                    ['label' => 'Recent Activities', 'route' => 'admin.dashboard.activities'],
-                    ['label' => 'Pending Tasks', 'route' => 'admin.dashboard.tasks'],
-                ],
+                'children' => [],
             ],
             [
-                'id' => 'website',
-                'label' => 'Website CMS',
-                'icon' => 'globe',
-                'route' => 'admin.cms.homepage',
-                'active' => 'admin.cms*',
+                'id' => 'partner_status',
+                'label' => 'Partner Status',
+                'icon' => 'shield-check',
+                'route' => 'admin.franchise.index',
+                'active' => 'admin.franchise*',
                 'badge' => null,
-                'children' => [
-                    ['label' => 'Homepage CMS', 'route' => 'admin.cms.homepage'],
-                    ['label' => 'Pages & Articles', 'route' => 'admin.cms.pages'],
-                    ['label' => 'Header & Navigation', 'route' => 'admin.cms.navigation'],
-                    ['label' => 'Media Library', 'route' => 'admin.cms.media'],
-                    ['label' => 'Footer Content', 'route' => 'admin.cms.footer'],
-                    ['label' => 'SEO Meta Tags', 'route' => 'admin.cms.seo'],
-                    ['label' => 'Global CMS Settings', 'route' => 'admin.cms.settings'],
-                ],
+                'children' => [],
             ],
-            [
-                'id' => 'users',
-                'label' => 'Users & Access',
-                'icon' => 'users',
-                'route' => 'admin.users',
-                'active' => 'admin.users*',
-                'badge' => null,
-                'children' => [
-                    ['label' => 'User Accounts', 'route' => 'admin.users'],
-                    ['label' => 'Roles & Permissions', 'route' => 'admin.users.roles'],
-                    ['label' => 'User Activity Logs', 'route' => 'admin.users.activity'],
-                ],
-            ],
+
+            // 2. Partners & Lenders
             [
                 'id' => 'agents',
-                'label' => 'DSA & Agents',
+                'label' => 'Partner Management',
                 'icon' => 'user-check',
                 'route' => 'admin.agents.active',
                 'active' => 'admin.agents*',
                 'badge' => $pendingKycCount > 0 ? (string)$pendingKycCount : null,
                 'children' => [
-                    ['label' => 'Active DSA Partners', 'route' => 'admin.agents.active'],
-                    ['label' => 'Agent Registrations', 'route' => 'admin.agents.registrations'],
-                    ['label' => 'KYC Verification', 'route' => 'admin.agents.kyc', 'badge' => $pendingKycCount > 0 ? (string)$pendingKycCount : null],
-                    ['label' => 'Agent Verification', 'route' => 'admin.agents.verification'],
-                    ['label' => 'Suspended Agents', 'route' => 'admin.agents.suspended'],
+                    ['label' => 'Active Partners', 'route' => 'admin.agents.active'],
+                    ['label' => 'Franchise Payments', 'route' => 'admin.franchise.payments'],
+                    ['label' => 'Partner Registrations', 'route' => 'admin.agents.registrations'],
+                    ['label' => 'Partner KYC', 'route' => 'admin.agents.kyc', 'badge' => $pendingKycCount > 0 ? (string)$pendingKycCount : null],
+                    ['label' => 'Partner Verification', 'route' => 'admin.agents.verification'],
+                    ['label' => 'Suspended Partners', 'route' => 'admin.agents.suspended'],
                 ],
             ],
             [
@@ -119,7 +97,7 @@ class NavigationService
                 'children' => [
                     ['label' => 'All Inbound Leads', 'route' => 'admin.leads'],
                     ['label' => 'Website Inquiries', 'route' => 'admin.leads.website'],
-                    ['label' => 'Agent Submitted Leads', 'route' => 'admin.leads.agent'],
+                    ['label' => 'Partner Submitted Leads', 'route' => 'admin.leads.agent'],
                     ['label' => 'Customer Profiles', 'route' => 'admin.leads.customers'],
                     ['label' => 'Lead Assignment', 'route' => 'admin.leads.assignment'],
                 ],
@@ -152,6 +130,8 @@ class NavigationService
                     ['label' => 'Loan Products', 'route' => 'admin.products'],
                 ],
             ],
+
+            // 3. Operations & Finance
             [
                 'id' => 'operations',
                 'label' => 'Operations & Tasks',
@@ -174,7 +154,7 @@ class NavigationService
                 'active' => 'admin.commissions*|admin.finance*',
                 'badge' => null,
                 'children' => [
-                    ['label' => 'DSA Commissions', 'route' => 'admin.commissions'],
+                    ['label' => 'Partner Commissions', 'route' => 'admin.commissions'],
                     ['label' => 'Disbursement Payouts', 'route' => 'admin.finance.payouts'],
                     ['label' => 'Sanctioned Queue', 'route' => 'admin.finance.sanctions'],
                     ['label' => 'Disbursements', 'route' => 'admin.finance.disbursements'],
@@ -206,7 +186,7 @@ class NavigationService
                 'children' => [
                     ['label' => 'Financial Reports', 'route' => 'admin.reports.financial'],
                     ['label' => 'Loan Analytics', 'route' => 'admin.reports.loans'],
-                    ['label' => 'Agent Performance', 'route' => 'admin.reports.agents'],
+                    ['label' => 'Partner Performance', 'route' => 'admin.reports.agents'],
                     ['label' => 'Staff Productivity', 'route' => 'admin.reports.staff'],
                     ['label' => 'Data Exports', 'route' => 'admin.reports.exports'],
                 ],
@@ -224,6 +204,40 @@ class NavigationService
                     ['label' => 'SMS Gateway Status', 'route' => 'admin.support.messaging-status'],
                 ],
             ],
+
+            // 4. Content & Website
+            [
+                'id' => 'website',
+                'label' => 'Website CMS',
+                'icon' => 'globe',
+                'route' => 'admin.cms.homepage',
+                'active' => 'admin.cms*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'Homepage CMS', 'route' => 'admin.cms.homepage'],
+                    ['label' => 'Pages & Articles', 'route' => 'admin.cms.pages'],
+                    ['label' => 'Header & Navigation', 'route' => 'admin.cms.navigation'],
+                    ['label' => 'Media Library', 'route' => 'admin.cms.media'],
+                    ['label' => 'Footer Content', 'route' => 'admin.cms.footer'],
+                    ['label' => 'SEO Meta Tags', 'route' => 'admin.cms.seo'],
+                    ['label' => 'Global CMS Settings', 'route' => 'admin.cms.settings'],
+                ],
+            ],
+
+            // 5. Security & System
+            [
+                'id' => 'users',
+                'label' => 'Users & Access',
+                'icon' => 'users',
+                'route' => 'admin.users',
+                'active' => 'admin.users*',
+                'badge' => null,
+                'children' => [
+                    ['label' => 'User Accounts', 'route' => 'admin.users'],
+                    ['label' => 'Roles & Permissions', 'route' => 'admin.users.roles'],
+                    ['label' => 'User Activity Logs', 'route' => 'admin.users.activity'],
+                ],
+            ],
             [
                 'id' => 'audit',
                 'label' => 'Audit & Security',
@@ -238,6 +252,8 @@ class NavigationService
                     ['label' => 'Document Access Trail', 'route' => 'admin.audit.document-access'],
                 ],
             ],
+
+            // 6. System Settings
             [
                 'id' => 'settings',
                 'label' => 'System Settings',
@@ -249,10 +265,14 @@ class NavigationService
                     ['label' => 'General Configuration', 'route' => 'admin.settings.configuration'],
                     ['label' => 'Security & Session', 'route' => 'admin.settings.security'],
                     ['label' => 'Authentication Rules', 'route' => 'admin.settings.authentication'],
+                    ['label' => 'OTP Gateway', 'route' => 'admin.settings.otp-gateway'],
+                    ['label' => 'Franchise Settings', 'route' => 'admin.settings.franchise'],
                     ['label' => 'Document Rules', 'route' => 'admin.settings.upload-rules'],
                     ['label' => 'Backup Diagnostics', 'route' => 'admin.settings.backup-status'],
                 ],
             ],
+
+            // 7. Super Config (ROOT only)
             [
                 'id' => 'super_config',
                 'label' => 'Super Config',
@@ -275,6 +295,7 @@ class NavigationService
 
         $modulePermissionMap = [
             'dashboard' => 'dashboard.view',
+            'partner_status' => 'agents.view',
             'website' => 'website.view',
             'users' => 'users.view',
             'agents' => 'agents.view',
@@ -533,6 +554,15 @@ class NavigationService
                 'children' => [],
             ],
             [
+                'id' => 'agreement',
+                'label' => 'Partner Agreement',
+                'icon' => 'file-check-2',
+                'route' => 'partner.agreement',
+                'active' => 'partner.agreement*',
+                'badge' => null,
+                'children' => [],
+            ],
+            [
                 'id' => 'support',
                 'label' => 'Help & Support',
                 'icon' => 'headphones',
@@ -552,7 +582,7 @@ class NavigationService
             ],
             [
                 'id' => 'profile',
-                'label' => 'My DSA Profile',
+                'label' => 'My Partner Profile',
                 'icon' => 'user',
                 'route' => 'partner.profile',
                 'active' => 'partner.profile*',
@@ -601,15 +631,6 @@ class NavigationService
                 'icon' => 'folder-lock',
                 'route' => 'customer.documents',
                 'active' => 'customer.documents*',
-                'badge' => null,
-                'children' => [],
-            ],
-            [
-                'id' => 'repayments',
-                'label' => 'Repayment Schedule',
-                'icon' => 'calendar-check',
-                'route' => 'customer.repayments',
-                'active' => 'customer.repayments*',
                 'badge' => null,
                 'children' => [],
             ],

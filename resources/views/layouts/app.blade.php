@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'FINDEAL - Loan Assistance, Financial Products & DSA Partner Services')</title>
+    <title>@yield('title', 'FINDEAL - Loan Assistance, Financial Products & FINDEAL Partner Services')</title>
     <meta name="description" content="@yield('meta_description', 'Explore personal loans, home loans, business loans, vehicle loans and other financial products with FINDEAL. Get information about eligibility, documentation and available lending options.')">
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
 
     <!-- Open Graph / Social Sharing Metadata -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', 'FINDEAL - Loan Assistance, Financial Products & DSA Partner Services')">
+    <meta property="og:title" content="@yield('title', 'FINDEAL - Loan Assistance, Financial Products & FINDEAL Partner Services')">
     <meta property="og:description" content="@yield('meta_description', 'Explore personal loans, home loans, business loans, vehicle loans and other financial products with FINDEAL.')">
-    <meta property="og:image" content="{{ asset('images/findeal_logo.png') }}">
+    <meta property="og:image" content="{{ asset('images/findeal-official-logo.jpg') }}">
     <meta name="twitter:card" content="summary_large_image">
 
     <!-- Fonts -->
@@ -22,7 +22,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('favicon.ico')) }}" type="image/x-icon">
+    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('images/findeal_logo.png')) }}" type="image/png">
 
     <!-- Structured Data (Schema.org / JSON-LD) -->
     <script type="application/ld+json">
@@ -32,23 +32,23 @@
       "name": "FINDEAL",
       "legalName": "Findeal Financial Services Private Limited",
       "url": "https://findeal.in",
-      "logo": "https://findeal.in/images/findeal_logo.png",
+      "logo": "https://findeal.in/images/findeal-official-logo.jpg",
       "email": "info@findeal.in",
-      "telephone": "+917074906556",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Khata No. 3429, Premer Danga, Near PDB High School, Khattimari",
-        "addressLocality": "Cooch Behar",
-        "addressRegion": "West Bengal",
-        "postalCode": "736171",
-        "addressCountry": "IN"
-      },
+      "telephone": "+91 98002 10503",
       "contactPoint": [
         {
           "@type": "ContactPoint",
-          "telephone": "+917074906556",
+          "telephone": "+91 98002 10503",
           "contactType": "customer support",
-          "email": "support@findeal.in",
+          "email": "info@findeal.in",
+          "areaServed": "IN",
+          "availableLanguage": ["English", "Hindi", "Bengali"]
+        },
+        {
+          "@type": "ContactPoint",
+          "telephone": "+91 76790 96826",
+          "contactType": "customer support",
+          "email": "info@findeal.in",
           "areaServed": "IN",
           "availableLanguage": ["English", "Hindi", "Bengali"]
         }
@@ -56,7 +56,18 @@
     }
     </script>
     <style>
+        [x-cloak] { display: none !important; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FFFFFF; }
+        .findeal-resources-menu {
+            left: 50%;
+            transform: translateX(-62%);
+        }
+        @media (min-width: 1280px) {
+            .findeal-resources-menu {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
         .bg-findeal-navy { background-color: #064A78; }
         .bg-findeal-darknavy { background-color: #032F4F; }
         .bg-findeal-orange { background-color: #F15A24; }
@@ -83,8 +94,9 @@
       x-init="$watch('mobileMenuOpen', val => { if (val) setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 60); })">
 
     @php
-        $headerPhone = \App\Models\Setting::get('header_phone', '+91 96476 80707');
-        $headerPhoneSecondary = \App\Models\Setting::get('header_phone_secondary');
+        $headerPhone = \App\Models\Setting::get('header_phone', '+91 98002 10503');
+        $headerPhoneSecondary = \App\Models\Setting::get('header_phone_secondary', '+91 76790 96826');
+        $headerEmail = \App\Models\Setting::get('header_email', 'info@findeal.in');
         $headerContactLabel = \App\Models\Setting::get('header_contact_label');
         $topHeaderMenuJson = \App\Models\Setting::get('top_header_menu');
         $topHeaderMenu = $topHeaderMenuJson ? json_decode($topHeaderMenuJson, true) : [
@@ -101,16 +113,21 @@
             @if($headerContactLabel)
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider hidden lg:inline">{{ $headerContactLabel }}</span>
             @endif
-            <!-- Phone Number & Email -->
-            <div class="flex items-center gap-4 font-bold text-[#032F4F]">
-                <a href="tel:+917074906556" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
+            <!-- Phone Numbers & Email -->
+            <div class="flex items-center gap-3.5 font-bold text-[#032F4F]">
+                <a href="tel:+919800210503" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
                     <i data-lucide="phone" class="w-3.5 h-3.5 fill-[#032F4F] text-[#032F4F]"></i>
-                    <span>+91 7074906556</span>
+                    <span>+91 98002 10503</span>
                 </a>
                 <span class="text-slate-300">|</span>
-                <a href="mailto:support@findeal.in" class="flex items-center gap-1.5 hover:text-[#F15A24] transition text-slate-600 font-semibold">
+                <a href="tel:+917679096826" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 text-[#064A78]"></i>
+                    <span>+91 76790 96826</span>
+                </a>
+                <span class="text-slate-300">|</span>
+                <a href="mailto:info@findeal.in" class="flex items-center gap-1.5 hover:text-[#F15A24] transition text-slate-600 font-semibold">
                     <i data-lucide="mail" class="w-3.5 h-3.5 text-[#F15A24]"></i>
-                    <span>support@findeal.in</span>
+                    <span>info@findeal.in</span>
                 </a>
             </div>
             <!-- Utility Links -->
@@ -125,32 +142,85 @@
         </div>
     </div>
 
-    <!-- Main Navigation Header (Sticky at top: 0 with clean subtle shadow) -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-[0_2px_10px_rgba(3,47,79,0.08)]">
+    <!-- Main Navigation Header (Sticky at top: 0 with solid white background) -->
+    <header class="site-header bg-white border-b border-slate-200 sticky top-0 z-50 shadow-[0_2px_14px_rgba(3,47,79,0.06)]" style="background-color: #FFFFFF; backdrop-filter: none; -webkit-backdrop-filter: none;">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+            <div class="flex justify-between items-center h-20 gap-4">
                 
                 <!-- Official FINDEAL Logo Asset -->
                 <a href="{{ route('home') }}" class="flex items-center shrink-0">
-                    <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', \App\Models\Setting::get('site_name', 'FINDEAL')) }}" class="h-14 sm:h-16 w-auto object-contain">
+                    <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', \App\Models\Setting::get('site_name', 'FINDEAL')) }}" class="h-12 sm:h-14 w-auto object-contain">
                 </a>
 
-                <!-- Desktop Navigation Menu (~16px font size, font-semibold weight, single line whitespace-nowrap) -->
-                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5.5 text-[16px] font-semibold text-slate-800">
+                <!-- Desktop Navigation Menu (Home, About Us, Loans, Calculators, Resources, Company, Contact) -->
+                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 text-[14px] xl:text-[15px] font-semibold tracking-[-0.01em] text-slate-700">
                     
-                    <!-- Loans Dropdown (Mega Menu) -->
-                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                        <button class="flex items-center gap-1.5 hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
-                            Loans <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition shrink-0"></i>
+                    <!-- 1. Home Link -->
+                    <a href="{{ route('home') }}" class="hover:text-[#F15A24] py-6 transition-colors duration-150 {{ request()->routeIs('home') ? 'text-[#F15A24] font-bold' : 'text-slate-700' }} whitespace-nowrap">
+                        Home
+                    </a>
+
+                    <!-- 2. About Us Dropdown (7 Sections) -->
+                    <div class="relative group"
+                         x-data="{ open: false, timer: null, show() { clearTimeout(this.timer); this.open = true; }, hide() { this.timer = setTimeout(() => this.open = false, 80); } }"
+                         @mouseenter="show()" @mouseleave="hide()"
+                         @focusin="show()" @focusout="if (!$el.contains($event.relatedTarget)) open = false"
+                         @keydown.escape.window="open = false" @click.outside="open = false">
+                        <a href="{{ route('public.about-us') }}" :aria-expanded="open" class="flex items-center gap-1 hover:text-[#F15A24] py-6 transition-colors duration-150 {{ request()->routeIs('public.about-us') ? 'text-[#F15A24] font-bold' : 'text-slate-700' }} whitespace-nowrap">
+                            About Us <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition-colors shrink-0"></i>
+                        </a>
+                        <div x-show="open" x-cloak style="display: none;" class="absolute top-full left-0 w-[min(270px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-[0_20px_50px_rgba(3,47,79,0.14)] border border-slate-200/80 ring-1 ring-slate-900/5 p-3.5 z-50">
+                            <div class="space-y-1">
+                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2 px-1.5">About FINDEAL</h4>
+                                <a href="{{ route('public.about-us') }}#about-findeal" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">About FINDEAL</span>
+                                </a>
+                                <a href="{{ route('public.about-us') }}#company-overview" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="building-2" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">Company Overview</span>
+                                </a>
+                                <a href="{{ route('public.about-us') }}#our-journey" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="milestone" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">Our Journey</span>
+                                </a>
+                                <a href="{{ route('public.about-us') }}#mission-vision-values" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="target" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">Mission, Vision &amp; Values</span>
+                                </a>
+                                <a href="{{ route('public.about-us') }}#why-choose-findeal" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="award" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">Why Choose FINDEAL</span>
+                                </a>
+                                <a href="{{ route('public.about-us') }}#leadership-team" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">Leadership &amp; Team</span>
+                                </a>
+                                <a href="{{ route('public.about-us') }}#lending-network" class="group/item flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-700 hover:text-[#064A78]">
+                                    <i data-lucide="landmark" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
+                                    <span class="font-semibold text-[13px]">Our Lending Network</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Loans Dropdown (Mega Menu) -->
+                    <div class="relative group"
+                         x-data="{ open: false, timer: null, show() { clearTimeout(this.timer); this.open = true; }, hide() { this.timer = setTimeout(() => this.open = false, 80); } }"
+                         @mouseenter="show()" @mouseleave="hide()"
+                         @focusin="show()" @focusout="if (!$el.contains($event.relatedTarget)) open = false"
+                         @keydown.escape.window="open = false" @click.outside="open = false">
+                        <button type="button" :aria-expanded="open" class="flex items-center gap-1 hover:text-[#F15A24] py-6 transition-colors duration-150 font-semibold text-slate-700 whitespace-nowrap">
+                            Loans <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition-colors shrink-0"></i>
                         </button>
-                        <div x-show="open" x-transition class="absolute top-full left-0 w-[min(800px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 grid grid-cols-4 gap-4 z-50">
+                        <div x-show="open" x-cloak style="display: none;" class="absolute top-full left-0 w-[min(640px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-[0_20px_50px_rgba(3,47,79,0.14)] border border-slate-200/80 ring-1 ring-slate-900/5 p-5 grid grid-cols-3 gap-5 z-50">
                             
                             <!-- Col 1: Personal & Business -->
                             <div class="space-y-1.5">
                                 <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Personal & Business</h4>
                                 <a href="{{ route('public.product', 'personal-loan') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="wallet" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Personal Loan</span>
+                                    <span class="font-semibold text-[13px]">Salaried Personal Loan</span>
                                 </a>
                                 <a href="{{ route('public.product', 'business-loan') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="briefcase" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
@@ -193,10 +263,6 @@
                                     <i data-lucide="building" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
                                     <span class="font-semibold text-[13px]">Mortgage Loan</span>
                                 </a>
-                                <a href="{{ route('public.product', 'gold-loan') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="coins" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Gold Loan</span>
-                                </a>
                                 <a href="{{ route('public.product', 'loan-against-securities') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
                                     <span class="font-semibold text-[13px]">Loan Against Securities</span>
@@ -218,210 +284,28 @@
                                     <i data-lucide="truck" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
                                     <span class="font-semibold text-[13px]">Commercial Vehicle</span>
                                 </a>
-                                <a href="{{ route('public.product', 'two-wheeler-loan') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="bike" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Two-Wheeler Loan</span>
-                                </a>
-                            </div>
-
-                            <!-- Col 4: Other Categories & Compare -->
-                            <div class="space-y-1.5">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Other Categories</h4>
-                                <a href="{{ route('public.product', 'education-loan') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Education Loan</span>
-                                </a>
-                                <a href="{{ route('public.product', 'debt-consolidation-loan') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="scale" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Debt Consolidation</span>
-                                </a>
-                                <a href="{{ route('public.product', 'loan-against-fd') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="lock" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Loan Against FD</span>
-                                </a>
-
-                                <div class="pt-2 border-t border-slate-100">
-                                    <a href="{{ route('public.compare') }}" class="flex items-center gap-2 p-2 rounded-xl bg-[#F4F8FC] text-[#064A78] font-semibold text-xs hover:bg-[#064A78] hover:text-white transition">
-                                        <i data-lucide="git-compare" class="w-4 h-4 shrink-0 text-[#F15A24]"></i> Compare Loan Schemes
-                                    </a>
-                                </div>
                             </div>
 
                         </div>
                     </div>
 
-                    <!-- Credit Cards Dropdown (Single-line label: whitespace-nowrap) -->
-                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                        <button class="flex items-center gap-1.5 hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
-                            Credit Cards <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition shrink-0"></i>
-                        </button>
-                        <div x-show="open" x-transition class="absolute top-full left-0 w-[min(580px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 grid grid-cols-2 gap-5 z-50">
-                            
-                            <!-- Col 1: Card Categories -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Card Categories</h4>
-                                <a href="{{ route('public.credit-cards') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="credit-card" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">All Credit Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'cashback') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="badge-percent" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Cashback Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'lifetime-free') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="gift" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Lifetime Free Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'rewards') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="award" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Rewards Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'travel') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="plane" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Travel Credit Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'fuel') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="fuel" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Fuel Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'shopping') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Shopping Cards</span>
-                                </a>
-                            </div>
-
-                            <!-- Col 2: Business, Secured & Tools -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">More & Tools</h4>
-                                <a href="{{ route('public.credit-cards.category', 'business') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="briefcase" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Business Credit Cards</span>
-                                </a>
-                                <a href="{{ route('public.credit-cards.category', 'secured') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="lock" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Secured Credit Cards</span>
-                                </a>
-
-                                <div class="pt-3 border-t border-slate-100 space-y-2">
-                                    <a href="{{ route('public.credit-cards.eligibility') }}" class="group/item flex items-center gap-2 p-2 rounded-xl bg-[#F4F8FC] text-slate-800 hover:text-[#064A78]">
-                                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 text-[#F15A24]"></i>
-                                        <div>
-                                            <span class="block font-semibold text-xs">Credit Card Eligibility</span>
-                                            <span class="block text-[10px] text-slate-500 font-normal">Check pre-approval score</span>
-                                        </div>
-                                    </a>
-                                    <a href="{{ route('public.compare-credit-cards') }}" class="group/item flex items-center gap-2 p-2 rounded-xl bg-[#F4F8FC] text-slate-800 hover:text-[#064A78]">
-                                        <i data-lucide="scale" class="w-4 h-4 shrink-0 text-[#064A78]"></i>
-                                        <div>
-                                            <span class="block font-semibold text-xs">Compare Credit Cards</span>
-                                            <span class="block text-[10px] text-slate-500 font-normal">Fees & rewards comparison</span>
-                                        </div>
-                                    </a>
-                                    <a href="{{ route('public.credit-cards.offers') }}" class="group/item flex items-center gap-2 p-2 rounded-xl bg-orange-50 text-[#F15A24] font-semibold text-xs hover:bg-[#F15A24] hover:text-white transition">
-                                        <i data-lucide="percent" class="w-4 h-4 shrink-0"></i> Latest Credit Card Offers
-                                    </a>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Insurance Dropdown -->
-                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                        <button class="flex items-center gap-1.5 hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
-                            Insurance <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition shrink-0"></i>
-                        </button>
-                        <div x-show="open" x-transition class="absolute top-full left-0 w-[min(660px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 grid grid-cols-3 gap-4 z-50">
-                            
-                            <!-- Col 1: Health Insurance -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Health Insurance</h4>
-                                <a href="{{ route('public.insurance.category', 'individual-health') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="user" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Individual Health</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'family-health') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Family Floater</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'senior-citizen-health') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Senior Citizen</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'critical-illness') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="activity" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Critical Illness</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'personal-accident') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Personal Accident</span>
-                                </a>
-                            </div>
-
-                            <!-- Col 2: Life & Vehicle Insurance -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Life & Vehicle</h4>
-                                <a href="{{ route('public.insurance.category', 'term-life') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Term Life</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'savings-protection') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="piggy-bank" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Savings & Protection</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'car-insurance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="car" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Car Insurance</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'two-wheeler-insurance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="bike" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Two-Wheeler</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'commercial-vehicle-insurance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="truck" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Commercial Vehicle</span>
-                                </a>
-                            </div>
-
-                            <!-- Col 3: Other Insurance & Hub -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Other Insurance</h4>
-                                <a href="{{ route('public.insurance.category', 'travel-insurance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="plane" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Travel Insurance</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'home-insurance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="home" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Home Insurance</span>
-                                </a>
-                                <a href="{{ route('public.insurance.category', 'business-insurance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="building-2" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Business Insurance</span>
-                                </a>
-
-                                <div class="pt-3 border-t border-slate-100">
-                                    <a href="{{ route('public.insurance') }}" class="flex items-center justify-center gap-2 p-2 rounded-xl bg-[#032F4F] text-white font-semibold text-xs hover:bg-[#064A78] transition">
-                                        Explore All Insurance
-                                    </a>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Calculators Dropdown (Safely centered/offset positioning: -left-36 lg:-left-28 so it never clips left or right) -->
-                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                        <a href="{{ route('public.calculators') }}" class="flex items-center gap-1.5 hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
-                            Calculators <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition shrink-0"></i>
+                    <!-- 4. Calculators Dropdown (Single-column Loan EMI Calculators) -->
+                    <div class="relative group"
+                         x-data="{ open: false, timer: null, show() { clearTimeout(this.timer); this.open = true; }, hide() { this.timer = setTimeout(() => this.open = false, 80); } }"
+                         @mouseenter="show()" @mouseleave="hide()"
+                         @focusin="show()" @focusout="if (!$el.contains($event.relatedTarget)) open = false"
+                         @keydown.escape.window="open = false" @click.outside="open = false">
+                        <a href="{{ route('public.calculators') }}" :aria-expanded="open" class="flex items-center gap-1 hover:text-[#F15A24] py-6 transition-colors duration-150 font-semibold text-slate-700 whitespace-nowrap">
+                            Calculators <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition-colors shrink-0"></i>
                         </a>
-                        <div x-show="open" x-transition class="absolute top-full -left-48 lg:-left-36 w-[min(720px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 grid grid-cols-3 gap-5 z-50">
+                        <div x-show="open" x-cloak style="display: none;" class="absolute top-full left-0 w-[min(280px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-[0_20px_50px_rgba(3,47,79,0.14)] border border-slate-200/80 ring-1 ring-slate-900/5 p-4 z-50">
                             
-                            <!-- Col 1: Loan EMI Calculators -->
+                            <!-- Loan EMI Calculators -->
                             <div class="space-y-1">
                                 <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Loan EMI Calculators</h4>
                                 <a href="{{ route('public.calculators', 'personal-loan-emi') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="calculator" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Personal Loan EMI</span>
+                                    <span class="font-semibold text-[13px]">Salaried Personal Loan EMI</span>
                                 </a>
                                 <a href="{{ route('public.calculators', 'home-loan-emi') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="calculator" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
@@ -441,67 +325,19 @@
                                 </a>
                             </div>
 
-                            <!-- Col 2: Eligibility & Affordability -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Eligibility & Planning</h4>
-                                <a href="{{ route('public.calculators', 'loan-eligibility') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Loan Eligibility</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'loan-affordability') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="wallet" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Loan Affordability</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'debt-to-income') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="scale" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Debt-to-Income</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'loan-prepayment') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="trending-down" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Loan Prepayment</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'balance-transfer') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="arrow-right-left" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Balance Transfer</span>
-                                </a>
-                            </div>
-
-                            <!-- Col 3: Credit Card & Interest -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2">Credit Card & General</h4>
-                                <a href="{{ route('public.calculators', 'credit-card-emi') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="credit-card" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Credit Card EMI</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'credit-card-repayment') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="credit-card" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Credit Card Repayment</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'simple-interest') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="percent" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Simple Interest</span>
-                                </a>
-                                <a href="{{ route('public.calculators', 'compound-interest') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="pie-chart" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Compound Interest</span>
-                                </a>
-
-                                <div class="pt-3 border-t border-slate-100">
-                                    <a href="{{ route('public.calculators') }}" class="flex items-center justify-center p-2 rounded-xl bg-[#F4F8FC] text-[#064A78] font-semibold text-xs hover:bg-[#064A78] hover:text-white transition">
-                                        View All 21 Calculators
-                                    </a>
-                                </div>
-                            </div>
-
                         </div>
                     </div>
 
-                    <!-- Resources Dropdown (Anti-overflow right-0) -->
-                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                        <a href="{{ route('public.resources') }}" class="flex items-center gap-1.5 hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
-                            Resources <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition shrink-0"></i>
+                    <!-- 5. Resources Dropdown (Horizontally centered from frame 0, zero jump or overflow) -->
+                    <div class="relative group"
+                         x-data="{ open: false, timer: null, show() { clearTimeout(this.timer); this.open = true; }, hide() { this.timer = setTimeout(() => this.open = false, 80); } }"
+                         @mouseenter="show()" @mouseleave="hide()"
+                         @focusin="show()" @focusout="if (!$el.contains($event.relatedTarget)) open = false"
+                         @keydown.escape.window="open = false" @click.outside="open = false">
+                        <a href="{{ route('public.resources') }}" :aria-expanded="open" class="flex items-center gap-1 hover:text-[#F15A24] py-6 transition-colors duration-150 font-semibold text-slate-700 whitespace-nowrap">
+                            Resources <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition-colors shrink-0"></i>
                         </a>
-                        <div x-show="open" x-transition class="absolute top-full right-0 left-auto w-[min(660px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 grid grid-cols-3 gap-5 z-50">
+                        <div x-show="open" x-cloak style="display: none;" class="findeal-resources-menu absolute top-full w-[min(600px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-[0_20px_50px_rgba(3,47,79,0.14)] border border-slate-200/80 ring-1 ring-slate-900/5 p-5 grid grid-cols-3 gap-5 z-50">
                             
                             <!-- Col 1: Learning Guides -->
                             <div class="space-y-1">
@@ -513,14 +349,6 @@
                                 <a href="{{ route('public.resources', 'loan-guides') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="file-text" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
                                     <span class="font-semibold text-[13px]">Loan Guides</span>
-                                </a>
-                                <a href="{{ route('public.resources', 'credit-card-guides') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="credit-card" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Credit Card Guides</span>
-                                </a>
-                                <a href="{{ route('public.resources', 'insurance-guides') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Insurance Guides</span>
                                 </a>
                                 <a href="{{ route('public.resources', 'personal-finance') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="wallet" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
@@ -575,52 +403,33 @@
                         </div>
                     </div>
 
-                    <!-- TOP-LEVEL COMPANY MENU (3 Clean Columns, No Duplicate Contact Links) -->
-                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                        <a href="{{ route('public.about-us') }}" class="flex items-center gap-1.5 hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
-                            <i data-lucide="building-2" class="w-4 h-4 text-[#064A78] group-hover:text-[#F15A24] transition shrink-0"></i> Company <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition shrink-0"></i>
+                    <!-- 6. TOP-LEVEL COMPANY MENU (2 Clean Columns: Partnerships & Careers/Media — About Us is separate) -->
+                    <div class="relative group"
+                         x-data="{ open: false, timer: null, show() { clearTimeout(this.timer); this.open = true; }, hide() { this.timer = setTimeout(() => this.open = false, 80); } }"
+                         @mouseenter="show()" @mouseleave="hide()"
+                         @focusin="show()" @focusout="if (!$el.contains($event.relatedTarget)) open = false"
+                         @keydown.escape.window="open = false" @click.outside="open = false">
+                        <a href="{{ route('public.partner-with-us') }}" :aria-expanded="open" class="flex items-center gap-1 hover:text-[#F15A24] py-6 transition-colors duration-150 font-semibold text-slate-700 whitespace-nowrap">
+                            Company <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#F15A24] transition-colors shrink-0"></i>
                         </a>
-                        <div x-show="open" x-transition class="absolute top-full right-0 left-auto w-[min(660px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-5 grid grid-cols-3 gap-5 z-50">
+                        <div x-show="open" x-cloak style="display: none;" class="absolute top-full right-0 left-auto w-[min(460px,calc(100vw-32px))] max-h-[calc(100vh-100px)] overflow-y-auto bg-white rounded-2xl shadow-[0_20px_50px_rgba(3,47,79,0.14)] border border-slate-200/80 ring-1 ring-slate-900/5 p-5 grid grid-cols-2 gap-5 z-50">
                             
-                            <!-- Section 1: ABOUT FINDEAL -->
-                            <div class="space-y-1">
-                                <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2 flex items-center gap-1.5">
-                                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#F15A24]"></i> About FINDEAL
-                                </h4>
-                                <a href="{{ route('public.about-us') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="info" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">About Us</span>
-                                </a>
-                                <a href="{{ route('public.mission-vision') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="target" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Mission & Vision</span>
-                                </a>
-                                <a href="{{ route('public.team') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Our Team</span>
-                                </a>
-                                <a href="{{ route('public.why-choose-us') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
-                                    <i data-lucide="award" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Why Choose Us</span>
-                                </a>
-                            </div>
-
-                            <!-- Section 2: BUSINESS & PARTNERSHIPS -->
+                            <!-- Section 1: BUSINESS & PARTNERSHIPS -->
                             <div class="space-y-1">
                                 <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2 flex items-center gap-1.5">
                                     <i data-lucide="handshake" class="w-3.5 h-3.5 text-[#F15A24]"></i> Partnerships
                                 </h4>
                                 <a href="{{ route('public.partner-with-us') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="handshake" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Partner With Us</span>
+                                    <span class="font-semibold text-[13px]">Partner With FINDEAL</span>
                                 </a>
                                 <a href="{{ route('public.become-loan-dsa') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="user-check" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Become a Loan DSA</span>
+                                    <span class="font-semibold text-[13px]">Become a FINDEAL Partner</span>
                                 </a>
-                                <a href="{{ route('public.become-loan-agent') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
+                                <a href="{{ route('register') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="user-plus" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
-                                    <span class="font-semibold text-[13px]">Become a Loan Agent</span>
+                                    <span class="font-semibold text-[13px]">Partner Registration</span>
                                 </a>
                                 <a href="{{ route('public.lending-partners') }}" class="group/item flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F4F8FC] transition text-slate-800 hover:text-[#064A78]">
                                     <i data-lucide="building" class="w-4 h-4 shrink-0 text-[#064A78] group-hover/item:text-[#F15A24]"></i>
@@ -632,7 +441,7 @@
                                 </a>
                             </div>
 
-                            <!-- Section 3: CAREERS & MEDIA -->
+                            <!-- Section 2: CAREERS & MEDIA -->
                             <div class="space-y-1">
                                 <h4 class="text-[11px] font-black uppercase text-[#064A78] tracking-wider border-b border-slate-100 pb-1.5 mb-2 flex items-center gap-1.5">
                                     <i data-lucide="newspaper" class="w-3.5 h-3.5 text-[#F15A24]"></i> Careers & Media
@@ -654,15 +463,15 @@
                         </div>
                     </div>
 
-                    <!-- Single Top-Level Contact link -->
-                    <a href="{{ route('public.contact') }}" class="hover:text-[#F15A24] py-6 transition font-semibold text-slate-800 whitespace-nowrap">
+                    <!-- 7. Single Top-Level Contact link -->
+                    <a href="{{ route('public.contact') }}" class="hover:text-[#F15A24] py-6 transition-colors duration-150 font-semibold {{ request()->routeIs('public.contact') ? 'text-[#F15A24] font-bold' : 'text-slate-700' }} whitespace-nowrap">
                         Contact
                     </a>
 
                 </nav>
 
                 <!-- Auth / CTA Actions -->
-                <div class="hidden sm:flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2.5 shrink-0">
                     @auth
                         @if(Auth::user()->isSuperAdmin() || Auth::user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="px-5 py-2.5 rounded-lg bg-[#032F4F] text-white font-bold text-xs hover:bg-[#064A78] transition flex items-center gap-2">
@@ -674,7 +483,7 @@
                             </a>
                         @elseif(Auth::user()->isPartner())
                             <a href="{{ route('partner.dashboard') }}" class="px-5 py-2.5 rounded-lg bg-[#032F4F] text-white font-bold text-xs hover:bg-[#064A78] transition flex items-center gap-2">
-                                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> DSA Portal
+                                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Partner Portal
                             </a>
                         @else
                             <a href="{{ route('customer.dashboard') }}" class="px-5 py-2.5 rounded-lg bg-[#032F4F] text-white font-bold text-xs hover:bg-[#064A78] transition flex items-center gap-2">
@@ -683,15 +492,15 @@
                         @endif
                     @else
                         <!-- Login: White background, Navy border, Navy text -->
-                        <a href="{{ route('login') }}" class="px-6 py-2 rounded-lg border-2 border-[#064A78] text-[#064A78] font-black text-xs hover:bg-[#F4F8FC] transition">Login</a>
+                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl border-[1.5px] border-[#064A78] text-[#064A78] font-bold text-xs tracking-wide hover:bg-[#F4F8FC] transition whitespace-nowrap">Login</a>
                         <!-- Apply Now: FINDEAL Orange background, White text -->
-                        <a href="{{ route('register') }}" class="px-6 py-2 rounded-lg bg-[#F15A24] hover:bg-orange-600 text-white font-black text-xs shadow-xs transition">Apply Now</a>
+                        <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl bg-[#F15A24] hover:bg-[#df4d19] text-white font-bold text-xs tracking-wide shadow-sm hover:shadow-md transition whitespace-nowrap">Apply Now</a>
                     @endauth
                 </div>
 
                 <!-- Mobile menu toggle and quick action buttons (44px touch targets) -->
                 <div class="flex items-center gap-1 lg:hidden">
-                    <a href="tel:+917074906556" 
+                    <a href="tel:+919800210503" 
                        class="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-[#064A78] hover:bg-slate-100 transition focus:outline-none" 
                        aria-label="Call FINDEAL Support"
                        title="Call Support">
@@ -738,11 +547,11 @@
         <!-- 1. Drawer Top Header: Logo, Phone, Login/User, and Close Button -->
         <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
             <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center">
-                <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-10 w-auto object-contain">
+                <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-10 w-auto object-contain">
             </a>
             
             <div class="flex items-center gap-1.5">
-                <a href="tel:+917074906556" 
+                <a href="tel:+919800210503" 
                    class="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-xl text-[#064A78] hover:bg-[#F4F8FC] transition"
                    title="Call Support">
                     <i data-lucide="phone" class="w-4 h-4"></i>
@@ -768,6 +577,30 @@
             <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition border-b border-slate-100">
                 <i data-lucide="home" class="w-4 h-4 text-[#064A78]"></i> Home
             </a>
+
+            <!-- 2. About Us Expandable Submenu (7 Sections) -->
+            <div x-data="{ open: false }" class="border-b border-slate-100 pb-2">
+                <div class="flex justify-between items-center py-2 px-3 rounded-xl hover:bg-[#F4F8FC] transition">
+                    <a href="{{ route('public.about-us') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 font-bold text-slate-800 hover:text-[#064A78] text-sm">
+                        <i data-lucide="info" class="w-4 h-4 text-[#064A78]"></i> About Us
+                    </a>
+                    <button @click="open = !open" 
+                            :aria-expanded="open"
+                            aria-label="Toggle About Us Submenu"
+                            class="p-1 text-slate-500 hover:text-[#F15A24] focus:outline-none">
+                        <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180 text-[#F15A24]': open }"></i>
+                    </button>
+                </div>
+                <div x-show="open" x-transition class="pl-8 pt-1.5 pb-1 space-y-1.5 text-xs font-medium text-slate-700">
+                    <a href="{{ route('public.about-us') }}#about-findeal" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">About FINDEAL</a>
+                    <a href="{{ route('public.about-us') }}#company-overview" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Company Overview</a>
+                    <a href="{{ route('public.about-us') }}#our-journey" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Our Journey</a>
+                    <a href="{{ route('public.about-us') }}#mission-vision-values" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Mission, Vision &amp; Values</a>
+                    <a href="{{ route('public.about-us') }}#why-choose-findeal" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Why Choose FINDEAL</a>
+                    <a href="{{ route('public.about-us') }}#leadership-team" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Leadership &amp; Team</a>
+                    <a href="{{ route('public.about-us') }}#lending-network" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Our Lending Network</a>
+                </div>
+            </div>
             
             <!-- 1. Loans Expandable Submenu -->
             <div x-data="{ open: false }" class="border-b border-slate-100 pb-2">
@@ -784,7 +617,7 @@
                 </div>
                 <div x-show="open" x-transition class="pl-8 pt-1.5 pb-1 space-y-1.5 text-xs font-medium text-slate-700">
                     <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-1">Personal & Business</div>
-                    <a href="{{ route('public.product', 'personal-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Personal Loan</a>
+                    <a href="{{ route('public.product', 'personal-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Salaried Personal Loan</a>
                     <a href="{{ route('public.product', 'business-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Business Loan</a>
                     <a href="{{ route('public.product', 'commercial-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Commercial Loan</a>
                     <a href="{{ route('public.product', 'msme-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">MSME Loan</a>
@@ -796,87 +629,16 @@
                     <a href="{{ route('public.product', 'home-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Home Loan</a>
                     <a href="{{ route('public.product', 'loan-against-property') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Loan Against Property</a>
                     <a href="{{ route('public.product', 'mortgage-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Mortgage Loan</a>
-                    <a href="{{ route('public.product', 'gold-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Gold Loan</a>
                     <a href="{{ route('public.product', 'loan-against-securities') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Loan Against Securities</a>
 
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">Vehicle & Education</div>
-                    <a href="{{ route('public.product', 'car-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Car Loan</a>
+                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">Vehicle Loans</div>
+                    <a href="{{ route('public.product', 'car-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">New Car Loan</a>
                     <a href="{{ route('public.product', 'used-car-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Used Car Loan</a>
-                    <a href="{{ route('public.product', 'commercial-vehicle-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Commercial Vehicle Loan</a>
-                    <a href="{{ route('public.product', 'two-wheeler-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Two-Wheeler Loan</a>
-                    <a href="{{ route('public.product', 'education-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Education Loan</a>
-
-                    <div class="pt-2 border-t border-slate-100">
-                        <a href="{{ route('public.compare') }}" @click="mobileMenuOpen = false" class="block py-1.5 text-[#F15A24] font-bold">Compare All Loan Schemes &rarr;</a>
-                    </div>
+                    <a href="{{ route('public.product', 'commercial-vehicle-loan') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Commercial Vehicle</a>
                 </div>
             </div>
 
-            <!-- 2. Credit Cards Expandable Submenu -->
-            <div x-data="{ open: false }" class="border-b border-slate-100 pb-2">
-                <div class="flex justify-between items-center py-2 px-3 rounded-xl hover:bg-[#F4F8FC] transition">
-                    <a href="{{ route('public.credit-cards') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 font-bold text-slate-800 hover:text-[#064A78] text-sm">
-                        <i data-lucide="credit-card" class="w-4 h-4 text-[#064A78]"></i> Credit Cards
-                    </a>
-                    <button @click="open = !open" 
-                            :aria-expanded="open"
-                            aria-label="Toggle Credit Cards Submenu"
-                            class="p-1 text-slate-500 hover:text-[#F15A24] focus:outline-none">
-                        <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180 text-[#F15A24]': open }"></i>
-                    </button>
-                </div>
-                <div x-show="open" x-transition class="pl-8 pt-1.5 pb-1 space-y-1.5 text-xs font-medium text-slate-700">
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider">Card Categories</div>
-                    <a href="{{ route('public.credit-cards') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">All Credit Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'cashback') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Cashback Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'lifetime-free') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Lifetime Free Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'rewards') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Rewards Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'travel') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Travel Credit Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'fuel') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Fuel Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'shopping') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Shopping Cards</a>
-
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">More & Tools</div>
-                    <a href="{{ route('public.credit-cards.category', 'business') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Business Credit Cards</a>
-                    <a href="{{ route('public.credit-cards.category', 'secured') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Secured Credit Cards</a>
-                    <a href="{{ route('public.credit-cards.eligibility') }}" @click="mobileMenuOpen = false" class="block py-1 text-[#F15A24] font-bold">Card Eligibility Checker &rarr;</a>
-                    <a href="{{ route('public.compare-credit-cards') }}" @click="mobileMenuOpen = false" class="block py-1 text-[#064A78] font-bold">Compare Credit Cards</a>
-                    <a href="{{ route('public.credit-cards.offers') }}" @click="mobileMenuOpen = false" class="block py-1 text-orange-600 font-bold">Latest Credit Card Offers</a>
-                </div>
-            </div>
-
-            <!-- 3. Insurance Expandable Submenu -->
-            <div x-data="{ open: false }" class="border-b border-slate-100 pb-2">
-                <div class="flex justify-between items-center py-2 px-3 rounded-xl hover:bg-[#F4F8FC] transition">
-                    <a href="{{ route('public.insurance') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 font-bold text-slate-800 hover:text-[#064A78] text-sm">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-[#064A78]"></i> Insurance
-                    </a>
-                    <button @click="open = !open" 
-                            :aria-expanded="open"
-                            aria-label="Toggle Insurance Submenu"
-                            class="p-1 text-slate-500 hover:text-[#F15A24] focus:outline-none">
-                        <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180 text-[#F15A24]': open }"></i>
-                    </button>
-                </div>
-                <div x-show="open" x-transition class="pl-8 pt-1.5 pb-1 space-y-1.5 text-xs font-medium text-slate-700">
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider">Health Insurance</div>
-                    <a href="{{ route('public.insurance.category', 'individual-health') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Individual Health Insurance</a>
-                    <a href="{{ route('public.insurance.category', 'family-health') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Family Floater Insurance</a>
-                    <a href="{{ route('public.insurance.category', 'senior-citizen-health') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Senior Citizen Health</a>
-                    <a href="{{ route('public.insurance.category', 'critical-illness') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Critical Illness Insurance</a>
-
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">Life & Vehicle</div>
-                    <a href="{{ route('public.insurance.category', 'term-life') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Term Life Insurance</a>
-                    <a href="{{ route('public.insurance.category', 'savings-protection') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Savings & Protection Plan</a>
-                    <a href="{{ route('public.insurance.category', 'car-insurance') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Car Insurance</a>
-                    <a href="{{ route('public.insurance.category', 'two-wheeler-insurance') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Two-Wheeler Insurance</a>
-
-                    <div class="pt-2 border-t border-slate-100">
-                        <a href="{{ route('public.insurance') }}" @click="mobileMenuOpen = false" class="block py-1 text-[#064A78] font-bold">Explore All Insurance &rarr;</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. Calculators Expandable Submenu -->
+            <!-- 2. Calculators Expandable Submenu -->
             <div x-data="{ open: false }" class="border-b border-slate-100 pb-2">
                 <div class="flex justify-between items-center py-2 px-3 rounded-xl hover:bg-[#F4F8FC] transition">
                     <a href="{{ route('public.calculators') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 font-bold text-slate-800 hover:text-[#064A78] text-sm">
@@ -891,21 +653,11 @@
                 </div>
                 <div x-show="open" x-transition class="pl-8 pt-1.5 pb-1 space-y-1.5 text-xs font-medium text-slate-700">
                     <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider">Loan EMI Calculators</div>
-                    <a href="{{ route('public.calculators', 'personal-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Personal Loan EMI Calculator</a>
-                    <a href="{{ route('public.calculators', 'home-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Home Loan EMI Calculator</a>
-                    <a href="{{ route('public.calculators', 'business-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Business Loan EMI Calculator</a>
-                    <a href="{{ route('public.calculators', 'car-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Car Loan EMI Calculator</a>
-                    <a href="{{ route('public.calculators', 'lap-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Property Loan EMI Calculator</a>
-
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">Eligibility & Planning</div>
-                    <a href="{{ route('public.calculators', 'loan-eligibility') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Loan Eligibility Calculator</a>
-                    <a href="{{ route('public.calculators', 'loan-affordability') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Loan Affordability Calculator</a>
-                    <a href="{{ route('public.calculators', 'debt-to-income') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Debt-to-Income Calculator</a>
-                    <a href="{{ route('public.calculators', 'balance-transfer') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Balance Transfer Savings Calculator</a>
-
-                    <div class="pt-2 border-t border-slate-100">
-                        <a href="{{ route('public.calculators') }}" @click="mobileMenuOpen = false" class="block py-1 text-[#064A78] font-bold">View All 21 Calculators &rarr;</a>
-                    </div>
+                    <a href="{{ route('public.calculators', 'personal-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Salaried Personal Loan EMI</a>
+                    <a href="{{ route('public.calculators', 'home-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Home Loan EMI</a>
+                    <a href="{{ route('public.calculators', 'business-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Business Loan EMI</a>
+                    <a href="{{ route('public.calculators', 'car-loan-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Car Loan EMI</a>
+                    <a href="{{ route('public.calculators', 'lap-emi') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Property Loan EMI</a>
                 </div>
             </div>
 
@@ -926,8 +678,7 @@
                     <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider">Financial Learning</div>
                     <a href="{{ route('public.resources', 'financial-guides') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Financial Guides</a>
                     <a href="{{ route('public.resources', 'loan-guides') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Loan Guides</a>
-                    <a href="{{ route('public.resources', 'credit-card-guides') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Credit Card Guides</a>
-                    <a href="{{ route('public.resources', 'insurance-guides') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Insurance Guides</a>
+                    <a href="{{ route('public.resources', 'personal-finance') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Personal Finance</a>
 
                     <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">Articles & Info</div>
                     <a href="{{ route('public.resources', 'articles') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Latest Articles</a>
@@ -941,10 +692,10 @@
                 </div>
             </div>
 
-            <!-- 6. Mobile Company Menu (Full 12 Standalone Pages Submenu) -->
+            <!-- 6. Mobile Company Menu (Partnerships & Careers/Media — About Us is separate) -->
             <div x-data="{ open: false }" class="border-b border-slate-100 pb-2">
                 <div class="flex justify-between items-center py-2 px-3 rounded-xl hover:bg-[#F4F8FC] transition">
-                    <a href="{{ route('public.about-us') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 font-bold text-slate-800 hover:text-[#064A78] text-sm">
+                    <a href="{{ route('public.partner-with-us') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 font-bold text-slate-800 hover:text-[#064A78] text-sm">
                         <i data-lucide="building-2" class="w-4 h-4 text-[#064A78]"></i> Company
                     </a>
                     <button @click="open = !open" 
@@ -955,16 +706,10 @@
                     </button>
                 </div>
                 <div x-show="open" x-transition class="pl-8 pt-1.5 pb-1 space-y-1.5 text-xs font-medium text-slate-700">
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider">About FINDEAL</div>
-                    <a href="{{ route('public.about-us') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">About Us</a>
-                    <a href="{{ route('public.mission-vision') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Our Mission & Vision</a>
-                    <a href="{{ route('public.team') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Our Team</a>
-                    <a href="{{ route('public.why-choose-us') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Why Choose FINDEAL</a>
-
-                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider pt-2 border-t border-slate-100">Partnerships</div>
-                    <a href="{{ route('public.partner-with-us') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Partner With Us</a>
-                    <a href="{{ route('public.become-loan-dsa') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Become a Loan DSA</a>
-                    <a href="{{ route('public.become-loan-agent') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Become a Loan Agent</a>
+                    <div class="text-[10px] font-black uppercase text-[#064A78] tracking-wider">Partnerships</div>
+                    <a href="{{ route('public.partner-with-us') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Partner With FINDEAL</a>
+                    <a href="{{ route('public.become-loan-dsa') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Become a FINDEAL Partner</a>
+                    <a href="{{ route('register') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Partner Registration</a>
                     <a href="{{ route('public.lending-partners') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Lending Partners</a>
                     <a href="{{ route('public.business-enquiry') }}" @click="mobileMenuOpen = false" class="block py-1 hover:text-[#F15A24]">Business Enquiry</a>
 
@@ -977,7 +722,7 @@
 
             <!-- Shortcut links & Contact -->
             <a href="{{ route('public.become-loan-dsa') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition border-b border-slate-100">
-                <i data-lucide="users" class="w-4 h-4 text-[#064A78]"></i> DSA Partner Program
+                <i data-lucide="users" class="w-4 h-4 text-[#064A78]"></i> FINDEAL Partner Program
             </a>
             <a href="{{ route('public.contact') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5 py-2.5 px-3 rounded-xl font-bold text-slate-800 hover:bg-[#F4F8FC] hover:text-[#064A78] transition">
                 <i data-lucide="phone" class="w-4 h-4 text-[#064A78]"></i> Contact Us
@@ -1002,7 +747,7 @@
                         </a>
                     @elseif(Auth::user()->isPartner())
                         <a href="{{ route('partner.dashboard') }}" @click="mobileMenuOpen = false" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#032F4F] text-white font-bold text-xs uppercase tracking-wider transition truncate">
-                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> DSA Portal
+                            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> Partner Portal
                         </a>
                     @else
                         <a href="{{ route('customer.dashboard') }}" @click="mobileMenuOpen = false" class="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#032F4F] text-white font-bold text-xs uppercase tracking-wider transition truncate">
@@ -1056,7 +801,7 @@
         @media (min-width: 1024px) {
             .findeal-final-footer-grid {
                 display: grid !important;
-                grid-template-columns: 23% 17% 20% 18% 22% !important;
+                grid-template-columns: 28% 22% 22% 28% !important;
                 gap: 0 !important;
                 align-items: stretch !important;
             }
@@ -1067,11 +812,6 @@
                 padding-right: 28px !important;
             }
             .col-loans {
-                padding-left: 24px !important;
-                padding-right: 20px !important;
-                border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
-            }
-            .col-credit {
                 padding-left: 24px !important;
                 padding-right: 20px !important;
                 border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -1095,7 +835,7 @@
             .findeal-mobile-final-footer {
                 display: none !important;
             }
-            .col-brand, .col-loans, .col-credit, .col-company, .col-contact {
+            .col-brand, .col-loans, .col-company, .col-contact {
                 padding: 0 !important;
                 border-left: none !important;
             }
@@ -1121,7 +861,7 @@
                     <div>
                         <div class="mb-4">
                             <div class="bg-white rounded-md px-2.5 py-1.5 inline-block shadow-xs border border-slate-200/20">
-                                <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
+                                <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
                             </div>
                         </div>
                         <p class="text-[#A9C0D4] text-xs leading-relaxed font-normal">
@@ -1162,7 +902,7 @@
                         <li>
                             <a href="{{ route('public.product', 'personal-loan') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
                                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Personal Loan</span>
+                                <span>Salaried Personal Loan</span>
                             </a>
                         </li>
                         <li>
@@ -1216,72 +956,7 @@
                     </ul>
                 </div>
 
-                <!-- COLUMN 3 — CREDIT & INSURANCE (~20%) -->
-                <div class="col-credit">
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
-                        <i data-lucide="credit-card" class="w-4 h-4 text-[#19B8F2]"></i>
-                        <h4 class="text-white font-bold text-sm tracking-wide">Credit & Insurance</h4>
-                    </div>
-                    <ul class="space-y-2 text-xs">
-                        <li>
-                            <a href="{{ route('public.credit-cards') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Credit Cards</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.compare-credit-cards') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Compare Credit Cards</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.credit-cards.eligibility') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Credit Card Eligibility</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.credit-cards.offers') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Credit Card Offers</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.insurance') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Insurance</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.insurance.category', 'health') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Health Insurance</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.insurance.category', 'life') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Life Insurance</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.insurance.category', 'car') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>Car Insurance</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('public.insurance') }}" class="group flex items-center gap-2 text-[#A9C0D4] hover:text-white transition">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#F4511E] transition shrink-0"></i>
-                                <span>All Insurance</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- COLUMN 4 — COMPANY (~18%) -->
+                <!-- COLUMN 3 — COMPANY -->
                 <div class="col-company">
                     <div class="flex items-center gap-2 mb-4">
                         <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
@@ -1357,20 +1032,14 @@
                     <!-- Contact Details with Cyan Icons -->
                     <div class="space-y-3 text-xs">
                         <div class="flex items-start gap-2.5">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
-                            <div>
-                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">REGISTERED OFFICE:</span>
-                                <a href="https://maps.google.com/?q=Premer+Danga+Khattimari+Cooch+Behar+West+Bengal+736171" target="_blank" rel="noopener noreferrer" class="text-[11px] leading-relaxed text-[#A9C0D4] hover:text-white transition block">
-                                    Khata No. 3429, Premer Danga, Near PDB High School, Khattimari, Cooch Behar, West Bengal – 736171, India.
-                                </a>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2.5">
-                            <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
-                            <div>
+                            <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
+                            <div class="space-y-1">
                                 <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">PHONE:</span>
-                                <a href="tel:+917074906556" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
-                                    +91 7074906556
+                                <a href="tel:+919800210503" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    +91 98002 10503
+                                </a>
+                                <a href="tel:+917679096826" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    +91 76790 96826
                                 </a>
                             </div>
                         </div>
@@ -1380,15 +1049,6 @@
                                 <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">EMAIL:</span>
                                 <a href="mailto:info@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
                                     info@findeal.in
-                                </a>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2.5">
-                            <i data-lucide="headphones" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
-                            <div>
-                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">SUPPORT EMAIL:</span>
-                                <a href="mailto:support@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
-                                    support@findeal.in
                                 </a>
                             </div>
                         </div>
@@ -1403,7 +1063,7 @@
                 <!-- Section 1 Mobile: Brand & Connect With Us -->
                 <div class="space-y-4 border-b border-slate-800/80 pb-5">
                     <div class="bg-white rounded-md px-2.5 py-1.5 inline-block shadow-xs border border-slate-200/20">
-                        <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal_logo.png')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
+                        <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
                     </div>
                     <p class="text-[#A9C0D4] text-xs leading-relaxed font-normal">
                         {{ \App\Models\Setting::get('footer_description', 'FINDEAL is a financial product discovery and assistance platform helping individuals and businesses explore loan options, eligibility criteria, documentation, and partner opportunities.') }}
@@ -1438,7 +1098,7 @@
                         <h4 class="text-white font-bold text-sm">Loans</h4>
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-xs">
-                        <a href="{{ route('public.product', 'personal-loan') }}" class="text-[#A9C0D4] hover:text-white">Personal Loan</a>
+                        <a href="{{ route('public.product', 'personal-loan') }}" class="text-[#A9C0D4] hover:text-white">Salaried Personal Loan</a>
                         <a href="{{ route('public.product', 'home-loan') }}" class="text-[#A9C0D4] hover:text-white">Home Loan</a>
                         <a href="{{ route('public.product', 'business-loan') }}" class="text-[#A9C0D4] hover:text-white">Business Loan</a>
                         <a href="{{ route('public.product', 'car-loan') }}" class="text-[#A9C0D4] hover:text-white">Car Loan</a>
@@ -1450,27 +1110,7 @@
                     </div>
                 </div>
 
-                <!-- Section 3 Mobile: Credit & Insurance -->
-                <div class="border-b border-slate-800/80 pb-4">
-                    <div class="flex items-center gap-2 mb-3">
-                        <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
-                        <i data-lucide="credit-card" class="w-4 h-4 text-[#19B8F2]"></i>
-                        <h4 class="text-white font-bold text-sm">Credit & Insurance</h4>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <a href="{{ route('public.credit-cards') }}" class="text-[#A9C0D4] hover:text-white">Credit Cards</a>
-                        <a href="{{ route('public.compare-credit-cards') }}" class="text-[#A9C0D4] hover:text-white">Compare Credit Cards</a>
-                        <a href="{{ route('public.credit-cards.eligibility') }}" class="text-[#A9C0D4] hover:text-white">Credit Card Eligibility</a>
-                        <a href="{{ route('public.credit-cards.offers') }}" class="text-[#A9C0D4] hover:text-white">Credit Card Offers</a>
-                        <a href="{{ route('public.insurance') }}" class="text-[#A9C0D4] hover:text-white">Insurance</a>
-                        <a href="{{ route('public.insurance.category', 'health') }}" class="text-[#A9C0D4] hover:text-white">Health Insurance</a>
-                        <a href="{{ route('public.insurance.category', 'life') }}" class="text-[#A9C0D4] hover:text-white">Life Insurance</a>
-                        <a href="{{ route('public.insurance.category', 'car') }}" class="text-[#A9C0D4] hover:text-white">Car Insurance</a>
-                        <a href="{{ route('public.insurance') }}" class="text-[#A9C0D4] hover:text-white">All Insurance</a>
-                    </div>
-                </div>
-
-                <!-- Section 4 Mobile: Company -->
+                <!-- Section 3 Mobile: Company -->
                 <div class="border-b border-slate-800/80 pb-4">
                     <div class="flex items-center gap-2 mb-3">
                         <div class="w-1.5 h-4 bg-[#F4511E] rounded-full"></div>
@@ -1506,20 +1146,14 @@
 
                     <div class="space-y-3 text-xs">
                         <div class="flex items-start gap-2.5">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
-                            <div>
-                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">REGISTERED OFFICE:</span>
-                                <a href="https://maps.google.com/?q=Premer+Danga+Khattimari+Cooch+Behar+West+Bengal+736171" target="_blank" rel="noopener noreferrer" class="text-[11px] leading-relaxed text-[#A9C0D4]">
-                                    Khata No. 3429, Premer Danga, Near PDB High School, Khattimari, Cooch Behar, West Bengal – 736171, India.
-                                </a>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2.5">
-                            <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
-                            <div>
+                            <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
+                            <div class="space-y-1">
                                 <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">PHONE:</span>
-                                <a href="tel:+917074906556" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
-                                    +91 7074906556
+                                <a href="tel:+919800210503" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    +91 98002 10503
+                                </a>
+                                <a href="tel:+917679096826" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    +91 76790 96826
                                 </a>
                             </div>
                         </div>
@@ -1529,15 +1163,6 @@
                                 <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">EMAIL:</span>
                                 <a href="mailto:info@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
                                     info@findeal.in
-                                </a>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2.5">
-                            <i data-lucide="headphones" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
-                            <div>
-                                <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">SUPPORT EMAIL:</span>
-                                <a href="mailto:support@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
-                                    support@findeal.in
                                 </a>
                             </div>
                         </div>
@@ -1562,7 +1187,7 @@
                     <a href="{{ route('public.disclaimer') }}" class="hover:text-white transition">Disclaimer</a>
                 </div>
                 <div>
-                    Designed & Developed by <a href="https://techgoogly.com" target="_blank" rel="noopener noreferrer" class="text-[#F4511E] font-semibold hover:underline">Tech Googly</a>
+                    Digital Excellence by <a href="https://techgoogly.com/" target="_blank" rel="noopener noreferrer" class="text-[#F4511E] font-semibold hover:underline">Tech Googly</a>
                 </div>
             </div>
         </div>
@@ -1579,7 +1204,7 @@
          class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 md:hidden shadow-[0_-4px_16px_rgba(3,47,79,0.08)]"
          style="padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 10px));">
         <div class="flex items-center gap-2 max-w-md mx-auto">
-            <a href="tel:+917074906556" 
+            <a href="tel:+919800210503" 
                class="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#064A78] text-[#064A78] font-bold text-xs shrink-0 active:scale-95 transition bg-white shadow-2xs">
                 <i data-lucide="phone-call" class="w-4 h-4 text-[#F15A24]"></i>
                 <span class="hidden xs:inline">Call</span>
@@ -1596,6 +1221,8 @@
             </a>
         </div>
     </div>
+
+    @include('partials.welcome-registration-popup')
 
     <script>
         lucide.createIcons();

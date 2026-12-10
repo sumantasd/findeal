@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Lead Details #' . $lead->lead_code . ' - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-6">
@@ -97,7 +97,7 @@
 
                 @if($lead->remarks)
                     <div class="pt-4 border-t border-slate-100">
-                        <span class="text-slate-400 font-bold text-xs block mb-1">DSA Remarks & Notes</span>
+                        <span class="text-slate-400 font-bold text-xs block mb-1">Partner Remarks & Notes</span>
                         <p class="text-slate-700 text-xs whitespace-pre-line bg-amber-50/50 p-4 rounded-2xl border border-amber-100 leading-relaxed font-mono">
                             {{ $lead->remarks }}
                         </p>
@@ -120,7 +120,7 @@
                                     <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">{{ $fu->status }}</span>
                                 </div>
                                 <p class="text-slate-600 text-xs">{{ $fu->remarks }}</p>
-                                <span class="text-[10px] text-slate-400 block mt-1">Logged by {{ $fu->user->name ?? 'DSA' }} &bull; {{ \Carbon\Carbon::parse($fu->follow_up_date)->format('d M Y, h:i A') }}</span>
+                                <span class="text-[10px] text-slate-400 block mt-1">Logged by {{ $fu->user->name ?? 'Partner' }} &bull; {{ \Carbon\Carbon::parse($fu->follow_up_date)->format('d M Y, h:i A') }}</span>
                             </div>
                         </div>
                     @empty

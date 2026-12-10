@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Commission Rules - FINDEAL Admin')
-@section('page_title', 'DSA Commission Slabs & Incentive Rules')
+@section('page_title', 'Partner Commission Slabs & Incentive Rules')
 
 @section('portal_content')
 <div x-data="{ 
@@ -65,7 +65,7 @@
                 <span>/</span>
                 <span class="text-[#172B45]">Commission Rules</span>
             </div>
-            <h1 class="text-xl font-black text-[#172B45] tracking-tight">DSA Commission Rules & Incentives Engine</h1>
+            <h1 class="text-xl font-black text-[#172B45] tracking-tight">Partner Commission Rules & Incentives Engine</h1>
             <p class="text-xs text-slate-500 font-medium">Lender-aware commission matrix with date windowing, precedence priorities, and conflict prevention.</p>
         </div>
         <div class="flex items-center gap-2.5">
@@ -116,7 +116,7 @@
             <div>
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Avg Partner Share</span>
                 <span class="text-2xl font-black text-[#F4511E] mt-0.5 block">{{ $metrics['default_share'] ?? 70 }}%</span>
-                <span class="text-[10px] text-slate-500 font-semibold mt-1 block">DSA Brokerage Split</span>
+                <span class="text-[10px] text-slate-500 font-semibold mt-1 block">Partner Commission Split</span>
             </div>
             <div class="w-10 h-10 rounded-xl bg-[#F4511E]/10 text-[#F4511E] flex items-center justify-center shrink-0">
                 <i data-lucide="pie-chart" class="w-5 h-5"></i>
@@ -150,13 +150,13 @@
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">DSA Partner Share (% of Gross)</label>
+                <label class="block font-bold text-slate-700 mb-1">FINDEAL Partner Share (% of Gross)</label>
                 <input type="number" x-model="simShare" step="1" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono font-bold focus:outline-none focus:border-[#064A78]">
             </div>
 
             <div class="bg-[#F8FAFC] p-3 rounded-2xl border border-[#E8EDF3] flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] text-slate-400 font-bold uppercase block">Simulated Net DSA Payout</span>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase block">Simulated Net Partner Payout</span>
                     <span class="text-lg font-black text-[#F4511E]" x-text="'₹' + simPartner.toLocaleString('en-IN')"></span>
                     <span class="text-[9px] text-slate-400 block font-mono" x-text="'Gross ₹' + simGross.toLocaleString('en-IN') + ' (Spread ₹' + simCompany.toLocaleString('en-IN') + ')'"></span>
                 </div>
@@ -188,7 +188,7 @@
                         <th class="py-3.5 px-4">Lender</th>
                         <th class="py-3.5 px-4">Ticket Range (₹)</th>
                         <th class="py-3.5 px-4">Gross Rate</th>
-                        <th class="py-3.5 px-4">DSA Share</th>
+                        <th class="py-3.5 px-4">Partner Share</th>
                         <th class="py-3.5 px-4">Effective Window</th>
                         <th class="py-3.5 px-4">Status</th>
                         <th class="py-3.5 px-4 text-right">Actions</th>
@@ -334,7 +334,7 @@
                         <input type="number" step="0.01" name="commission_value" value="2.00" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#064A78]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">DSA Partner Share (%) *</label>
+                        <label class="block font-bold text-slate-700 mb-1">FINDEAL Partner Share (%) *</label>
                         <input type="number" step="0.01" name="partner_share_pct" value="70.00" max="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#064A78]">
                     </div>
                 </div>
@@ -425,7 +425,7 @@
                         <input type="number" step="0.01" name="commission_value" x-model="currentRule.commission_value" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#064A78]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">DSA Partner Share (%) *</label>
+                        <label class="block font-bold text-slate-700 mb-1">FINDEAL Partner Share (%) *</label>
                         <input type="number" step="0.01" name="partner_share_pct" x-model="currentRule.partner_share_pct" max="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#064A78]">
                     </div>
                 </div>

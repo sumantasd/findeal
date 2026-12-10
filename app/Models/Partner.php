@@ -11,10 +11,30 @@ class Partner extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'partner_code', 'company_name', 'business_type',
+        'user_id', 'partner_code', 'company_name', 'business_type', 'applicant_category',
         'pan_number', 'gst_number', 'bank_name', 'account_number',
-        'ifsc_code', 'tier', 'total_earnings', 'status'
+        'ifsc_code', 'tier', 'total_earnings', 'status',
+        'franchise_status', 'partner_code_activated_at', 'activated_by'
     ];
+
+    protected $casts = [
+        'partner_code_activated_at' => 'datetime',
+    ];
+
+    public function franchiseApplication()
+    {
+        return $this->hasOne(PartnerFranchiseApplication::class, 'partner_id')->latest('id');
+    }
+
+    public function isOperationalApproved(): bool
+    {
+        if (empty($this->partner_code)) {
+            return false;
+        }
+
+        return $this->franchise_status === 'approved'
+            && in_array(strtolower((string) $this->status), ['approved', 'active'], true);
+    }
 
     public function user()
     {

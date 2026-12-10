@@ -82,7 +82,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
                 <div class="relative md:col-span-2">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" name="search" value="{{ $searchQuery }}" placeholder="Search Application No, borrower, phone, DSA code..."
+                    <input type="text" name="search" value="{{ $searchQuery }}" placeholder="Search Application No, borrower, phone, Partner code..."
                            class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-[#F4511E] font-medium text-slate-700 bg-slate-50/50">
                 </div>
 
@@ -203,7 +203,7 @@
                                     {{ $app->partner->partner_code }}
                                 </span>
                                 <span class="text-[9.5px] text-slate-400 truncate max-w-[120px] block mt-0.5">
-                                    {{ $app->partner->company_name ?? ($app->partner->user?->name ?? 'DSA') }}
+                                    {{ $app->partner->company_name ?? ($app->partner->user?->name ?? 'FINDEAL Partner') }}
                                 </span>
                             @else
                                 <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">Direct Customer</span>
@@ -349,7 +349,7 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="p-3 bg-slate-50 rounded-xl">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Sourced by DSA Partner</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Sourced by FINDEAL Partner</span>
                             <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="(selectedApp?.partner?.partner_code || 'Direct Customer') + ' • ' + (selectedApp?.partner?.company_name || '')"></span>
                         </div>
                         <div class="p-3 bg-slate-50 rounded-xl">

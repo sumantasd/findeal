@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'My Loan Applications - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-6">

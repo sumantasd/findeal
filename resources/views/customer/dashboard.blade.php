@@ -34,7 +34,7 @@
                 </h1>
 
                 <p class="text-slate-200 text-xs sm:text-sm leading-relaxed font-medium">
-                    Manage your loan applications, track real-time verification milestones, upload KYC documents, and view repayment schedules across 50+ banking partners.
+                    Manage your loan applications, track real-time verification milestones, and upload KYC documents across 50+ banking and NBFC partners.
                 </p>
             </div>
 
@@ -57,6 +57,53 @@
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-3">
             <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
             <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    <!-- Saved Homepage Eligibility Enquiries (Optional Next Step) -->
+    @if(isset($savedEligibilityLeads) && $savedEligibilityLeads->isNotEmpty())
+        <div class="bg-white rounded-2xl p-5 border border-orange-200/80 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#F4511E]"></span>
+                    <h2 class="text-sm font-black text-[#06345B] uppercase tracking-wider">Saved Loan Enquiries</h2>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500">Continue your application whenever you're ready</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+                @foreach($savedEligibilityLeads as $savedLead)
+                    <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-blue-50 text-[#06345B] font-mono text-[11px] font-bold">{{ $savedLead->lead_code }}</span>
+                                <span class="text-sm font-extrabold text-[#172B45]">{{ $savedLead->category?->name ?? ($savedLead->form_payload['category_label'] ?? 'Loan Enquiry') }}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
+                                <span>Amount: <strong class="text-slate-800">₹{{ number_format($savedLead->requested_amount) }}</strong></span>
+                                @if($savedLead->tenure_years)
+                                    <span>• Tenure: <strong class="text-slate-800">{{ $savedLead->tenure_years }} {{ $savedLead->tenure_years == 1 ? 'Year' : 'Years' }}</strong></span>
+                                @endif
+                                <span>• Mobile: <strong class="text-slate-800">+91 {{ $savedLead->phone }}</strong></span>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            @if($savedLead->loanApplication)
+                                <a href="{{ route('customer.apply', ['draft_id' => $savedLead->loanApplication->id]) }}"
+                                   class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4511E] hover:bg-[#E64A19] text-white font-extrabold text-xs shadow-sm transition">
+                                    <span>Continue Loan Application</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                            @else
+                                <a href="{{ route('customer.apply', ['category_id' => $savedLead->loan_category_id]) }}"
+                                   class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4511E] hover:bg-[#E64A19] text-white font-extrabold text-xs shadow-sm transition">
+                                    <span>Continue Loan Application</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         </div>
     @endif
 
@@ -129,69 +176,17 @@
             <span class="text-xs font-bold text-slate-600">Rejected</span>
             <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-black text-xs">{{ $stats['rejected'] }}</span>
         </a>
-        <a href="{{ route('customer.repayments') }}" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-emerald-400 transition flex items-center justify-between">
+        <a href="{{ route('customer.applications.index', ['tab' => 'disbursed']) }}" class="p-3 bg-white rounded-xl border border-slate-200 hover:border-emerald-400 transition flex items-center justify-between">
             <span class="text-xs font-bold text-slate-600">Disbursed Loans</span>
             <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-black text-xs">{{ $stats['disbursed'] }}</span>
         </a>
     </div>
 
     <!-- ======================================================== -->
-    <!-- 3. UPCOMING REPAYMENT & DOCUMENT ALERT ROW               -->
+    <!-- 3. DOCUMENT COMPLIANCE ALERT ROW                         -->
     <!-- ======================================================== -->
-    @if($upcomingRepayment || $pendingDocuments->isNotEmpty())
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            <!-- Upcoming Repayment Widget (if active loan exists) -->
-            @if($upcomingRepayment)
-                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs relative overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center gap-2">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
-                                    <i data-lucide="calendar" class="w-4 h-4"></i>
-                                </div>
-                                <h3 class="text-sm font-black text-[#172B45] uppercase tracking-wider">Upcoming EMI Repayment</h3>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black uppercase">
-                                Active Loan
-                            </span>
-                        </div>
-
-                        <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 mb-4">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-medium text-slate-500">Scheduled EMI</span>
-                                <span class="text-xl font-black text-[#172B45]">₹{{ number_format($upcomingRepayment['emi_amount'], 2) }}</span>
-                            </div>
-                            <div class="flex items-center justify-between text-xs text-slate-600">
-                                <span>Next Due Date</span>
-                                <span class="font-bold text-[#F4511E]">{{ $upcomingRepayment['next_due_date']->format('d M, Y') }}</span>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                <span class="block text-[10px] text-slate-400 font-bold uppercase">Principal</span>
-                                <span class="font-black text-slate-800">₹{{ number_format($upcomingRepayment['principal']) }}</span>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                <span class="block text-[10px] text-slate-400 font-bold uppercase">Rate</span>
-                                <span class="font-black text-slate-800">{{ $upcomingRepayment['interest_rate'] }}%</span>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                <span class="block text-[10px] text-slate-400 font-bold uppercase">Lender</span>
-                                <span class="font-black text-slate-800 truncate">{{ $upcomingRepayment['lender'] }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-[11px] text-slate-500 font-medium">Auto-debit / NACH handled via lender</span>
-                        <a href="{{ route('customer.repayments') }}" class="text-xs font-black text-[#064A78] hover:text-[#F4511E] flex items-center gap-1">
-                            Full Amortization <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                        </a>
-                    </div>
-                </div>
-            @endif
+    @if($pendingDocuments->isNotEmpty())
+        <div class="grid grid-cols-1 gap-6">
 
             <!-- Pending Documents / Compliance Alert -->
             @if($pendingDocuments->isNotEmpty())
@@ -440,12 +435,12 @@
             <p class="text-[11px] text-slate-400 mt-1">Upload & manage KYC files</p>
         </a>
 
-        <a href="{{ route('customer.repayments') }}" class="p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 shadow-2xs hover:shadow-xs transition group">
+        <a href="{{ route('customer.applications.index') }}" class="p-5 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 shadow-2xs hover:shadow-xs transition group">
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                <i data-lucide="file-text" class="w-5 h-5"></i>
             </div>
-            <h3 class="font-bold text-xs sm:text-sm text-[#172B45]">Repayments</h3>
-            <p class="text-[11px] text-slate-400 mt-1">Schedule & active EMIs</p>
+            <h3 class="font-bold text-xs sm:text-sm text-[#172B45]">My Applications</h3>
+            <p class="text-[11px] text-slate-400 mt-1">Track status &amp; lender stages</p>
         </a>
 
         <a href="{{ route('customer.support') }}" class="p-5 rounded-2xl bg-white border border-slate-200 hover:border-purple-500 shadow-2xs hover:shadow-xs transition group">

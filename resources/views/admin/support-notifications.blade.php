@@ -18,7 +18,7 @@
     <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h2 class="text-xl font-black text-[#172B45]">Administrative System Alerts & Broadcasts</h2>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Publish bulletins, partner notifications, policy updates, and critical system alerts across customer and DSA portals.</p>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">Publish bulletins, partner notifications, policy updates, and critical system alerts across customer and partner portals.</p>
         </div>
         <button @click="broadcastModal = true" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#06345B] hover:bg-[#064A78] text-white text-xs font-bold shadow-xs transition">
             <i data-lucide="send" class="w-4 h-4 text-[#F4511E]"></i> Create Broadcast Alert
@@ -50,7 +50,7 @@
                 <select name="target_audience" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#06345B]">
                     <option value="">All Audiences</option>
                     <option value="all_users" {{ request('target_audience') === 'all_users' ? 'selected' : '' }}>All Platform Users</option>
-                    <option value="all_partners" {{ request('target_audience') === 'all_partners' ? 'selected' : '' }}>DSA Partners Only</option>
+                    <option value="all_partners" {{ request('target_audience') === 'all_partners' ? 'selected' : '' }}>FINDEAL Partners Only</option>
                     <option value="all_customers" {{ request('target_audience') === 'all_customers' ? 'selected' : '' }}>Borrowers Only</option>
                     <option value="staff" {{ request('target_audience') === 'staff' ? 'selected' : '' }}>Internal Staff</option>
                 </select>
@@ -226,7 +226,7 @@
                         <label class="block font-bold text-slate-700 mb-1">Audience *</label>
                         <select name="target_audience" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-[#064A78]">
                             <option value="all_users">All Users</option>
-                            <option value="all_partners">DSA Partners</option>
+                            <option value="all_partners">FINDEAL Partners</option>
                             <option value="all_customers">Borrowers</option>
                             <option value="staff">Internal Staff</option>
                         </select>

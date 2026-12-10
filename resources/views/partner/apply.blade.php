@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Create Loan Application - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="max-w-5xl mx-auto space-y-6" 
@@ -181,10 +181,10 @@
                     <p class="font-bold text-sm">Please select a Loan Category above to display relevant dynamic fields.</p>
                 </div>
 
-                <!-- 3.1 PERSONAL LOAN FORM -->
+                <!-- 3.1 SALARIED PERSONAL LOAN FORM -->
                 <div x-show="currentSlug.includes('personal')" class="p-6 rounded-2xl bg-indigo-50/40 border border-indigo-100 space-y-4">
                     <div class="flex items-center gap-2 text-indigo-900 font-black text-sm">
-                        <i data-lucide="user" class="w-4 h-4 text-indigo-600"></i> Personal Loan Employment & Financial Profile
+                        <i data-lucide="user" class="w-4 h-4 text-indigo-600"></i> Salaried Personal Loan Employment & Financial Profile
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
@@ -645,7 +645,7 @@
                             </div>
                             <div>
                                 <label class="block font-bold text-slate-700 mb-1">Loan Type</label>
-                                <input type="text" name="consolidate_type_1" value="{{ old('consolidate_type_1') }}" placeholder="e.g. Personal Loan" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                                <input type="text" name="consolidate_type_1" value="{{ old('consolidate_type_1') }}" placeholder="e.g. Salaried Personal Loan" class="w-full px-3 py-2 rounded-xl border border-slate-200">
                             </div>
                             <div>
                                 <label class="block font-bold text-slate-700 mb-1">Outstanding (INR)</label>

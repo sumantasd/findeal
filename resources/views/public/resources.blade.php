@@ -211,7 +211,7 @@
         </div>
 
         <!-- 3. FEATURED GUIDES & ARTICLES SECTION -->
-        <div x-show="['financial-guides', 'loan-guides', 'credit-card-guides', 'insurance-guides', 'financial-planning'].includes(activeTab)" class="space-y-6">
+        <div x-show="['financial-guides', 'loan-guides', 'financial-planning'].includes(activeTab)" class="space-y-6">
             <div class="flex justify-between items-center">
                 <div>
                     <h2 class="text-2xl font-black text-slate-900">Featured Educational Guides</h2>
@@ -341,7 +341,7 @@
                         <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">2</div>
                         <div>
                             <h5 class="font-bold text-slate-900 text-xs">Keep Credit Utilization Below 30%</h5>
-                            <p class="text-[11px] text-slate-600 mt-0.5">Do not max out credit card limits. High utilization signals financial dependency.</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Do not max out revolving credit limits. High utilization signals financial dependency.</p>
                         </div>
                     </div>
 
@@ -357,7 +357,7 @@
                         <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">4</div>
                         <div>
                             <h5 class="font-bold text-slate-900 text-xs">Maintain Vintage Credit Accounts</h5>
-                            <p class="text-[11px] text-slate-600 mt-0.5">Do not close your oldest credit cards. Older accounts lengthen your average credit history vintage.</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">Retain your oldest active credit accounts. Older accounts lengthen your average credit history vintage.</p>
                         </div>
                     </div>
                 </div>

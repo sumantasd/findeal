@@ -88,7 +88,7 @@
                 :class="selectedTab === 'dsa' ? 'border-[#F4511E] text-[#F4511E] font-bold' : 'border-transparent text-slate-500 hover:text-slate-800 font-semibold'"
                 class="py-3 px-4 text-xs border-b-2 transition flex items-center gap-2">
             <i data-lucide="handshake" class="w-4 h-4"></i>
-            <span>DSA Sourced Allocation</span>
+            <span>Partner Sourced Allocation</span>
         </button>
     </div>
 
@@ -259,13 +259,13 @@
     <!-- TAB 3: DSA ALLOCATION -->
     <div x-show="selectedTab === 'dsa'" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100">
-            <h3 class="text-xs font-bold text-[#172B45] uppercase tracking-wider">DSA Partner Sourcing Allocation</h3>
+            <h3 class="text-xs font-bold text-[#172B45] uppercase tracking-wider">FINDEAL Partner Sourcing Allocation</h3>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-[#F8FAFC] text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200/60">
                     <tr>
-                        <th class="py-3 px-4">DSA Code</th>
+                        <th class="py-3 px-4">Partner Code</th>
                         <th class="py-3 px-4">Agency / Firm</th>
                         <th class="py-3 px-4">Representative</th>
                         <th class="py-3 px-4 text-center">Total Files Submitted</th>

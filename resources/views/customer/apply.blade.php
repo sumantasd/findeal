@@ -10,15 +10,32 @@
     categoryId: '{{ old('category_id', $draft->category_id ?? request('category_id', $categories->first()?->id ?? '')) }}',
     productId: '{{ old('product_id', $draft->product_id ?? request('product_id', '')) }}',
     lenderId: '{{ old('lender_id', $draft->lender_id ?? '') }}',
+    panNumber: @js(old('pan_number', $draft->loan_details['pan_number'] ?? ($customer->pan_number ?? ''))),
+    city: @js(old('city', $draft->loan_details['city'] ?? ($customer->city ?? ''))),
+    state: @js(old('state', $draft->loan_details['state'] ?? ($customer->state ?? ''))),
     requestedAmount: '{{ old('requested_amount', $draft->requested_amount ?? 500000) }}',
     tenureMonths: '{{ old('tenure_months', $draft->tenure_months ?? 36) }}',
-    loanPurpose: '{{ old('loan_purpose', $draft->loan_details['loan_purpose'] ?? '') }}',
-    employmentType: '{{ old('employment_type', $draft->loan_details['employment_type'] ?? ($customer->employment_type ?? 'Salaried')) }}',
-    monthlyIncome: '{{ old('monthly_income', $draft->loan_details['monthly_income'] ?? ($customer->monthly_income ?? '')) }}',
-    existingEmi: '{{ old('existing_emi', $draft->loan_details['existing_emi'] ?? '0') }}',
-    companyName: '{{ old('company_name', $customer->company_name ?? '') }}',
-    remarks: '{{ old('remarks', $draft->remarks ?? '') }}',
-    
+    loanPurpose: @js(old('loan_purpose', $draft->loan_details['loan_purpose'] ?? '')),
+    employmentType: @js(old('employment_type', $draft->loan_details['employment_type'] ?? ($customer->employment_type ?? ($employmentTypes[0] ?? 'Salaried')))),
+    monthlyIncome: '{{ old('monthly_income', $draft->loan_details['monthly_income'] ?? ($customer->monthly_income > 0 ? $customer->monthly_income : '')) }}',
+    existingEmi: '{{ old('existing_emi', $draft->loan_details['existing_emi'] ?? '') }}',
+    companyName: @js(old('company_name', $draft->loan_details['company_name'] ?? ($customer->company_name ?? ''))),
+    remarks: @js(old('remarks', $draft->remarks ?? '')),
+    minMonthlyIncome: {{ (int) ($minMonthlyIncome ?? 15000) }},
+    existingDocs: {
+        pan_file: @js($existingDocs->get('PAN Card')?->document_name ?? ''),
+        aadhaar_file: @js($existingDocs->get('Aadhaar Card')?->document_name ?? ''),
+        income_proof: @js($existingDocs->get('Income Proof / Salary Slip')?->document_name ?? ''),
+        bank_statement: @js($existingDocs->get('Bank Account Statement')?->document_name ?? ''),
+    },
+    selectedFiles: {
+        pan_file: '',
+        aadhaar_file: '',
+        income_proof: '',
+        bank_statement: '',
+    },
+    stepErrors: {},
+
     get estimatedEmi() {
         const p = parseFloat(this.requestedAmount) || 0;
         const n = parseInt(this.tenureMonths) || 12;
@@ -28,11 +45,59 @@
         return Math.round(emi);
     },
 
+    validateStep(target) {
+        this.stepErrors = {};
+        if (target === 2) {
+            const pan = (this.panNumber || '').trim().toUpperCase();
+            this.panNumber = pan;
+            if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) {
+                this.stepErrors.pan_number = 'Please enter a valid 10-character Indian PAN Card Number (e.g. ABCDE1234F).';
+            }
+            if (!this.city || !this.city.trim()) {
+                this.stepErrors.city = 'City is required.';
+            }
+            if (!this.state || !this.state.trim()) {
+                this.stepErrors.state = 'State is required.';
+            }
+        } else if (target === 3) {
+            if (!this.employmentType || !this.employmentType.trim()) {
+                this.stepErrors.employment_type = 'Please select your employment type.';
+            }
+            if (!this.companyName || !this.companyName.trim()) {
+                this.stepErrors.company_name = 'Employer or business name is required.';
+            }
+            const inc = parseFloat(this.monthlyIncome);
+            if (isNaN(inc) || inc <= 0) {
+                this.stepErrors.monthly_income = 'Please enter a valid positive net monthly income.';
+            } else if (inc < this.minMonthlyIncome) {
+                this.stepErrors.monthly_income = 'The current minimum income requirement for applying is ₹' + this.minMonthlyIncome.toLocaleString('en-IN') + ' per month.';
+            }
+        } else if (target === 5) {
+            if (!this.selectedFiles.pan_file && !this.existingDocs.pan_file) {
+                this.stepErrors.pan_file = 'PAN Card document is required.';
+            }
+            if (!this.selectedFiles.aadhaar_file && !this.existingDocs.aadhaar_file) {
+                this.stepErrors.aadhaar_file = 'Identity proof document is required.';
+            }
+            if (!this.selectedFiles.income_proof && !this.existingDocs.income_proof) {
+                this.stepErrors.income_proof = 'Salary Slip / ITR / Form 16 document is required.';
+            }
+            if (!this.selectedFiles.bank_statement && !this.existingDocs.bank_statement) {
+                this.stepErrors.bank_statement = 'Bank Statement (Last 6 Months) is required.';
+            }
+        }
+        return Object.keys(this.stepErrors).length === 0;
+    },
+
     nextStep() {
+        if (!this.validateStep(this.step)) {
+            return;
+        }
         if (this.step < this.maxStep) this.step++;
         window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     prevStep() {
+        this.stepErrors = {};
         if (this.step > 1) this.step--;
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -85,7 +150,7 @@
             @endphp
 
             @foreach($steps as $num => $s)
-                <button type="button" @click="step = {{ $num }}" 
+                <button type="button" @click="if ({{ $num }} <= step || validateStep(step)) step = {{ $num }}" 
                         class="flex flex-col items-center text-center p-2 rounded-xl transition-all"
                         :class="step === {{ $num }} ? 'bg-[#06345B] text-white shadow-xs' : (step > {{ $num }} ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'text-slate-400 hover:bg-slate-50')">
                     <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black mb-1"
@@ -174,23 +239,33 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Registered Email</label>
-                    <input type="email" value="{{ $user->email }}" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-not-allowed">
+                    <input type="email" value="{{ $user->email ?: 'Not Provided' }}" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-not-allowed">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Mobile Number</label>
                     <input type="text" value="{{ $user->phone }}" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-not-allowed">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">PAN Card Number</label>
-                    <input type="text" value="{{ $customer->pan_number ?: 'Pending KYC' }}" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-not-allowed">
+                    <label for="apply_pan_number" class="block text-xs font-bold text-slate-700 uppercase mb-2">PAN Card Number <span class="text-rose-500">*</span></label>
+                    <input id="apply_pan_number" type="text" name="pan_number" x-model="panNumber"
+                           @input="panNumber = panNumber.toUpperCase()" maxlength="10"
+                           placeholder="e.g. ABCDE1234F"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-mono font-bold uppercase text-[#172B45] focus:outline-none focus:border-[#06345B]">
+                    <p x-show="stepErrors.pan_number" x-text="stepErrors.pan_number" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">City</label>
-                    <input type="text" value="{{ $customer->city ?: 'N/A' }}" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-not-allowed">
+                    <label for="apply_city" class="block text-xs font-bold text-slate-700 uppercase mb-2">City <span class="text-rose-500">*</span></label>
+                    <input id="apply_city" type="text" name="city" x-model="city"
+                           placeholder="Enter your city"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
+                    <p x-show="stepErrors.city" x-text="stepErrors.city" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">State</label>
-                    <input type="text" value="{{ $customer->state ?: 'N/A' }}" readonly class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-not-allowed">
+                    <label for="apply_state" class="block text-xs font-bold text-slate-700 uppercase mb-2">State <span class="text-rose-500">*</span></label>
+                    <input id="apply_state" type="text" name="state" x-model="state"
+                           placeholder="Enter your state"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
+                    <p x-show="stepErrors.state" x-text="stepErrors.state" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
             </div>
 
@@ -221,30 +296,33 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Employment Type <span class="text-rose-500">*</span></label>
-                    <select name="employment_type" x-model="employmentType" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
-                        <option value="Salaried">Salaried (Private / MNC / Govt)</option>
-                        <option value="Self-Employed Professional">Self-Employed Professional (Doctor, CA, Lawyer)</option>
-                        <option value="Self-Employed Business">Self-Employed Business / Trader</option>
-                        <option value="Contractor / Consultant">Contractor / Consultant</option>
+                    <label for="apply_employment_type" class="block text-xs font-bold text-slate-700 uppercase mb-2">Employment Type <span class="text-rose-500">*</span></label>
+                    <select id="apply_employment_type" name="employment_type" x-model="employmentType" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
+                        @foreach($employmentTypes as $empType)
+                            <option value="{{ $empType }}">{{ $empType }}</option>
+                        @endforeach
                     </select>
+                    <p x-show="stepErrors.employment_type" x-text="stepErrors.employment_type" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Employer / Business Name</label>
-                    <input type="text" name="company_name" x-model="companyName" placeholder="e.g. Infosys / ABC Enterprises"
+                    <label for="apply_company_name" class="block text-xs font-bold text-slate-700 uppercase mb-2">Employer / Business Name <span class="text-rose-500">*</span></label>
+                    <input id="apply_company_name" type="text" name="company_name" x-model="companyName" required placeholder="e.g. Infosys / ABC Enterprises"
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
+                    <p x-show="stepErrors.company_name" x-text="stepErrors.company_name" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Net Monthly Income (₹) <span class="text-rose-500">*</span></label>
-                    <input type="number" name="monthly_income" x-model="monthlyIncome" required min="1000" placeholder="e.g. 75000"
+                    <label for="apply_monthly_income" class="block text-xs font-bold text-slate-700 uppercase mb-2">Net Monthly Income (₹) <span class="text-rose-500">*</span></label>
+                    <input id="apply_monthly_income" type="number" name="monthly_income" x-model="monthlyIncome" required min="{{ $minMonthlyIncome }}" placeholder="e.g. 75000"
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
+                    <p class="text-[11px] text-slate-400 mt-1">Minimum required monthly income: ₹{{ number_format($minMonthlyIncome) }}</p>
+                    <p x-show="stepErrors.monthly_income" x-text="stepErrors.monthly_income" class="text-[11px] font-semibold text-rose-600 mt-1"></p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Existing Monthly EMI Obligations (₹)</label>
-                    <input type="number" name="existing_emi" x-model="existingEmi" min="0" placeholder="e.g. 15000 (0 if none)"
+                    <label for="apply_existing_emi" class="block text-xs font-bold text-slate-700 uppercase mb-2">Existing Monthly EMI Obligations (₹)</label>
+                    <input id="apply_existing_emi" type="number" name="existing_emi" x-model="existingEmi" min="0" placeholder="e.g. 15000"
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-[#172B45] focus:outline-none focus:border-[#06345B]">
                 </div>
             </div>
@@ -352,42 +430,62 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- PAN Card -->
                 <div class="p-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] space-y-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="file-text" class="w-4 h-4 text-[#064A78]"></i>
-                        <span class="text-xs font-bold text-[#172B45]">PAN Card</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4 text-[#064A78]"></i>
+                            <span class="text-xs font-bold text-[#172B45]">PAN Card <span class="text-rose-500">*</span></span>
+                        </div>
+                        <span x-show="selectedFiles.pan_file || existingDocs.pan_file" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded" x-text="selectedFiles.pan_file || existingDocs.pan_file"></span>
                     </div>
                     <input type="file" name="pan_file" accept=".pdf,.jpg,.jpeg,.png"
+                           @change="selectedFiles.pan_file = $event.target.files[0]?.name || ''"
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#06345B] file:text-white hover:file:bg-[#064A78]">
+                    <p x-show="stepErrors.pan_file" x-text="stepErrors.pan_file" class="text-[11px] font-semibold text-rose-600"></p>
                 </div>
 
                 <!-- Aadhaar / ID Proof -->
                 <div class="p-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] space-y-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="shield" class="w-4 h-4 text-[#064A78]"></i>
-                        <span class="text-xs font-bold text-[#172B45]">Aadhaar / Passport / Voter ID</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="shield" class="w-4 h-4 text-[#064A78]"></i>
+                            <span class="text-xs font-bold text-[#172B45]">Aadhaar / Passport / Voter ID <span class="text-rose-500">*</span></span>
+                        </div>
+                        <span x-show="selectedFiles.aadhaar_file || existingDocs.aadhaar_file" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded" x-text="selectedFiles.aadhaar_file || existingDocs.aadhaar_file"></span>
                     </div>
                     <input type="file" name="aadhaar_file" accept=".pdf,.jpg,.jpeg,.png"
+                           @change="selectedFiles.aadhaar_file = $event.target.files[0]?.name || ''"
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#06345B] file:text-white hover:file:bg-[#064A78]">
+                    <p x-show="stepErrors.aadhaar_file" x-text="stepErrors.aadhaar_file" class="text-[11px] font-semibold text-rose-600"></p>
                 </div>
 
                 <!-- Income Proof -->
                 <div class="p-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] space-y-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="receipt" class="w-4 h-4 text-[#064A78]"></i>
-                        <span class="text-xs font-bold text-[#172B45]">Salary Slip / ITR / Form 16</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="receipt" class="w-4 h-4 text-[#064A78]"></i>
+                            <span class="text-xs font-bold text-[#172B45]">Salary Slip / ITR / Form 16 <span class="text-rose-500">*</span></span>
+                        </div>
+                        <span x-show="selectedFiles.income_proof || existingDocs.income_proof" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded" x-text="selectedFiles.income_proof || existingDocs.income_proof"></span>
                     </div>
                     <input type="file" name="income_proof" accept=".pdf,.jpg,.jpeg,.png"
+                           @change="selectedFiles.income_proof = $event.target.files[0]?.name || ''"
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#06345B] file:text-white hover:file:bg-[#064A78]">
+                    <p x-show="stepErrors.income_proof" x-text="stepErrors.income_proof" class="text-[11px] font-semibold text-rose-600"></p>
                 </div>
 
                 <!-- Bank Statement -->
                 <div class="p-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] space-y-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="landmark" class="w-4 h-4 text-[#064A78]"></i>
-                        <span class="text-xs font-bold text-[#172B45]">Bank Statement (Last 6 Months)</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="landmark" class="w-4 h-4 text-[#064A78]"></i>
+                            <span class="text-xs font-bold text-[#172B45]">Bank Statement (Last 6 Months) <span class="text-rose-500">*</span></span>
+                        </div>
+                        <span x-show="selectedFiles.bank_statement || existingDocs.bank_statement" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded" x-text="selectedFiles.bank_statement || existingDocs.bank_statement"></span>
                     </div>
                     <input type="file" name="bank_statement" accept=".pdf,.jpg,.jpeg,.png"
+                           @change="selectedFiles.bank_statement = $event.target.files[0]?.name || ''"
                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#06345B] file:text-white hover:file:bg-[#064A78]">
+                    <p x-show="stepErrors.bank_statement" x-text="stepErrors.bank_statement" class="text-[11px] font-semibold text-rose-600"></p>
                 </div>
             </div>
 

@@ -39,11 +39,11 @@
                 <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">COMPANY OVERVIEW</span>
                 <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">About FINDEAL</h2>
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    FINDEAL is an independent digital financial marketplace and credit information platform in India. We simplify loan selection, credit card evaluation, and insurance research by offering 19+ interactive calculators, CIBIL masterclasses, and document checklists.
+                    FINDEAL is an independent digital financial marketplace and credit information platform in India. We simplify loan selection and comparison by offering interactive calculators, CIBIL masterclasses, and document checklists.
                 </p>
                 <div class="p-5 rounded-2xl bg-[#F4F8FC] border border-slate-200 space-y-2">
                     <h4 class="font-extrabold text-[#06345B] text-xs">Media Contact Email</h4>
-                    <p class="text-xs text-slate-600">For press inquiries, brand assets, or official quotes: <strong class="text-[#064A78]">support@findeal.in</strong></p>
+                    <p class="text-xs text-slate-600">For press inquiries, brand assets, or official quotes: <a href="mailto:info@findeal.in" class="font-bold text-[#064A78] hover:text-[#F15A24] transition">info@findeal.in</a></p>
                 </div>
             </div>
 

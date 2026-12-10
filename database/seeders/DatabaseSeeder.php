@@ -131,7 +131,7 @@ class DatabaseSeeder extends Seeder
 
         // 3. Complete Loan Categories (19 categories)
         $categoriesData = [
-            ['name' => 'Personal Loan', 'slug' => 'personal-loan', 'icon' => 'wallet', 'description' => 'Unsecured personal loans up to ₹50 Lakhs with minimal documentation and instant sanction.'],
+            ['name' => 'Salaried Personal Loan', 'slug' => 'personal-loan', 'icon' => 'wallet', 'description' => 'Unsecured salaried personal loans up to ₹50 Lakhs with minimal documentation and instant sanction.'],
             ['name' => 'Business Loan', 'slug' => 'business-loan', 'icon' => 'briefcase', 'description' => 'Collateral-free business expansion funding up to ₹1 Crore for SMEs and entrepreneurs.'],
             ['name' => 'Commercial Loan', 'slug' => 'commercial-loan', 'icon' => 'building-2', 'description' => 'High-value commercial financing for office purchases, warehouses and infrastructure projects.'],
             ['name' => 'MSME Loan', 'slug' => 'msme-loan', 'icon' => 'factory', 'description' => 'Government-backed and institutional loans tailored for registered MSME units.'],

@@ -435,7 +435,7 @@
                         </h4>
                         <div class="bg-[#F8FAFC] p-4 rounded-2xl border border-[#E8EDF3] space-y-3">
                             <div class="flex flex-wrap gap-1.5">
-                                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200">Personal Loan</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[10px] border border-blue-200">Salaried Personal Loan</span>
                                 <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px] border border-emerald-200">Home Loan</span>
                                 <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-[10px] border border-purple-200">Business Loan</span>
                                 <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-[10px] border border-amber-200">Loan Against Property</span>

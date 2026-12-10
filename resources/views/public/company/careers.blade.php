@@ -132,8 +132,8 @@
                 <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                     <i data-lucide="users" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-extrabold text-[#06345B] text-base">Sales & DSA Partnerships</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Managing DSA onboarding, partner relations, lead management support, and advisor networks.</p>
+                <h3 class="font-extrabold text-[#06345B] text-base">Sales & Partner Relations</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Managing partner onboarding, partner relations, lead management support, and advisor networks.</p>
             </div>
 
             <div class="bg-white p-6 rounded-3xl border border-slate-200/80 space-y-3 shadow-xs">

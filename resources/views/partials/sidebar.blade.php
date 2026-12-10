@@ -39,11 +39,11 @@
 
     // Mapping module IDs to navigation sections for enterprise hierarchy
     $sectionHeaders = [
-        'dashboard' => 'Core Platform',
         'agents' => 'Partners & Lenders',
         'operations' => 'Operations & Finance',
-        'website' => 'Content & Analytics',
+        'website' => 'Content & Website',
         'users' => 'Security & System',
+        'settings' => 'System Settings',
     ];
 @endphp
 

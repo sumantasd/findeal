@@ -334,7 +334,7 @@ class DsaManagementService
 
         $callback = function () use ($partnersCollection) {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['DSA ID', 'Partner Code', 'Name', 'Email', 'Mobile', 'Company / Agency', 'Business Type', 'PAN Number', 'GST Number', 'Bank Name', 'Account Number', 'IFSC Code', 'Total Earnings (₹)', 'KYC Status', 'Account Status', 'Registration Date']);
+            fputcsv($handle, ['Partner ID', 'Partner Code', 'Name', 'Email', 'Mobile', 'Company / Firm', 'Business Type', 'PAN Number', 'GST Number', 'Bank Name', 'Account Number', 'IFSC Code', 'Total Earnings (₹)', 'KYC Status', 'Account Status', 'Registration Date']);
 
             foreach ($partnersCollection as $p) {
                 fputcsv($handle, [

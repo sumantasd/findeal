@@ -195,7 +195,7 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] uppercase mb-1">Question</label>
-                    <input type="text" name="question" required placeholder="e.g., What documents are required for a personal loan?" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white text-[#172B45]">
+                    <input type="text" name="question" required placeholder="e.g., What documents are required for a salaried personal loan?" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold bg-white text-[#172B45]">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] uppercase mb-1">Answer</label>

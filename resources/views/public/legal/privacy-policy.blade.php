@@ -17,7 +17,7 @@
         
         <div class="space-y-3">
             <h2 class="text-lg font-black text-[#032F4F]">1. Information We Collect</h2>
-            <p>At FINDEAL, we respect your privacy and are committed to protecting your personal information. When you apply for loan products, credit cards, or financial advisory services through our platform, we collect information necessary to process your eligibility assessments.</p>
+            <p>At FINDEAL, we respect your privacy and are committed to protecting your personal information. When you apply for loan products or financial advisory services through our platform, we collect information necessary to process your eligibility assessments.</p>
             <ul class="list-disc pl-5 space-y-1 font-medium">
                 <li>Personal Identity Data (Full Name, Date of Birth, PAN, Aadhaar number)</li>
                 <li>Contact Information (Mobile Number, Email Address, Residential Address)</li>
@@ -37,7 +37,7 @@
 
         <div class="space-y-3">
             <h2 class="text-lg font-black text-[#032F4F]">4. Contact Us</h2>
-            <p>If you have any questions or concerns regarding our privacy practices, please reach out to our grievance team at <a href="mailto:support@findeal.in" class="text-[#064A78] font-bold underline">support@findeal.in</a>.</p>
+            <p>If you have any questions or concerns regarding our privacy practices, please reach out to our grievance team at <a href="mailto:info@findeal.in" class="text-[#064A78] font-bold underline">info@findeal.in</a>.</p>
         </div>
 
     </div>

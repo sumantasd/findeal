@@ -307,7 +307,7 @@
                     <p class="font-bold flex items-center gap-1.5">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#064A78]"></i> Business Policy Safeguard:
                     </p>
-                    <p class="mt-0.5 text-slate-600">DSA Commission is earned <strong>ONLY after the loan has been completely disbursed and the complete disbursement has been verified</strong>. Partial or unverified disbursements will hold the application in 'Partially Disbursed' or 'Pending Verification' state.</p>
+                    <p class="mt-0.5 text-slate-600">Partner Commission is earned <strong>ONLY after the loan has been completely disbursed and the complete disbursement has been verified</strong>. Partial or unverified disbursements will hold the application in 'Partially Disbursed' or 'Pending Verification' state.</p>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-[#E8EDF3]">

@@ -83,7 +83,7 @@
             <a href="{{ route('admin.dashboard.tasks', array_merge(request()->except(['category', 'page']), ['category' => 'dsa'])) }}"
                class="px-4 py-2 rounded-xl transition flex items-center gap-2 {{ $selectedCategory === 'dsa' ? 'bg-[#06345B] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
                 <i data-lucide="users" class="w-4 h-4"></i>
-                <span>DSA Onboarding</span>
+                <span>Partner Onboarding</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $selectedCategory === 'dsa' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">
                     {{ $categoryCounts['dsa'] ?? 0 }}
                 </span>

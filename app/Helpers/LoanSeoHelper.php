@@ -77,27 +77,27 @@ class LoanSeoHelper
     private static function allLoanData(): array
     {
         return [
-            // 1. PERSONAL LOAN
+            // 1. SALARIED PERSONAL LOAN
             'personal-loan' => [
                 'category_label' => 'PERSONAL FINANCE SOLUTIONS',
                 'heading_prefix' => 'Understand Your ',
-                'heading_highlight' => 'Personal Loan',
+                'heading_highlight' => 'Salaried Personal Loan',
                 'heading_suffix' => ' Choices & Schemes',
-                'category_description' => 'Unsecured personal loans with instant online approval, zero collateral requirements, and flexible tenure for all personal financial needs.',
+                'category_description' => 'Unsecured salaried personal loans with instant online approval, zero collateral requirements, and flexible tenure for all personal financial needs.',
                 'highlights' => [
                     'Unsecured loan up to ₹50 Lakhs with zero collateral required',
                     'Instant digital disbursal directly into your bank account',
                     'Flexible repayment tenure ranging from 12 to 72 months',
                     'Competitive interest rates starting from 10.50% p.a.'
                 ],
-                'h2_title' => 'Complete Guide to Personal Loans in India',
+                'h2_title' => 'Complete Guide to Salaried Personal Loans in India',
                 'intro_paragraphs' => [
-                    'A Personal Loan is a multi-purpose unsecured credit facility offered by banks and non-banking financial companies (NBFCs) without requiring collateral or asset pledge. It provides immediate liquidity for unexpected emergencies or planned life milestones.',
-                    'With FINDEAL, borrowers can compare personalized offers from top Indian banks like HDFC, ICICI, SBI, and Axis Bank. Our digital paperless process ensures hassle-free verification and swift loan sanctioning within hours.'
+                    'A Salaried Personal Loan is a multi-purpose unsecured credit facility offered by banks and non-banking financial companies (NBFCs) without requiring collateral or asset pledge. It provides immediate liquidity for unexpected emergencies or planned life milestones.',
+                    'With FINDEAL, salaried borrowers can compare personalized offers from top Indian banks like HDFC, ICICI, SBI, and Axis Bank. Our digital paperless process ensures hassle-free verification and swift loan sanctioning within hours.'
                 ],
                 'who_should_apply' => [
-                    'title' => 'Who Should Consider a Personal Loan?',
-                    'content' => 'Salaried employees in private or public sector firms, self-employed doctors, CAs, and business owners with a stable income history and CIBIL score of 700 or above are ideal candidates for quick personal loan approvals.'
+                    'title' => 'Who Should Consider a Salaried Personal Loan?',
+                    'content' => 'Salaried employees in private or public sector firms with a stable income history and CIBIL score of 700 or above are ideal candidates for quick salaried personal loan approvals.'
                 ],
                 'key_purposes' => [
                     'title' => 'Common Use Cases & Benefits',
@@ -119,7 +119,7 @@ class LoanSeoHelper
                     'cibil_score' => '700+ Ideal',
                     'disbursal_time' => 'Same Day Disbursal'
                 ],
-                'bottom_features_title' => 'Popular Uses of Personal Loans',
+                'bottom_features_title' => 'Popular Uses of Salaried Personal Loans',
                 'bottom_features' => [
                     ['title' => 'Medical Expenses', 'desc' => 'Cover urgent hospitalization and medical treatments instantly.', 'icon' => 'heart-pulse'],
                     ['title' => 'Wedding Expenses', 'desc' => 'Fund venue, catering, and attire without liquidating savings.', 'icon' => 'sparkles'],

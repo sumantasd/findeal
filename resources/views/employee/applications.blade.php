@@ -104,7 +104,7 @@
                                 <div class="text-[11px] text-slate-500">Submitted {{ $app->created_at->format('d M Y') }}</div>
                                 @if($app->partner)
                                     <div class="text-[10px] text-sky-600 font-semibold mt-0.5">
-                                        Partner: {{ $app->partner->partner_code ?? 'DSA' }}
+                                        Partner: {{ $app->partner->partner_code ?? 'Partner' }}
                                     </div>
                                 @endif
                             </td>

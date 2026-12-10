@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Suspended Agents - FINDEAL Admin')
-@section('page_title', 'Suspended & Blocked DSA Partners')
+@section('portal_title', 'Suspended Partners - FINDEAL Admin')
+@section('page_title', 'Suspended & Blocked FINDEAL Partners')
 
 @section('portal_content')
 <div x-data="{ 
@@ -28,8 +28,8 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700">Risk & Compliance</span>
                 <span class="text-xs text-slate-400 font-semibold">• Enforcement Desk</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Suspended & Blocked DSA Partners</h1>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Directory of agent partners whose platform routing, lead submissions, and payout disbursements have been frozen due to compliance or operational review.</p>
+            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Suspended & Blocked FINDEAL Partners</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">Directory of partners whose platform routing, lead submissions, and payout disbursements have been frozen due to compliance or operational review.</p>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('admin.agents.active') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
@@ -44,7 +44,7 @@
     <!-- Quick Metric Cards -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
-            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Suspended Agents</span>
+            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Suspended Partners</span>
             <div class="flex items-baseline justify-between mt-1.5">
                 <span class="text-2xl font-black text-rose-600">{{ number_format($totalSuspended) }}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700">Deactivated</span>
@@ -124,7 +124,7 @@
                 <thead class="bg-[#F8FAFC] text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200/60">
                     <tr>
                         <th class="py-3 px-4">Partner Code</th>
-                        <th class="py-3 px-4">Agent / Firm</th>
+                        <th class="py-3 px-4">Partner / Firm</th>
                         <th class="py-3 px-4">Contact</th>
                         <th class="py-3 px-4">KYC Compliance</th>
                         <th class="py-3 px-4">Suspension Date</th>
@@ -200,9 +200,9 @@
                                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                                     <i data-lucide="shield-check" class="w-6 h-6"></i>
                                 </div>
-                                <h4 class="text-sm font-bold text-[#172B45]">No Suspended Agents</h4>
+                                <h4 class="text-sm font-bold text-[#172B45]">No Suspended Partners</h4>
                                 <p class="text-xs text-slate-400 leading-relaxed">
-                                    There are currently no partner accounts under suspension. The active DSA network is in good standing and routing borrower applications smoothly.
+                                    There are currently no partner accounts under suspension. The active partner network is in good standing and routing borrower applications smoothly.
                                 </p>
                                 <div class="pt-2">
                                     <a href="{{ route('admin.agents.active') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#06345B] hover:bg-[#084273] text-white text-xs font-bold transition shadow-xs">
@@ -243,7 +243,7 @@
                             <i data-lucide="alert-octagon" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="text-base font-black text-[#172B45]">Suspended Agent Details</h3>
+                            <h3 class="text-base font-black text-[#172B45]">Suspended Partner Details</h3>
                             <span class="text-xs font-mono font-bold text-[#06345B]" x-text="selectedAgent?.partner_code"></span>
                         </div>
                     </div>
@@ -310,7 +310,7 @@
                 </div>
 
                 <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] text-slate-500 font-medium">To restore access, click Reactivate Agent below.</span>
+                    <span class="text-[11px] text-slate-500 font-medium">To restore access, click Reactivate Partner below.</span>
                     <div class="flex items-center gap-2">
                         <button type="button" @click="inspectModal = false" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
                             Close
@@ -347,7 +347,7 @@
                                 <i data-lucide="check-circle" class="w-5 h-5"></i>
                             </div>
                             <div>
-                                <h3 class="text-base font-black text-[#172B45]">Reactivate DSA Partner</h3>
+                                <h3 class="text-base font-black text-[#172B45]">Reactivate FINDEAL Partner</h3>
                                 <span class="text-xs font-mono font-bold text-emerald-800" x-text="reactivateAgentCode"></span>
                             </div>
                         </div>
@@ -362,7 +362,7 @@
                         </p>
                         <div class="p-3 bg-emerald-50/60 rounded-xl border border-emerald-100 text-emerald-800 text-[11px] leading-relaxed">
                             <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-emerald-600"></i>
-                            Upon reactivation, the partner's linked user account will be set to <strong>Active</strong>, allowing full login access to the DSA Partner portal and borrower lead submission.
+                            Upon reactivation, the partner's linked user account will be set to <strong>Active</strong>, allowing full login access to the FINDEAL Partner portal and borrower lead submission.
                         </div>
 
                         <div>

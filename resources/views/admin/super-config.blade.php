@@ -89,8 +89,8 @@
                     <label class="flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" name="dsa_registration_enabled" value="1" {{ ($platformFlags['dsa_registration_enabled'] ?? '1') == '1' ? 'checked' : '' }} class="w-4 h-4 text-[#F4511E] rounded mt-0.5">
                         <div>
-                            <span class="text-xs font-bold text-[#172B45] block">DSA Partner Self-Registration</span>
-                            <span class="text-[11px] text-[#64748B] block mt-0.5">Allow loan agents to register new accounts via the public portal.</span>
+                            <span class="text-xs font-bold text-[#172B45] block">Partner Self-Registration</span>
+                            <span class="text-[11px] text-[#64748B] block mt-0.5">Allow FINDEAL Partners to register new accounts via the public portal.</span>
                         </div>
                     </label>
                 </div>
@@ -153,66 +153,6 @@
             </div>
         </div>
     </form>
-
-    <!-- SECTION 2: RUNTIME DIAGNOSTICS & SYSTEM ENVIRONMENT -->
-    <div class="bg-white p-6 rounded-2xl border border-[#E8EDF3] shadow-xs space-y-4">
-        <div class="flex items-center justify-between border-b pb-3 border-[#E8EDF3]">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-slate-100 text-[#06345B] flex items-center justify-center font-bold">
-                    <i data-lucide="cpu" class="w-5 h-5 text-[#06345B]"></i>
-                </div>
-                <div>
-                    <h3 class="text-base font-extrabold text-[#172B45]">Server & Runtime Environment Diagnostics</h3>
-                    <p class="text-xs text-[#64748B]">Host configuration, framework version, drivers, and process resource allocations.</p>
-                </div>
-            </div>
-            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold text-xs rounded-lg border border-emerald-200">
-                PHP {{ $diagnostics['php_version'] }} &bull; Laravel {{ $diagnostics['laravel_version'] }}
-            </span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs">
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Operating System</span>
-                <p class="font-bold text-[#172B45] mt-1 truncate" title="{{ $diagnostics['server_os'] }}">{{ $diagnostics['server_os'] }}</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Environment</span>
-                <p class="font-bold text-[#06345B] uppercase mt-1">{{ $diagnostics['app_env'] }}</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Database</span>
-                <p class="font-bold text-[#172B45] mt-1">{{ $diagnostics['db_name'] }} ({{ $diagnostics['db_connection'] }})</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Cache Driver</span>
-                <p class="font-bold text-[#172B45] mt-1 font-mono uppercase">{{ $diagnostics['cache_driver'] }}</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Session Driver</span>
-                <p class="font-bold text-[#172B45] mt-1 font-mono uppercase">{{ $diagnostics['session_driver'] }}</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Queue Driver</span>
-                <p class="font-bold text-[#172B45] mt-1 font-mono uppercase">{{ $diagnostics['queue_connection'] }}</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Memory Limit</span>
-                <p class="font-bold text-[#172B45] mt-1 font-mono">{{ $diagnostics['memory_limit'] }}</p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                <span class="text-[10px] uppercase font-bold text-[#64748B]">Max Execution Time</span>
-                <p class="font-bold text-[#172B45] mt-1 font-mono">{{ $diagnostics['max_execution_time'] }}</p>
-            </div>
-        </div>
-    </div>
 
     <!-- SECTION 3: ROOT ADMINISTRATORS -->
     <div class="bg-white p-6 rounded-2xl border border-[#E8EDF3] shadow-xs space-y-4">

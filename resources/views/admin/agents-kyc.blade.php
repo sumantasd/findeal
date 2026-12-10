@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Agent KYC Verification - FINDEAL Admin')
-@section('page_title', 'DSA KYC Audit & Compliance')
+@section('portal_title', 'Partner KYC Verification - FINDEAL Admin')
+@section('page_title', 'Partner KYC Audit & Compliance')
 
 @section('portal_content')
 <div x-data="{ 
@@ -78,7 +78,7 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F4511E]/10 text-[#F4511E]">Compliance & Legal</span>
                 <span class="text-xs text-slate-400 font-semibold">• Verification Desk</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Agent KYC Document Verification</h1>
+            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Partner KYC Document Verification</h1>
             <p class="text-xs text-slate-500 font-medium mt-0.5">Audit identity proofs, PAN verification, Aadhaar records, and cancelled bank cheques prior to referral partner payout approval.</p>
         </div>
         <div class="flex items-center gap-2.5">
@@ -129,7 +129,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <!-- Search -->
                 <div>
-                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Search Agent / PAN / Code</label>
+                    <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Search Partner / PAN / Code</label>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                         <input type="text" name="search" value="{{ $searchQuery }}" placeholder="Partner code, PAN, firm, name..."
@@ -226,7 +226,7 @@
                                     {{ strtoupper(substr($kyc->partner?->user?->name ?? 'A', 0, 1)) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="font-bold text-[#172B45] text-xs truncate">{{ $kyc->partner?->user?->name ?? 'Agent' }}</p>
+                                    <p class="font-bold text-[#172B45] text-xs truncate">{{ $kyc->partner?->user?->name ?? 'Partner' }}</p>
                                     <p class="text-[11px] text-slate-500 font-medium truncate">{{ $kyc->partner?->company_name ?: 'Individual' }} • {{ $kyc->partner?->user?->phone ?? '—' }}</p>
                                 </div>
                             </div>
@@ -276,7 +276,7 @@
                                         @click="openInspect({{ json_encode([
                                             'id' => $kyc->id,
                                             'partner_code' => $kyc->partner?->partner_code ?? ('#KYC-' . $kyc->id),
-                                            'name' => $kyc->partner?->user?->name ?? 'Agent',
+                                            'name' => $kyc->partner?->user?->name ?? 'Partner',
                                             'email' => $kyc->partner?->user?->email ?? '—',
                                             'phone' => $kyc->partner?->user?->phone ?? '—',
                                             'company' => $kyc->partner?->company_name ?: 'Individual',

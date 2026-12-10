@@ -52,7 +52,7 @@
                 <select name="module" class="w-full py-2 px-3 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none bg-white">
                     <option value="">All Modules</option>
                     <option value="loans" {{ ($filters['module'] ?? '') === 'loans' ? 'selected' : '' }}>Loan Applications</option>
-                    <option value="agents" {{ ($filters['module'] ?? '') === 'agents' ? 'selected' : '' }}>DSA & Partners</option>
+                    <option value="agents" {{ ($filters['module'] ?? '') === 'agents' ? 'selected' : '' }}>FINDEAL Partners</option>
                     <option value="staff" {{ ($filters['module'] ?? '') === 'staff' ? 'selected' : '' }}>Staff & Operations</option>
                     <option value="finance" {{ ($filters['module'] ?? '') === 'finance' ? 'selected' : '' }}>Commissions & Payouts</option>
                     <option value="support" {{ ($filters['module'] ?? '') === 'support' ? 'selected' : '' }}>Support Tickets</option>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Why Choose FINDEAL - Benefits & Platform Advantages')
-@section('meta_description', 'Discover why users trust FINDEAL for loan options, credit card resources, insurance guides, and financial calculators in one place.')
+@section('meta_description', 'Discover why users trust FINDEAL for loan options, financial guides, and loan EMI calculators in one place.')
 
 @section('content')
 
@@ -92,7 +92,7 @@
                 </h2>
 
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                    Navigating loans, credit card terms, and insurance coverage can often feel overwhelming. At FINDEAL, our core goal is to synthesize complex financial details into intuitive calculators, transparent product summaries, and structured educational guides.
+                    Navigating loan options, interest rates, and repayment terms can often feel overwhelming. At FINDEAL, our core goal is to synthesize complex financial details into intuitive calculators, transparent product summaries, and structured educational guides.
                 </p>
 
                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
@@ -135,7 +135,7 @@
                     <i data-lucide="layout-grid" class="w-6 h-6"></i>
                 </div>
                 <h3 class="font-extrabold text-[#06345B] text-base">Multiple Financial Categories</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Discover relevant loan information, credit card resources, insurance information, and other available financial services in one place.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Discover relevant loan information, lender comparisons, eligibility checklists, and other available financial services in one place.</p>
             </div>
 
             <!-- Card 3 -->
@@ -198,7 +198,7 @@
                     </div>
                 </div>
                 <h3 class="font-extrabold text-[#06345B] text-base">Explore Options</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Discover relevant financial information across loans, cards, and insurance.</p>
+                <p class="text-xs text-slate-600 leading-relaxed">Discover relevant financial information across personal, home, business, and property loans.</p>
             </div>
 
             <!-- Step 2 -->

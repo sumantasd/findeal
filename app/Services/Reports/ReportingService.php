@@ -509,12 +509,12 @@ class ReportingService
                 break;
 
             case 'partners':
-                fputcsv($handle, ['Partner Code', 'Agency Name', 'Agent Name', 'Email', 'Phone', 'PAN', 'Status', 'Total Earnings (₹)']);
+                fputcsv($handle, ['Partner Code', 'Firm Name', 'Partner Name', 'Email', 'Phone', 'PAN', 'Status', 'Total Earnings (₹)']);
                 $records = Partner::with('user')->get();
                 foreach ($records as $r) {
                     fputcsv($handle, [
                         $r->partner_code,
-                        $r->agency_name ?? 'Individual DSA',
+                        $r->agency_name ?? 'Individual Partner',
                         $r->user?->name ?? 'N/A',
                         $r->user?->email ?? 'N/A',
                         $r->user?->phone ?? 'N/A',
@@ -545,7 +545,7 @@ class ReportingService
                 break;
 
             case 'applications':
-                fputcsv($handle, ['Application No', 'Customer Name', 'Product', 'Lender', 'DSA Partner', 'Requested Amount (₹)', 'Sanctioned Amount (₹)', 'Disbursed Amount (₹)', 'Status', 'Application Date']);
+                fputcsv($handle, ['Application No', 'Customer Name', 'Product', 'Lender', 'FINDEAL Partner', 'Requested Amount (₹)', 'Sanctioned Amount (₹)', 'Disbursed Amount (₹)', 'Status', 'Application Date']);
                 $records = LoanApplication::with(['customer.user', 'product', 'lender', 'partner.user'])->get();
                 foreach ($records as $r) {
                     fputcsv($handle, [
@@ -584,7 +584,7 @@ class ReportingService
                 break;
 
             case 'commissions':
-                fputcsv($handle, ['Commission ID', 'Application No', 'DSA Partner', 'Lender', 'Disbursed Amount (₹)', 'Rate %', 'Gross Commission (₹)', 'TDS Rate %', 'TDS Amount (₹)', 'Net Payable (₹)', 'Paid Amount (₹)', 'Status']);
+                fputcsv($handle, ['Commission ID', 'Application No', 'FINDEAL Partner', 'Lender', 'Disbursed Amount (₹)', 'Rate %', 'Gross Commission (₹)', 'TDS Rate %', 'TDS Amount (₹)', 'Net Payable (₹)', 'Paid Amount (₹)', 'Status']);
                 $records = Commission::with(['application', 'partner.user', 'lender'])->get();
                 foreach ($records as $r) {
                     fputcsv($handle, [
@@ -606,7 +606,7 @@ class ReportingService
                 break;
 
             case 'payouts':
-                fputcsv($handle, ['Payout ID', 'Voucher / Payout No', 'DSA Partner', 'Amount (₹)', 'TDS Deducted (₹)', 'Net Amount (₹)', 'Bank Reference / UTR', 'Payment Mode', 'Status', 'Payout Date']);
+                fputcsv($handle, ['Payout ID', 'Voucher / Payout No', 'FINDEAL Partner', 'Amount (₹)', 'TDS Deducted (₹)', 'Net Amount (₹)', 'Bank Reference / UTR', 'Payment Mode', 'Status', 'Payout Date']);
                 $records = Payout::with('partner.user')->get();
                 foreach ($records as $r) {
                     fputcsv($handle, [

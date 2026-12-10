@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'DSA Partner Profile - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_title', 'Partner Profile - FINDEAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -9,12 +9,18 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">DSA Partner Profile</h1>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Partner Profile</h1>
             <p class="text-slate-500 text-sm">View partner credentials, tier status, and update contact & payout bank details.</p>
         </div>
+        @if($partner->isOperationalApproved())
         <a href="{{ route('partner.kyc') }}" class="px-5 py-2.5 rounded-2xl bg-[#06345B] hover:bg-[#064A78] text-white font-extrabold text-xs tracking-wider uppercase shadow-md transition flex items-center gap-2">
             <i data-lucide="shield-check" class="w-4 h-4 text-[#F4511E]"></i> Check Partner KYC Status
         </a>
+        @else
+        <a href="{{ route('partner.application-status') }}" class="px-5 py-2.5 rounded-2xl bg-[#06345B] hover:bg-[#064A78] text-white font-extrabold text-xs tracking-wider uppercase shadow-md transition flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-[#F4511E]"></i> View Application Status
+        </a>
+        @endif
     </div>
 
     <!-- Alerts -->
@@ -52,7 +58,7 @@
             </div>
             <div>
                 <h2 class="text-2xl font-black">{{ $partner->company_name ?? Auth::user()->name }}</h2>
-                <p class="text-slate-300 text-xs font-mono mt-1">DSA Partner Code: <strong class="text-white font-bold">{{ $partner->partner_code }}</strong> &bull; Member Since: {{ $partner->created_at->format('d M Y') }}</p>
+                <p class="text-slate-300 text-xs font-mono mt-1">Partner Code: <strong class="text-white font-bold">{{ $partner->partner_code ?: 'Pending Activation' }}</strong> &bull; Member Since: {{ $partner->created_at->format('d M Y') }}</p>
                 <div class="flex items-center gap-2 mt-2">
                     <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-black uppercase tracking-wider">
                         {{ $partner->tier ?? 'Gold' }} Tier
@@ -68,90 +74,125 @@
         </div>
     </div>
 
-    <!-- Edit Profile & Bank Details Form -->
+    <!-- Read-Only Personal, Contact & Business Information -->
     <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-6">
-        <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-            <i data-lucide="building" class="w-5 h-5 text-[#F4511E]"></i> Business & Contact Information
-        </h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="building" class="w-5 h-5 text-[#F4511E]"></i> Personal, Business &amp; Contact Information
+            </h3>
+            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+                Read-Only (Admin Managed)
+            </span>
+        </div>
 
-        <form action="{{ route('partner.profile.update') }}" method="POST" class="space-y-4 text-xs">
-            @csrf
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">Partner / Full Name</label>
+                <input type="text" value="{{ Auth::user()->name }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">Email Address</label>
+                <input type="email" value="{{ Auth::user()->email }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 font-bold">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">Registered Mobile</label>
+                <input type="text" value="+91 {{ Auth::user()->phone }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">PAN Number</label>
+                <input type="text" value="{{ $partner->pan_number ?: ($franchiseApp?->pan_number ?: '—') }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">Business / Centre Name</label>
+                <input type="text" value="{{ $partner->company_name }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">Applicant Category / Type</label>
+                <input type="text" value="{{ $partner->applicant_category ?: $partner->business_type }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-700">
+            </div>
+            <div class="sm:col-span-2 md:col-span-3">
+                <label class="block font-bold text-slate-500 mb-1">Address</label>
+                <input type="text" value="{{ $franchiseApp?->business_address ?: ($franchiseApp?->residential_address ?: '—') }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">District / City</label>
+                <input type="text" value="{{ $franchiseApp?->district ?: ($franchiseApp?->village_town ?: '—') }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">State</label>
+                <input type="text" value="{{ $franchiseApp?->state ?: '—' }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-medium text-slate-700">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-500 mb-1">PIN Code</label>
+                <input type="text" value="{{ $franchiseApp?->pincode ?: '—' }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-medium text-slate-700">
+            </div>
+        </div>
+    </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+    <!-- Payout Bank Account Details -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-4">
+        @php
+            $hasSubmittedBank = !empty($partner->account_number) || !empty($partner->bank_name);
+            $acct = (string) ($partner->account_number ?? '');
+            $maskedAcct = $acct !== '' ? str_repeat('X', max(4, strlen($acct) - 4)) . substr($acct, -4) : '—';
+        @endphp
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h4 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                <i data-lucide="landmark" class="w-5 h-5 text-emerald-600"></i> Payout Bank Account Details
+            </h4>
+            @if(!$partner->isOperationalApproved())
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Awaiting Admin Approval</span>
+            @elseif($hasSubmittedBank)
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Submitted &amp; Locked</span>
+            @else
+                <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">Awaiting Submission</span>
+            @endif
+        </div>
+
+        @if(!$partner->isOperationalApproved())
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
+                Payout bank account details can be submitted only after Admin approves your Partner application and activates your Partner Code.
+            </div>
+        @elseif($hasSubmittedBank)
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Partner / Full Name *</label>
-                    <input type="text" name="name" value="{{ old('name', Auth::user()->name) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:ring-2 focus:ring-[#064A78]">
+                    <label class="block font-bold text-slate-500 mb-1">Bank Name</label>
+                    <input type="text" value="{{ $partner->bank_name }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-700">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Email Address (Login ID)</label>
-                    <input type="email" value="{{ Auth::user()->email }}" disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold">
+                    <label class="block font-bold text-slate-500 mb-1">Account Number (Masked)</label>
+                    <input type="text" value="{{ $maskedAcct }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-slate-700">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Mobile Phone *</label>
-                    <input type="text" name="phone" value="{{ old('phone', Auth::user()->phone) }}" placeholder="10-digit mobile" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 focus:ring-2 focus:ring-[#064A78]">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Alternate Phone</label>
-                    <input type="text" name="alt_phone" value="{{ old('alt_phone', $partner->alt_phone ?? '') }}" placeholder="Office / Alternate phone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Company / Agency Name</label>
-                    <input type="text" name="company_name" value="{{ old('company_name', $partner->company_name) }}" placeholder="e.g. Acme Financial Services" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Business Constitution</label>
-                    <input type="text" name="business_type" value="{{ old('business_type', $partner->business_type) }}" placeholder="Proprietorship, LLP, Pvt Ltd, Individual" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800">
-                </div>
-                <div class="sm:col-span-2 md:col-span-3">
-                    <label class="block font-bold text-slate-700 mb-1">Office / Residential Address</label>
-                    <input type="text" name="address" value="{{ old('address', $partner->address ?? '') }}" placeholder="Street address, building, premises" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">City</label>
-                    <input type="text" name="city" value="{{ old('city', $partner->city ?? '') }}" placeholder="City" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">State</label>
-                    <input type="text" name="state" value="{{ old('state', $partner->state ?? '') }}" placeholder="State" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Pincode</label>
-                    <input type="text" name="pincode" value="{{ old('pincode', $partner->pincode ?? '') }}" placeholder="6-digit PIN" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800">
+                    <label class="block font-bold text-slate-500 mb-1">IFSC Code</label>
+                    <input type="text" value="{{ $partner->ifsc_code }}" readonly disabled class="w-full px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono font-bold text-slate-700 uppercase">
                 </div>
             </div>
-
-            <!-- Payout Bank Account Details -->
-            <div class="pt-6 border-t border-slate-100 space-y-4">
-                <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                    <i data-lucide="landmark" class="w-4 h-4 text-emerald-600"></i> Payout Bank Account Details
-                </h4>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <p class="text-[11px] text-slate-500">Submitted bank details are locked for security. Please raise a support ticket to request Admin verification for any correction.</p>
+        @else
+            <form action="{{ route('partner.profile.update') }}" method="POST" class="space-y-4 text-xs">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Bank Name</label>
-                        <input type="text" name="bank_name" value="{{ old('bank_name', $partner->bank_name) }}" placeholder="HDFC Bank, ICICI Bank..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800">
+                        <label class="block font-bold text-slate-700 mb-1">Bank Name *</label>
+                        <input type="text" name="bank_name" value="{{ old('bank_name') }}" required placeholder="e.g. HDFC Bank" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">Account Number</label>
-                        <input type="text" name="account_number" value="{{ old('account_number', $partner->account_number) }}" placeholder="Bank Account Number" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800">
+                        <label class="block font-bold text-slate-700 mb-1">Account Number *</label>
+                        <input type="text" name="account_number" value="{{ old('account_number') }}" required inputmode="numeric" placeholder="9–18 digit account number" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">IFSC Code</label>
-                        <input type="text" name="ifsc_code" value="{{ old('ifsc_code', $partner->ifsc_code) }}" placeholder="HDFC0001234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 uppercase">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Bank Branch</label>
-                        <input type="text" name="branch_name" value="{{ old('branch_name', $partner->branch_name ?? '') }}" placeholder="Branch Name / Location" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800">
+                        <label class="block font-bold text-slate-700 mb-1">IFSC Code *</label>
+                        <input type="text" name="ifsc_code" value="{{ old('ifsc_code') }}" required maxlength="11" placeholder="e.g. HDFC0001234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 uppercase">
                     </div>
                 </div>
-            </div>
-
-            <div class="pt-4 flex justify-end">
-                <button type="submit" class="px-8 py-3 rounded-2xl bg-[#06345B] hover:bg-[#064A78] text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition">
-                    Save Profile & Bank Info
-                </button>
-            </div>
-        </form>
+                <div class="pt-2 flex justify-end">
+                    <button type="submit" class="px-7 py-3 rounded-2xl bg-[#06345B] hover:bg-[#064A78] text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition cursor-pointer">
+                        Submit Bank Details
+                    </button>
+                </div>
+            </form>
+        @endif
     </div>
 
     <!-- Change Password Security Card -->

@@ -119,9 +119,9 @@
                             <th class="py-3 px-4">Loan Category</th>
                             <th class="py-3 px-4">Requested</th>
                             <th class="py-3 px-4">Tenure</th>
-                            <th class="py-3 px-4">Lender</th>
+                            <th class="py-3 px-4">Partner / Lender</th>
                             <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4">Date</th>
+                            <th class="py-3 px-4">Applied / Updated</th>
                             <th class="py-3 px-4 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -144,7 +144,7 @@
                                     {{ $app->tenure_months ? $app->tenure_months . ' Mos' : 'N/A' }}
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-600">
-                                    {{ $app->lender?->name ?? 'Under Allocation' }}
+                                    {{ $app->lender?->name ?? ($app->partner?->company_name ? 'Partner: ' . $app->partner->company_name : 'Under Allocation') }}
                                 </td>
                                 <td class="py-3.5 px-4">
                                     @php
@@ -163,7 +163,8 @@
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-500">
-                                    {{ $app->created_at->format('d M, Y') }}
+                                    <span class="block text-slate-700">{{ $app->created_at->format('d M, Y') }}</span>
+                                    <span class="block text-[10px] text-slate-400">Upd: {{ $app->updated_at->format('d M, Y') }}</span>
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     <div class="inline-flex items-center gap-1.5">

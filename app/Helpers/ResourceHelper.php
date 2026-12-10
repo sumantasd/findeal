@@ -31,20 +31,6 @@ class ResourceHelper
                 'desc' => 'Understand credit scores, how CIBIL is calculated, and proven ways to boost your score above 750.',
                 'badge' => 'CIBIL Masterclass'
             ],
-            'credit-card-guides' => [
-                'name' => 'Credit Card Guides',
-                'slug' => 'credit-card-guides',
-                'icon' => 'credit-card',
-                'desc' => 'Maximize cashback, understand reward points, avoid debt traps, and compare lifetime free credit cards.',
-                'badge' => 'Card Smart'
-            ],
-            'insurance-guides' => [
-                'name' => 'Insurance Education',
-                'slug' => 'insurance-guides',
-                'icon' => 'heart-pulse',
-                'desc' => 'Demystifying term life insurance, health floater plans, cashless hospitalization, and vehicle claim processes.',
-                'badge' => 'Protection'
-            ],
             'document-checklist' => [
                 'name' => 'Document Checklist Tool',
                 'slug' => 'document-checklist',
@@ -76,8 +62,8 @@ class ResourceHelper
     {
         return [
             'personal-loan' => [
-                'title' => 'Personal Loan Document Checklist',
-                'subtitle' => 'Unsecured personal loan application documents for Salaried and Self-Employed applicants.',
+                'title' => 'Salaried Personal Loan Document Checklist',
+                'subtitle' => 'Unsecured salaried personal loan application documents for Salaried applicants.',
                 'groups' => [
                     [
                         'name' => 'Identity & Address Proof (KYC)',
@@ -206,16 +192,15 @@ class ResourceHelper
     {
         return [
             ['term' => 'Amortization', 'cat' => 'Loans', 'def' => 'The process of spreading out a loan into a series of equal monthly payments (EMI) over time, where early payments consist mostly of interest while later payments reduce the principal.'],
-            ['term' => 'Annual Percentage Rate (APR)', 'cat' => 'Loans & Cards', 'def' => 'The total annual cost of borrowing money expressed as a percentage, including the nominal interest rate plus processing fees, documentation charges, and administrative expenses.'],
-            ['term' => 'Balance Transfer', 'cat' => 'Loans & Cards', 'def' => 'Transferring an outstanding loan or credit card balance from one lender to another in order to secure a lower interest rate, reduce EMI, or extend repayment tenure.'],
+            ['term' => 'Annual Percentage Rate (APR)', 'cat' => 'Loans', 'def' => 'The total annual cost of borrowing money expressed as a percentage, including the nominal interest rate plus processing fees, documentation charges, and administrative expenses.'],
+            ['term' => 'Balance Transfer', 'cat' => 'Loans', 'def' => 'Transferring an outstanding loan balance from one lender to another in order to secure a lower interest rate, reduce EMI, or extend repayment tenure.'],
             ['term' => 'CIBIL Score', 'cat' => 'Credit', 'def' => 'A 3-digit numerical score ranging from 300 to 900 calculated by TransUnion CIBIL that summarizes an individual credit history and repayment reliability in India.'],
             ['term' => 'Collateral', 'cat' => 'Loans', 'def' => 'An asset such as residential property, commercial real estate, gold, or fixed deposits pledged by a borrower to a lender to secure a loan.'],
-            ['term' => 'Credit Utilization Ratio (CUR)', 'cat' => 'Credit Cards', 'def' => 'The percentage of your total available revolving credit line that you are currently using. Maintaining CUR below 30% helps improve your credit score.'],
-            ['term' => 'Debt-to-Income (DTI) Ratio', 'cat' => 'Planning', 'def' => 'The percentage of your gross monthly income that goes towards servicing existing debt obligations, including credit card minimums and EMI payments.'],
+            ['term' => 'Credit Utilization Ratio (CUR)', 'cat' => 'Credit', 'def' => 'The percentage of your total available revolving credit line that you are currently using. Maintaining CUR below 30% helps improve your credit score.'],
+            ['term' => 'Debt-to-Income (DTI) Ratio', 'cat' => 'Planning', 'def' => 'The percentage of your gross monthly income that goes towards servicing existing debt obligations, including monthly EMI and loan payments.'],
             ['term' => 'Equated Monthly Installment (EMI)', 'cat' => 'Loans', 'def' => 'A fixed monetary amount paid by a borrower to a financial institution on a specific calendar date every month until the loan is fully repaid.'],
             ['term' => 'FOIR (Fixed Obligation to Income Ratio)', 'cat' => 'Planning', 'def' => 'A key financial metric used by Indian banks to evaluate a borrower loan eligibility by capping total monthly EMI obligations between 40% and 60% of net monthly income.'],
             ['term' => 'Foreclosure', 'cat' => 'Loans', 'def' => 'Repaying the entire remaining principal balance of a loan before the scheduled maturity date. RBI mandates zero foreclosure charges on floating-rate individual loans.'],
-            ['term' => 'Grace Period', 'cat' => 'Credit Cards', 'def' => 'The interest-free window (usually 20 to 50 days) between a credit card transaction date and the bill payment due date during which no interest is charged if paid in full.'],
             ['term' => 'LTV (Loan-to-Value) Ratio', 'cat' => 'Loans', 'def' => 'The financial ratio of a loan amount relative to the appraised value of the collateral property or vehicle. RBI caps Home Loan LTV between 75% and 90%.'],
             ['term' => 'Prepayment', 'cat' => 'Loans', 'def' => 'Making an advance partial payment towards your loan principal to reduce total interest costs, lower your future monthly EMI, or shorten the loan tenure.'],
             ['term' => 'Processing Fee', 'cat' => 'Loans', 'def' => 'A one-time administrative fee levied by banks and NBFCs to process and evaluate a loan application, typically ranging from 0.50% to 2.50% of the loan amount.'],

@@ -8,7 +8,7 @@
         
         <div class="text-center mb-8">
             <h2 class="text-2xl font-black text-slate-900">Create FINDEAL Account</h2>
-            <p class="text-xs text-slate-500 mt-1">Join as a Customer or DSA Channel Partner</p>
+            <p class="text-xs text-slate-500 mt-1">Join as a Customer or FINDEAL Partner</p>
         </div>
 
         <!-- Role Selector Tabs -->
@@ -17,7 +17,7 @@
                 Customer Account
             </button>
             <button @click="regRole = 'partner'" :class="{ 'bg-white text-slate-900 shadow-xs font-black': regRole === 'partner', 'text-slate-600 font-bold': regRole !== 'partner' }" class="py-2.5 rounded-xl text-xs transition">
-                DSA Partner Account
+                FINDEAL Partner Account
             </button>
         </div>
 

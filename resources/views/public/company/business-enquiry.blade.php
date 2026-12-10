@@ -96,26 +96,19 @@
 
                     <div class="space-y-3 text-xs text-slate-600">
                         <div class="flex items-start gap-3">
-                            <i data-lucide="building-2" class="w-4 h-4 text-[#064A78] shrink-0 mt-0.5"></i>
-                            <div>
-                                <strong class="text-slate-800 block">Head Office:</strong>
-                                <span>FINDEAL Tower, Financial District, BKC, Mumbai, Maharashtra 400051</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-3">
                             <i data-lucide="mail" class="w-4 h-4 text-[#064A78] shrink-0 mt-0.5"></i>
                             <div>
-                                <strong class="text-slate-800 block">Support Email:</strong>
-                                <span>support@findeal.in</span>
+                                <strong class="text-slate-800 block">Official Email:</strong>
+                                <a href="mailto:info@findeal.in" class="hover:text-[#F15A24] transition font-semibold">info@findeal.in</a>
                             </div>
                         </div>
 
                         <div class="flex items-start gap-3">
                             <i data-lucide="phone" class="w-4 h-4 text-[#064A78] shrink-0 mt-0.5"></i>
-                            <div>
-                                <strong class="text-slate-800 block">Helpline:</strong>
-                                <span>+91 96476 80707</span>
+                            <div class="space-y-1">
+                                <strong class="text-slate-800 block">Official Phone Numbers:</strong>
+                                <a href="tel:+919800210503" class="block hover:text-[#F15A24] transition font-semibold">+91 98002 10503</a>
+                                <a href="tel:+917679096826" class="block hover:text-[#F15A24] transition font-semibold">+91 76790 96826</a>
                             </div>
                         </div>
                     </div>

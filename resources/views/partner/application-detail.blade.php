@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Application #' . $application->application_no . ' - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-6" x-data="{ uploadDocModal: false, activeDocId: null, activeDocName: '' }">
@@ -24,7 +24,7 @@
                     {{ $application->status }}
                 </span>
             </div>
-            <p class="text-xs text-slate-400 font-mono mt-1">Customer: <strong class="text-slate-800">{{ $application->customer->user->name ?? 'N/A' }}</strong> &bull; Sourced by DSA &bull; {{ $application->submitted_at?->format('d M Y, h:i A') ?? $application->created_at->format('d M Y') }}</p>
+            <p class="text-xs text-slate-400 font-mono mt-1">Customer: <strong class="text-slate-800">{{ $application->customer->user->name ?? 'N/A' }}</strong> &bull; Sourced by Partner &bull; {{ $application->submitted_at?->format('d M Y, h:i A') ?? $application->created_at->format('d M Y') }}</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
@@ -121,7 +121,7 @@
                 {{ $application->disbursed_amount ? '₹'.number_format($application->disbursed_amount) : 'Processing' }}
             </div>
             @if($application->commission)
-                <span class="text-emerald-800 font-bold block text-[11px] mt-0.5">DSA Comm: ₹{{ number_format($application->commission->partner_commission) }}</span>
+                <span class="text-emerald-800 font-bold block text-[11px] mt-0.5">Partner Comm: ₹{{ number_format($application->commission->partner_commission) }}</span>
             @endif
         </div>
     </div>

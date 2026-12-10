@@ -434,7 +434,7 @@
                             <th class="pb-3 font-bold">App ID</th>
                             <th class="pb-3 font-bold">Customer</th>
                             <th class="pb-3 font-bold">Loan Product</th>
-                            <th class="pb-3 font-bold">DSA / Sourced By</th>
+                            <th class="pb-3 font-bold">Partner / Sourced By</th>
                             <th class="pb-3 font-bold">Amount</th>
                             <th class="pb-3 font-bold">Status</th>
                             <th class="pb-3 font-bold">Applied On</th>

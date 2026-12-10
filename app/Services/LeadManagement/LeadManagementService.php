@@ -121,7 +121,7 @@ class LeadManagementService
      */
     public function getWebsiteInquiriesData(Request $request): array
     {
-        $query = Lead::with(['category', 'employee.user', 'followUps'])
+        $query = Lead::with(['category', 'employee.user', 'customer.user', 'loanApplication', 'followUps'])
             ->where(function ($q) {
                 $q->where('source', 'Website')
                   ->orWhereNull('partner_id');

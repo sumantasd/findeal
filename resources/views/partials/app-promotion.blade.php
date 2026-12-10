@@ -60,7 +60,7 @@
                             </div>
                             <div class="text-xs sm:text-sm text-slate-600 leading-snug">
                                 <strong class="text-[#032F4F] font-black block text-sm sm:text-base mb-0.5">Compare Financial Products</strong>
-                                Explore loan and credit card features.
+                                Explore loan options and interest rate features.
                             </div>
                         </div>
 

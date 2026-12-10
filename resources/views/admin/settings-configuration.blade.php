@@ -115,6 +115,20 @@
                         <input type="text" name="currency_code" value="{{ $settings['currency_code'] ?? 'INR' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">
                     </div>
                 </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#172B45] mb-1">Customer Minimum Monthly Income (₹)</label>
+                    <input type="number" name="customer_min_monthly_income" min="1000" step="500"
+                           value="{{ $settings['customer_min_monthly_income'] ?? '15000' }}"
+                           class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">
+                    <p class="text-[11px] text-slate-400 mt-1">Minimum net monthly income required on Customer Loan Applications.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[#172B45] mb-1">Customer Employment Type Options (One per line)</label>
+                    <textarea name="customer_employment_types" rows="4"
+                              class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">{{ $settings['customer_employment_types'] ?? "Salaried\nSelf-Employed Professional\nSelf-Employed Business\nContractor / Consultant" }}</textarea>
+                </div>
             </div>
 
             <div class="flex justify-end pt-4 border-t border-[#E8EDF3]">
@@ -139,7 +153,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] mb-1">Customer Support Email</label>
-                    <input type="email" name="support_email" value="{{ $settings['support_email'] ?? 'support@findeal.in' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">
+                    <input type="email" name="support_email" value="{{ $settings['support_email'] ?? 'info@findeal.in' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">
                 </div>
 
                 <div>
@@ -149,7 +163,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] mb-1">Support Phone Helpline</label>
-                    <input type="text" name="support_phone" value="{{ $settings['support_phone'] ?? '+91 7074906556' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">
+                    <input type="text" name="support_phone" value="{{ $settings['support_phone'] ?? '+91 98002 10503' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">
                 </div>
 
                 <div>
@@ -159,7 +173,7 @@
 
                 <div class="md:col-span-2">
                     <label class="block text-xs font-bold text-[#172B45] mb-1">Registered Corporate Office Address</label>
-                    <textarea name="registered_office" rows="2" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">{{ $settings['registered_office'] ?? 'Khata No. 3429, Premer Danga, Near PDB High School, Khattimari, Cooch Behar, West Bengal - 736171, India' }}</textarea>
+                    <textarea name="registered_office" rows="2" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none">{{ $settings['registered_office'] ?? '1st Floor, Spencer Plaza, Burdwan Road, Siliguri – 734001, West Bengal, India.' }}</textarea>
                 </div>
             </div>
 
@@ -185,17 +199,17 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] mb-1">Website Logo Path</label>
-                    <input type="text" name="site_logo" value="{{ $settings['site_logo'] ?? '/uploads/cms/site_logo_1791388277_EIGn46.jpg' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none font-mono">
+                    <input type="text" name="site_logo" value="{{ $settings['site_logo'] ?? '/images/findeal-official-logo.jpg' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none font-mono">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] mb-1">Admin Panel Logo Path</label>
-                    <input type="text" name="admin_logo" value="{{ $settings['admin_logo'] ?? '/uploads/cms/admin_logo_1791388321_W8J7tf.jpg' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none font-mono">
+                    <input type="text" name="admin_logo" value="{{ $settings['admin_logo'] ?? '/images/findeal-official-logo.jpg' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none font-mono">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-[#172B45] mb-1">Favicon Path</label>
-                    <input type="text" name="site_favicon" value="{{ $settings['site_favicon'] ?? '/uploads/cms/favicon_1791388321_yMNdMa.png' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none font-mono">
+                    <input type="text" name="site_favicon" value="{{ $settings['site_favicon'] ?? '/images/findeal_logo.png' }}" class="w-full px-4 py-2 text-xs rounded-xl border border-[#E8EDF3] focus:border-[#F4511E] outline-none font-mono">
                 </div>
 
                 <div>

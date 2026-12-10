@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Commission Approvals - FINDEAL Admin')
-@section('page_title', 'DSA Commission Maker-Checker Authorization Desk')
+@section('page_title', 'Partner Commission Maker-Checker Authorization Desk')
 
 @section('portal_content')
 <div x-data="{ 
@@ -131,7 +131,7 @@
                                 <input type="checkbox" x-model="selectAll" @change="toggleAll({{ json_encode($pendingCommissions->items()) }})" class="rounded text-[#06345B]">
                             </th>
                             <th class="py-3.5 px-4">Commission ID</th>
-                            <th class="py-3.5 px-4">DSA Partner</th>
+                            <th class="py-3.5 px-4">FINDEAL Partner</th>
                             <th class="py-3.5 px-4">Application Details</th>
                             <th class="py-3.5 px-4">Disbursed Loan</th>
                             <th class="py-3.5 px-4">Gross Comm.</th>
@@ -152,7 +152,7 @@
                                 </td>
 
                                 <td class="py-3.5 px-4">
-                                    <span class="font-bold text-[#172B45] block">{{ $comm->partner?->user?->name ?? 'DSA Partner' }}</span>
+                                    <span class="font-bold text-[#172B45] block">{{ $comm->partner?->user?->name ?? 'FINDEAL Partner' }}</span>
                                     <span class="text-[10px] text-slate-400 font-mono">{{ $comm->partner?->partner_code }}</span>
                                 </td>
 

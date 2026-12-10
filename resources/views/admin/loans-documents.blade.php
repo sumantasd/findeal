@@ -241,7 +241,7 @@
                         $isPdf = $ext === 'pdf';
                         $applicantName = $doc->application?->customer?->user?->name ?? 'Borrower';
                         $appNo = $doc->application?->application_no ?? ('APP-' . $doc->application_id);
-                        $uploadedBy = $doc->application?->partner ? ($doc->application->partner->company_name ?? 'DSA Partner') : 'Applicant Direct';
+                        $uploadedBy = $doc->application?->partner ? ($doc->application->partner->company_name ?? 'FINDEAL Partner') : 'Applicant Direct';
                     @endphp
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="p-4">

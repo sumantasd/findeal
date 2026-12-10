@@ -1,6 +1,6 @@
 @php
     $slug = $slug ?? ($category->slug ?? ($product->slug ?? 'personal-loan'));
-    $name = $name ?? ($category->name ?? ($product->name ?? 'Personal Loan'));
+    $name = $name ?? ($category->name ?? ($product->name ?? 'Salaried Personal Loan'));
     $seo = \App\Helpers\LoanSeoHelper::getLoanSeoData($slug, $name);
 @endphp
 

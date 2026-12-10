@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'My Commission Ledger - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-6">
@@ -91,7 +91,7 @@
                         <th class="px-6 py-4">Customer</th>
                         <th class="px-6 py-4">Loan Category & Lender</th>
                         <th class="px-6 py-4">Disbursed Amount</th>
-                        <th class="px-6 py-4">Gross DSA Comm.</th>
+                        <th class="px-6 py-4">Gross Partner Comm.</th>
                         <th class="px-6 py-4">TDS (5%)</th>
                         <th class="px-6 py-4">Net Payable</th>
                         <th class="px-6 py-4">Status</th>

@@ -212,10 +212,10 @@
 
     </div>
 
-    <!-- 4. Top Performing DSAs & Banking Partner Volumes -->
+    <!-- 4. Top Performing Partners & Banking Partner Volumes -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
-        <!-- Top Performing DSA Partners Table -->
+        <!-- Top Performing FINDEAL Partners Table -->
         <div class="bg-white p-6 rounded-2xl sm:rounded-3xl border border-[#E8EDF3] shadow-xs space-y-4">
             <div class="flex items-center justify-between border-b border-[#E8EDF3] pb-3">
                 <div class="flex items-center gap-2.5">
@@ -223,7 +223,7 @@
                         <i data-lucide="award" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-black text-[#172B45]">Top Performing DSA Partners</h3>
+                        <h3 class="text-sm font-black text-[#172B45]">Top Performing FINDEAL Partners</h3>
                         <p class="text-[11px] text-slate-400 font-medium">Ranked by verified disbursement volume</p>
                     </div>
                 </div>
@@ -244,9 +244,9 @@
                         @forelse($topPartners as $partner)
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="py-2.5 font-bold text-[#172B45]">
-                                    {{ $partner->user->name ?? ($partner->company_name ?? 'DSA Partner') }}
+                                    {{ $partner->user->name ?? ($partner->company_name ?? 'FINDEAL Partner') }}
                                 </td>
-                                <td class="py-2.5 text-slate-500 font-mono">{{ $partner->partner_code ?: 'DSA-' . $partner->id }}</td>
+                                <td class="py-2.5 text-slate-500 font-mono">{{ $partner->partner_code ?: 'PRT-' . $partner->id }}</td>
                                 <td class="py-2.5 text-center font-bold text-[#064A78]">{{ $partner->applications_count }}</td>
                                 <td class="py-2.5 text-right font-black text-emerald-700">₹{{ number_format((float) $partner->total_disbursed, 2) }}</td>
                             </tr>

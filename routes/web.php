@@ -2,14 +2,21 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\EligibilityController;
+use App\Http\Controllers\OtpController;
+use App\Http\Controllers\PartnerAgreementController;
+use App\Http\Controllers\PartnerFranchiseController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\EmployeePortalController;
 use App\Http\Controllers\AdminPortalController;
+use App\Http\Controllers\AdminOtpSettingsController;
+use App\Http\Controllers\AdminFranchiseController;
 use App\Http\Controllers\DocumentAccessController;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\EnsurePartnerApproved;
 
 // SECURE PRIVATE FILE PREVIEW & DOWNLOAD ROUTES
 Route::middleware(['auth'])->group(function () {
@@ -66,14 +73,46 @@ Route::get('/disclaimer', [PublicController::class, 'disclaimer'])->name('public
 
 // Company & Lead Submission
 Route::get('/partner-with-us', [PublicController::class, 'partnerWithUs'])->name('public.partner-with-us');
+Route::get('/partner-franchise', [PartnerFranchiseController::class, 'landing'])->name('partner.franchise.landing');
+Route::get('/partner-franchise/apply', [PartnerFranchiseController::class, 'showApply'])->name('partner.franchise.apply');
+Route::post('/partner-franchise/apply/details', [PartnerFranchiseController::class, 'saveDetails'])->name('partner.franchise.details.save');
+Route::post('/partner-franchise/apply/category', [PartnerFranchiseController::class, 'saveCategory'])->name('partner.franchise.category.save');
+Route::post('/partner-franchise/apply/registration-otp/send', [PartnerFranchiseController::class, 'sendRegistrationOtp'])->middleware('throttle:15,1')->name('partner.franchise.registration-otp.send');
+Route::post('/partner-franchise/apply/registration-otp/verify', [PartnerFranchiseController::class, 'verifyRegistrationOtp'])->middleware('throttle:15,1')->name('partner.franchise.registration-otp.verify');
+Route::post('/partner-franchise/apply/kyc', [PartnerFranchiseController::class, 'uploadKyc'])->name('partner.franchise.kyc.upload');
+Route::get('/partner-franchise/apply/kyc/{docType}/preview', [PartnerFranchiseController::class, 'previewKycDoc'])->name('partner.franchise.kyc.preview');
+Route::delete('/partner-franchise/apply/kyc/{docType}', [PartnerFranchiseController::class, 'deleteKycDoc'])->name('partner.franchise.kyc.delete');
+Route::post('/partner-franchise/apply/agreement/send-otp', [PartnerFranchiseController::class, 'sendAgreementOtp'])->middleware('throttle:15,1')->name('partner.franchise.agreement.send-otp');
+Route::post('/partner-franchise/apply/agreement/verify', [PartnerFranchiseController::class, 'verifyAgreementOtp'])->middleware('throttle:15,1')->name('partner.franchise.agreement.verify');
+Route::post('/partner-franchise/apply/agreement/retry-email/{applicationNo?}', [PartnerFranchiseController::class, 'retryAgreementEmail'])->middleware('throttle:10,1')->name('partner.franchise.agreement.retry-email');
+Route::get('/partner-franchise/agreement/download/{applicationNo?}', [PartnerFranchiseController::class, 'downloadAgreement'])->name('partner.franchise.agreement.download');
+Route::post('/partner-franchise/apply/payment/order', [PartnerFranchiseController::class, 'createPaymentOrder'])->middleware('throttle:20,1')->name('partner.franchise.payment.order');
+Route::post('/partner-franchise/apply/payment/verify', [PartnerFranchiseController::class, 'verifyPayment'])->middleware('throttle:20,1')->name('partner.franchise.payment.verify');
+Route::post('/partner-franchise/apply/payment/cancel', [PartnerFranchiseController::class, 'cancelPayment'])->middleware('throttle:20,1')->name('partner.franchise.payment.cancel');
+Route::post('/webhooks/razorpay/franchise', [PartnerFranchiseController::class, 'webhook'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('partner.franchise.webhook');
+Route::post('/partner-franchise/apply/submit', [PartnerFranchiseController::class, 'submitFinal'])->name('partner.franchise.submit');
+Route::get('/partner-franchise/success/{applicationNo}', [PartnerFranchiseController::class, 'success'])->name('partner.franchise.success');
+Route::get('/partner-franchise/receipt/{applicationNo}', [PartnerFranchiseController::class, 'downloadReceipt'])->name('partner.franchise.receipt');
 Route::get('/contact', [PublicController::class, 'contact'])->name('public.contact');
+Route::post('/contact', [PublicController::class, 'submitContact'])->middleware('throttle:15,1')->name('public.contact.submit');
 Route::post('/submit-lead', [PublicController::class, 'submitLead'])->name('public.submit-lead');
+Route::post('/eligibility/check', [EligibilityController::class, 'submit'])->middleware('throttle:20,1')->name('public.eligibility.submit');
 
 // 2. AUTHENTICATION ROUTES
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login/otp', [AuthController::class, 'loginWithOtp'])->middleware('throttle:15,1')->name('login.otp');
+Route::post('/otp/send', [OtpController::class, 'send'])->middleware('throttle:15,1')->name('otp.send');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
+Route::get('/register/customer', [AuthController::class, 'showCustomerRegisterForm'])->name('register.customer');
+Route::post('/register/customer/verify-otp', [AuthController::class, 'verifyCustomerRegistrationOtp'])->middleware('throttle:15,1')->name('register.customer.verify-otp');
+Route::post('/register/customer/reset', [AuthController::class, 'resetCustomerRegistrationStep'])->name('register.customer.reset');
+Route::post('/register/customer', [AuthController::class, 'registerCustomer'])->name('register.customer.store');
+Route::get('/register/partner', [AuthController::class, 'showPartnerRegisterForm'])->name('register.partner');
+Route::post('/register/partner', [AuthController::class, 'registerPartner'])->name('register.partner.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Public User Password Reset (Customers & DSA Partners)
@@ -137,49 +176,58 @@ Route::middleware(['auth', EnsureRole::class . ':customer'])->prefix('customer')
 
 // 4. DSA / PARTNER PORTAL (PARTNER ROLE)
 Route::middleware(['auth', EnsureRole::class . ':partner'])->prefix('partner')->name('partner.')->group(function () {
-    // Dashboard
-    Route::get('/dashboard', [PartnerPortalController::class, 'dashboard'])->name('dashboard');
+    // Pending Application Status (accessible to all authenticated partners)
+    Route::get('/application-status', [PartnerPortalController::class, 'applicationStatus'])->name('application-status');
 
-    // Leads Management
-    Route::get('/leads', [PartnerPortalController::class, 'leads'])->name('leads');
-    Route::get('/leads/export', [PartnerPortalController::class, 'exportLeads'])->name('leads.export');
-    Route::post('/leads', [PartnerPortalController::class, 'storeLead'])->name('leads.store');
-    Route::get('/leads/{id}', [PartnerPortalController::class, 'showLead'])->name('leads.show');
-    Route::get('/leads/{id}/edit', [PartnerPortalController::class, 'editLead'])->name('leads.edit');
-    Route::post('/leads/{id}/update', [PartnerPortalController::class, 'updateLead'])->name('leads.update');
-    Route::post('/leads/{id}/status', [PartnerPortalController::class, 'updateLeadStatus'])->name('leads.status');
-    Route::post('/leads/{id}/follow-up', [PartnerPortalController::class, 'storeLeadFollowUp'])->name('leads.followup');
-    Route::post('/leads/{id}/convert-customer', [PartnerPortalController::class, 'convertLeadToCustomer'])->name('leads.convert-customer');
+    // Operational Partner Routes (Locked until Admin approves Franchise & activates Partner Code)
+    Route::middleware([EnsurePartnerApproved::class])->group(function () {
+        // Dashboard
+        Route::get('/dashboard', [PartnerPortalController::class, 'dashboard'])->name('dashboard');
+        // Partner KYC
+        Route::get('/kyc', [PartnerPortalController::class, 'kyc'])->name('kyc');
+        Route::post('/kyc', [PartnerPortalController::class, 'updateKyc'])->name('kyc.update');
+        // Leads Management
+        Route::get('/leads', [PartnerPortalController::class, 'leads'])->name('leads');
+        Route::get('/leads/export', [PartnerPortalController::class, 'exportLeads'])->name('leads.export');
+        Route::post('/leads', [PartnerPortalController::class, 'storeLead'])->name('leads.store');
+        Route::get('/leads/{id}', [PartnerPortalController::class, 'showLead'])->name('leads.show');
+        Route::get('/leads/{id}/edit', [PartnerPortalController::class, 'editLead'])->name('leads.edit');
+        Route::post('/leads/{id}/update', [PartnerPortalController::class, 'updateLead'])->name('leads.update');
+        Route::post('/leads/{id}/status', [PartnerPortalController::class, 'updateLeadStatus'])->name('leads.status');
+        Route::post('/leads/{id}/follow-up', [PartnerPortalController::class, 'storeLeadFollowUp'])->name('leads.followup');
+        Route::post('/leads/{id}/convert-customer', [PartnerPortalController::class, 'convertLeadToCustomer'])->name('leads.convert-customer');
 
-    // Loan Applications
-    Route::get('/applications', [PartnerPortalController::class, 'applications'])->name('applications');
-    Route::get('/applications/export', [PartnerPortalController::class, 'exportApplications'])->name('applications.export');
-    Route::get('/applications/apply', [PartnerPortalController::class, 'showApplyForm'])->name('applications.apply');
-    Route::post('/applications/apply', [PartnerPortalController::class, 'storeApplication'])->name('applications.store');
-    Route::get('/applications/{id}', [PartnerPortalController::class, 'showApplication'])->name('applications.show');
-    Route::post('/applications/{id}/submit', [PartnerPortalController::class, 'submitDraftApplication'])->name('applications.submit');
-    Route::post('/applications/{id}/documents/upload', [PartnerPortalController::class, 'uploadDocument'])->name('applications.documents.upload');
-    Route::post('/applications/{id}/queries/reply', [PartnerPortalController::class, 'replyQuery'])->name('applications.queries.reply');
+        // Loan Applications
+        Route::get('/applications', [PartnerPortalController::class, 'applications'])->name('applications');
+        Route::get('/applications/export', [PartnerPortalController::class, 'exportApplications'])->name('applications.export');
+        Route::get('/applications/apply', [PartnerPortalController::class, 'showApplyForm'])->name('applications.apply');
+        Route::post('/applications/apply', [PartnerPortalController::class, 'storeApplication'])->name('applications.store');
+        Route::get('/applications/{id}', [PartnerPortalController::class, 'showApplication'])->name('applications.show');
+        Route::post('/applications/{id}/submit', [PartnerPortalController::class, 'submitDraftApplication'])->name('applications.submit');
+        Route::post('/applications/{id}/documents/upload', [PartnerPortalController::class, 'uploadDocument'])->name('applications.documents.upload');
+        Route::post('/applications/{id}/queries/reply', [PartnerPortalController::class, 'replyQuery'])->name('applications.queries.reply');
 
-    // Scheduled Follow-ups
-    Route::get('/follow-ups', [PartnerPortalController::class, 'followUps'])->name('followups');
-    Route::post('/follow-ups', [PartnerPortalController::class, 'storeFollowUp'])->name('followups.store');
-    Route::post('/follow-ups/{id}/status', [PartnerPortalController::class, 'updateFollowUpStatus'])->name('followups.status');
-    Route::post('/follow-ups/{id}/reschedule', [PartnerPortalController::class, 'rescheduleFollowUp'])->name('followups.reschedule');
+        // Scheduled Follow-ups
+        Route::get('/follow-ups', [PartnerPortalController::class, 'followUps'])->name('followups');
+        Route::post('/follow-ups', [PartnerPortalController::class, 'storeFollowUp'])->name('followups.store');
+        Route::post('/follow-ups/{id}/status', [PartnerPortalController::class, 'updateFollowUpStatus'])->name('followups.status');
+        Route::post('/follow-ups/{id}/reschedule', [PartnerPortalController::class, 'rescheduleFollowUp'])->name('followups.reschedule');
 
-    // Earnings & Payouts
-    Route::get('/commissions', [PartnerPortalController::class, 'commissions'])->name('commissions');
-    Route::get('/commissions/export', [PartnerPortalController::class, 'exportCommissions'])->name('commissions.export');
-    Route::get('/payouts', [PartnerPortalController::class, 'payouts'])->name('payouts');
-    Route::get('/payouts/export', [PartnerPortalController::class, 'exportPayouts'])->name('payouts.export');
-    Route::post('/payouts/request', [PartnerPortalController::class, 'requestPayout'])->name('payouts.request');
+        // Earnings & Payouts
+        Route::get('/commissions', [PartnerPortalController::class, 'commissions'])->name('commissions');
+        Route::get('/commissions/export', [PartnerPortalController::class, 'exportCommissions'])->name('commissions.export');
+        Route::get('/payouts', [PartnerPortalController::class, 'payouts'])->name('payouts');
+        Route::get('/payouts/export', [PartnerPortalController::class, 'exportPayouts'])->name('payouts.export');
+        Route::post('/payouts/request', [PartnerPortalController::class, 'requestPayout'])->name('payouts.request');
+    });
 
-    // Profile & KYC
+    // Profile & Agreement
     Route::get('/profile', [PartnerPortalController::class, 'profile'])->name('profile');
     Route::post('/profile', [PartnerPortalController::class, 'updateProfile'])->name('profile.update');
     Route::post('/profile/password', [PartnerPortalController::class, 'updatePassword'])->name('profile.password');
-    Route::get('/kyc', [PartnerPortalController::class, 'kyc'])->name('kyc');
-    Route::post('/kyc', [PartnerPortalController::class, 'updateKyc'])->name('kyc.update');
+    Route::get('/agreement', [PartnerAgreementController::class, 'index'])->name('agreement');
+    Route::post('/agreement/send-otp', [PartnerAgreementController::class, 'sendOtp'])->middleware('throttle:15,1')->name('agreement.send-otp');
+    Route::post('/agreement/confirm', [PartnerAgreementController::class, 'confirm'])->middleware('throttle:15,1')->name('agreement.confirm');
 
     // Support & Notifications
     Route::get('/support', [PartnerPortalController::class, 'support'])->name('support');
@@ -310,6 +358,15 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
         Route::get('/agents/active', [AdminPortalController::class, 'agentActive'])->name('agents.active');
         Route::get('/agents/suspended', [AdminPortalController::class, 'agentSuspended'])->name('agents.suspended');
         Route::post('/agents/{id}/status', [AdminPortalController::class, 'updateAgentStatus'])->name('agents.status');
+        Route::get('/franchise/applications', [AdminFranchiseController::class, 'index'])->name('franchise.index');
+        Route::get('/franchise/applications/export', [AdminFranchiseController::class, 'export'])->middleware(EnsurePermission::class . ':agents.export')->name('franchise.export');
+        Route::get('/franchise/applications/{id}', [AdminFranchiseController::class, 'show'])->name('franchise.show');
+        Route::get('/franchise/applications/{id}/document/{docType}', [AdminFranchiseController::class, 'document'])->name('franchise.document');
+        Route::post('/franchise/applications/{id}/approve', [AdminFranchiseController::class, 'approve'])->middleware(EnsurePermission::class . ':agents.approve')->name('franchise.approve');
+        Route::post('/franchise/applications/{id}/reject', [AdminFranchiseController::class, 'reject'])->middleware(EnsurePermission::class . ':agents.reject')->name('franchise.reject');
+        Route::post('/franchise/applications/{id}/correction', [AdminFranchiseController::class, 'requestCorrection'])->middleware(EnsurePermission::class . ':agents.reject')->name('franchise.correction');
+        Route::get('/franchise/payments', [AdminFranchiseController::class, 'payments'])->name('franchise.payments');
+        Route::post('/franchise/payments/{paymentId}/refund', [AdminFranchiseController::class, 'refund'])->middleware(EnsurePermission::class . ':finance.process_payout')->name('franchise.refund');
     });
 
     // 5. Leads & Customers
@@ -483,11 +540,19 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
         Route::post('/settings/security/force-logout', [AdminPortalController::class, 'forceLogoutAccount'])->name('settings.security.force-logout');
         Route::get('/settings/authentication', [AdminPortalController::class, 'settingsAuthentication'])->name('settings.authentication');
         Route::post('/settings/authentication', [AdminPortalController::class, 'saveSettingsAuthentication'])->name('settings.authentication.save');
+        Route::get('/settings/otp-gateway', [AdminOtpSettingsController::class, 'index'])->name('settings.otp-gateway');
+        Route::post('/settings/otp-gateway', [AdminOtpSettingsController::class, 'save'])->name('settings.otp-gateway.save');
+        Route::post('/settings/otp-gateway/test', [AdminOtpSettingsController::class, 'testConnection'])->name('settings.otp-gateway.test');
+        Route::get('/settings/franchise', [AdminFranchiseController::class, 'settings'])->name('settings.franchise');
+        Route::post('/settings/franchise', [AdminFranchiseController::class, 'saveSettings'])->middleware(EnsurePermission::class . ':settings.edit')->name('settings.franchise.save');
         Route::get('/settings/upload-rules', [AdminPortalController::class, 'settingsUploadRules'])->name('settings.upload-rules');
         Route::post('/settings/upload-rules', [AdminPortalController::class, 'saveSettingsUploadRules'])->name('settings.upload-rules.save');
         Route::get('/settings/backup-status', [AdminPortalController::class, 'settingsBackupStatus'])->name('settings.backup-status');
         Route::post('/settings/backup/create', [AdminPortalController::class, 'createBackup'])->name('settings.backup.create');
         Route::get('/settings/backup/download/{id}', [AdminPortalController::class, 'downloadBackup'])->name('settings.backup.download');
+        Route::delete('/settings/backup/{id}', [AdminPortalController::class, 'deleteBackup'])
+            ->middleware([EnsurePermission::class . ':settings.edit', 'throttle:5,1'])
+            ->name('settings.backup.delete');
         Route::get('/settings/tds', [AdminPortalController::class, 'settingsTds'])->name('settings.tds');
         Route::post('/settings/tds', [AdminPortalController::class, 'storeTdsSetting'])->name('settings.tds.store');
         Route::post('/settings/tds/{id}/approve', [AdminPortalController::class, 'approveTdsSetting'])->name('settings.tds.approve');

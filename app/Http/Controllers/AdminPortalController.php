@@ -426,10 +426,10 @@ class AdminPortalController extends Controller
             ['title' => 'Mission & Vision', 'slug' => 'mission-vision', 'meta_title' => 'Mission & Vision - FINDEAL', 'meta_description' => 'Our purpose, long-term vision, and core financial commitments.'],
             ['title' => 'Our Team', 'slug' => 'team', 'meta_title' => 'Leadership & Team - FINDEAL', 'meta_description' => 'Meet the financial experts and tech leaders behind FINDEAL.'],
             ['title' => 'Why Choose Us', 'slug' => 'why-choose-us', 'meta_title' => 'Why Choose FINDEAL - Speed, Trust & Choice', 'meta_description' => 'Discover why over 1,00,000+ borrowers choose FINDEAL for quick loan approvals.'],
-            ['title' => 'Partner With Us', 'slug' => 'partner-with-us', 'meta_title' => 'Partner With Us - FINDEAL DSA Network', 'meta_description' => 'Join FINDEAL partner ecosystem as a loan DSA or referral partner.'],
+            ['title' => 'Partner With FINDEAL', 'slug' => 'partner-with-us', 'meta_title' => 'Partner With FINDEAL - FINDEAL Partner Network', 'meta_description' => 'Join FINDEAL partner ecosystem as a FINDEAL Partner.'],
             ['title' => 'Careers', 'slug' => 'careers', 'meta_title' => 'Careers at FINDEAL - Join Our Team', 'meta_description' => 'Explore job openings and build your fintech career at FINDEAL.'],
-            ['title' => 'Become a Loan DSA', 'slug' => 'become-loan-dsa', 'meta_title' => 'Become a Loan DSA - High Commissions & Fast Payouts', 'meta_description' => 'Register as an official Loan Direct Selling Agent with FINDEAL.'],
-            ['title' => 'Become a Loan Agent', 'slug' => 'become-loan-agent', 'meta_title' => 'Become a Loan Agent - Earn Lifetime Commissions', 'meta_description' => 'Earn top payouts by connecting borrowers with top Indian banks.'],
+            ['title' => 'Become a FINDEAL Partner', 'slug' => 'become-loan-dsa', 'meta_title' => 'Become a FINDEAL Partner - High Commissions & Fast Payouts', 'meta_description' => 'Register as an official FINDEAL Partner.'],
+            ['title' => 'Become a FINDEAL Partner', 'slug' => 'become-loan-agent', 'meta_title' => 'Become a FINDEAL Partner - Earn Transparent Commissions', 'meta_description' => 'Earn transparent payouts by connecting borrowers with top Indian banks.'],
             ['title' => 'News & Updates', 'slug' => 'news-updates', 'meta_title' => 'Fintech News & Financial Updates - FINDEAL', 'meta_description' => 'Latest news, RBI policy updates, interest rate trends and market insights.'],
             ['title' => 'Media & Press', 'slug' => 'media-press', 'meta_title' => 'Media & Press Releases - FINDEAL', 'meta_description' => 'Official press releases, media coverage and corporate announcements.'],
             ['title' => 'Lending Partners', 'slug' => 'lending-partners', 'meta_title' => 'Bank & NBFC Partners - FINDEAL', 'meta_description' => 'FINDEAL is proud to partner with 50+ leading banks and financial institutions.'],
@@ -517,7 +517,7 @@ class AdminPortalController extends Controller
 
     public function navigationIndex()
     {
-        $headerLogo = Setting::get('site_logo', '/assets/images/findeal-logo.png');
+        $headerLogo = Setting::get('site_logo', '/images/findeal-official-logo.jpg');
         $siteName = Setting::get('site_name', 'FINDEAL');
         $topbarText = Setting::get('topbar_announcement', 'Compare 50+ Banks & NBFCs for Instant Approvals with Zero Hidden Fees');
         $headerPhone = Setting::get('header_phone', '+91 1800-123-4567');
@@ -691,11 +691,11 @@ class AdminPortalController extends Controller
     {
         $siteName = Setting::get('site_name', 'FINDEAL');
         $siteTagline = Setting::get('site_tagline', 'Smart Loan Marketplace');
-        $siteLogo = Setting::get('site_logo', '/images/findeal_logo.png');
+        $siteLogo = Setting::get('site_logo', '/images/findeal-official-logo.jpg');
         $footerLogo = Setting::get('footer_logo');
         $adminLogo = Setting::get('admin_logo');
         $logoAltText = Setting::get('logo_alt_text', 'FINDEAL - Smart Financial Marketplace');
-        $siteFavicon = Setting::get('site_favicon', '/favicon.ico');
+        $siteFavicon = Setting::get('site_favicon', '/images/findeal_logo.png');
         
         $headerPhone = Setting::get('header_phone', '+91 96476 80707');
         $headerPhoneSecondary = Setting::get('header_phone_secondary', '');
@@ -1123,7 +1123,7 @@ class AdminPortalController extends Controller
             'entity_id' => $kyc->id,
         ]);
 
-        return back()->with('success', 'Agent KYC approved and partner account activated!');
+        return back()->with('success', 'Partner KYC approved and partner account activated!');
     }
 
     public function rejectAgentKyc(Request $request, $id)
@@ -1150,7 +1150,7 @@ class AdminPortalController extends Controller
             'entity_id' => $kyc->id,
         ]);
 
-        return back()->with('success', 'Agent KYC rejected and status recorded.');
+        return back()->with('success', 'Partner KYC rejected and status recorded.');
     }
 
     public function agentVerification(Request $request, DsaManagementService $dsaService)
@@ -2170,10 +2170,10 @@ class AdminPortalController extends Controller
             ],
             [
                 'id' => 8,
-                'name' => 'DSA Partner Registration Verification',
+                'name' => 'FINDEAL Partner Registration Verification',
                 'description' => 'Initiates background and KYC document verification desk task on new partner signups.',
                 'trigger' => 'Partner Registration Submitted',
-                'module' => 'DSA & Agents',
+                'module' => 'Partner Management',
                 'target_action' => 'Assign Partner Onboarding Task',
                 'priority' => 'Medium',
                 'is_active' => true,
@@ -2884,7 +2884,7 @@ class AdminPortalController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'commission_bulk_approved',
-            'description' => "Bulk approved {$count} DSA commission records and scheduled corresponding payouts",
+            'description' => "Bulk approved {$count} partner commission records and scheduled corresponding payouts",
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
         ]);
@@ -3685,6 +3685,23 @@ class AdminPortalController extends Controller
         return $service->downloadBackup((int)$id);
     }
 
+    public function deleteBackup(Request $request, $id, SystemSettingsService $service)
+    {
+        if (empty(config('backup.delete_password_hash'))) {
+            return back()->with('error', 'Backup deletion is disabled because BACKUP_DELETE_PASSWORD_HASH is not configured.');
+        }
+
+        $request->validate([
+            'password' => ['required', 'string'],
+        ], [
+            'password.required' => 'Please enter the authorized backup deletion password.',
+        ]);
+
+        $deleted = $service->deleteBackup((int) $id, (string) $request->input('password'), (int) Auth::id());
+
+        return back()->with('success', "Backup snapshot '{$deleted->backup_name}' deleted successfully.");
+    }
+
     public function updateSettingsGroup(Request $request)
     {
         foreach ($request->except(['_token']) as $key => $value) {
@@ -4218,7 +4235,7 @@ class AdminPortalController extends Controller
 
         return response()->stream(function () {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Agent Code', 'Name', 'Email', 'Phone', 'Company', 'Status', 'Total Earnings', 'Joined Date']);
+            fputcsv($handle, ['Partner Code', 'Name', 'Email', 'Phone', 'Company', 'Status', 'Total Earnings', 'Joined Date']);
 
             Partner::with('user')
                 ->chunk(200, function ($partners) use ($handle) {

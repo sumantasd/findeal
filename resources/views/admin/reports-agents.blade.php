@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Agent & DSA Performance - FINDEAL Admin')
-@section('page_title', 'Partner & DSA Commission Realization Leaderboard')
+@section('portal_title', 'Partner Performance - FINDEAL Admin')
+@section('page_title', 'Partner Commission Realization Leaderboard')
 
 @section('portal_content')
 <div x-data="{ 
@@ -19,7 +19,7 @@
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Partners</p>
                 <h3 class="text-2xl font-black text-[#172B45] mt-1">{{ $data['summary']['total_agents'] }}</h3>
-                <span class="text-[10px] text-slate-400 font-semibold block mt-0.5">Registered DSA network</span>
+                <span class="text-[10px] text-slate-400 font-semibold block mt-0.5">Registered partner network</span>
             </div>
             <div class="w-11 h-11 rounded-2xl bg-[#06345B]/10 text-[#06345B] flex items-center justify-center">
                 <i data-lucide="user-check" class="w-5 h-5 text-[#F4511E]"></i>
@@ -27,7 +27,7 @@
         </div>
         <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex items-center justify-between">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active DSAs</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Partners</p>
                 <h3 class="text-2xl font-black text-emerald-600 mt-1">{{ $data['summary']['active_agents'] }}</h3>
                 <span class="text-[10px] text-slate-400 font-semibold block mt-0.5">Approved & submitting</span>
             </div>
@@ -74,7 +74,7 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-[#F4F7FB] text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
                     <tr>
-                        <th class="py-4 px-6">Partner / DSA</th>
+                        <th class="py-4 px-6">FINDEAL Partner</th>
                         <th class="py-4 px-4">Partner Code</th>
                         <th class="py-4 px-4">Application Funnel</th>
                         <th class="py-4 px-4">Verified Disbursed</th>
@@ -94,7 +94,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="font-extrabold text-[#172B45] text-xs truncate">{{ $p->user?->name ?? 'Partner' }}</p>
-                                    <p class="text-[11px] text-slate-400 font-mono truncate">{{ $p->agency_name ?? 'Individual DSA' }}</p>
+                                    <p class="text-[11px] text-slate-400 font-mono truncate">{{ $p->agency_name ?? 'Individual Partner' }}</p>
                                 </div>
                             </div>
                         </td>

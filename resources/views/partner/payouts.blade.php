@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Payout Requests & History - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-6" x-data="{ payoutModal: false, reqAmount: '' }">
@@ -116,7 +116,7 @@
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="px-6 py-4">
                                 <span class="font-extrabold text-slate-900 block text-sm">{{ $p->payout_no }}</span>
-                                <span class="text-[10px] text-slate-400 font-mono">{{ $p->remarks ?? 'DSA Payout' }}</span>
+                                <span class="text-[10px] text-slate-400 font-mono">{{ $p->remarks ?? 'Partner Payout' }}</span>
                                 @if($p->status === 'Rejected' && ($p->rejection_reason ?? $p->remarks))
                                     <span class="text-[10px] text-rose-600 font-bold block mt-0.5">Reason: {{ $p->rejection_reason ?? $p->remarks }}</span>
                                 @endif

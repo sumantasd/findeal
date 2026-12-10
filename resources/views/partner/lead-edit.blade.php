@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
 @section('portal_title', 'Edit Lead #' . $lead->lead_code . ' - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="max-w-3xl mx-auto space-y-6">

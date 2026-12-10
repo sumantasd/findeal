@@ -136,7 +136,7 @@
             </div>
             <div>
                 <select name="partner_id" class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#06345B]">
-                    <option value="">All DSA Partners</option>
+                    <option value="">All FINDEAL Partners</option>
                     @foreach($partners as $partner)
                         <option value="{{ $partner->id }}" {{ request('partner_id') == $partner->id ? 'selected' : '' }}>{{ $partner->user?->name }} ({{ $partner->partner_code }})</option>
                     @endforeach

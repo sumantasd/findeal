@@ -16,7 +16,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('favicon.ico')) }}" type="image/x-icon">
+    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('images/findeal_logo.png')) }}" type="image/png">
     
     <style>
         [x-cloak] { display: none !important; }
@@ -113,28 +113,48 @@
 
         /* Unified Form Inputs */
         input[type="text"], input[type="email"], input[type="password"], 
-        input[type="number"], input[type="date"], input[type="url"], 
+        input[type="number"], input[type="date"], input[type="url"],
+        input[type="tel"], input[type="search"], input[type="time"],
         select, textarea {
-            border-color: #E2E8F0 !important;
+            border: 1px solid #CBD5E1 !important;
             border-radius: 0.75rem !important;
-            font-size: 12px !important;
-            color: #172B45 !important;
-            background-color: #FFFFFF !important;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+            color: #0F172A !important;
+            background-color: #F8FAFC !important;
+            padding: 0.55rem 0.85rem !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+        }
+        input[class*="pl-"], select[class*="pl-"], textarea[class*="pl-"] {
+            padding-left: 2.5rem !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #94A3B8 !important;
+            opacity: 1 !important;
+        }
+        input:disabled, select:disabled, textarea:disabled,
+        input[readonly], textarea[readonly] {
+            background-color: #F1F5F9 !important;
+            color: #64748B !important;
+            border-color: #E2E8F0 !important;
+            cursor: not-allowed !important;
         }
         @media (max-width: 767px) {
             input[type="text"], input[type="email"], input[type="password"], 
-            input[type="number"], input[type="date"], input[type="url"], 
+            input[type="number"], input[type="date"], input[type="url"],
+            input[type="tel"], input[type="search"], input[type="time"],
             select, textarea {
                 font-size: 16px !important; /* Prevents auto-zoom in mobile Safari */
             }
         }
         input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, 
-        input[type="number"]:focus, input[type="date"]:focus, input[type="url"]:focus, 
+        input[type="number"]:focus, input[type="date"]:focus, input[type="url"]:focus,
+        input[type="tel"]:focus, input[type="search"]:focus, input[type="time"]:focus,
         select:focus, textarea:focus {
             outline: none !important;
+            background-color: #FFFFFF !important;
             border-color: #F4511E !important;
-            box-shadow: 0 0 0 3px rgba(244, 81, 30, 0.12) !important;
+            box-shadow: 0 0 0 3px rgba(244, 81, 30, 0.14) !important;
         }
 
         /* Unified Action Buttons */
@@ -200,7 +220,7 @@
             'super_admin' => 'Super Admin',
             'admin' => 'Executive Admin',
             'employee' => 'Staff Operations',
-            'partner' => 'DSA Partner',
+            'partner' => 'FINDEAL Partner',
             'customer' => 'Customer Portal',
             default => 'FINDEAL Admin',
         };
@@ -253,13 +273,15 @@
         <div class="p-3 border-t border-[#1E293B] shrink-0 bg-[#0B0F19]/90">
             <!-- Expanded Bottom Info -->
             <div x-show="!sidebarCollapsed" class="space-y-2.5">
-                <div class="flex items-center justify-between text-[10px] text-slate-500 font-extrabold uppercase tracking-wider px-1">
-                    <span>FINDEAL Core v2.6</span>
-                    <span class="flex items-center gap-1.5 text-emerald-400 font-bold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Live
-                    </span>
-                </div>
+                @unless($authUser?->isCustomer())
+                    <div class="flex items-center justify-between text-[10px] text-slate-500 font-extrabold uppercase tracking-wider px-1">
+                        <span>FINDEAL Core v2.6</span>
+                        <span class="flex items-center gap-1.5 text-emerald-400 font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Live
+                        </span>
+                    </div>
+                @endunless
 
                 <!-- User Card in Sidebar -->
                 <div class="flex items-center justify-between p-2 rounded-xl bg-[#111827] border border-[#1E293B]">
@@ -359,8 +381,10 @@
                 
                 <!-- Mobile Brand Mark (Visible only on small screens) -->
                 <div class="md:hidden flex items-center mr-1">
-                    <a href="{{ $homeDashboardRoute }}" class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F4511E] to-[#E64A19] flex items-center justify-center text-white font-black shadow-xs" title="{{ $portalName }} Dashboard">
-                        <i data-lucide="trending-up" class="w-4 h-4 text-white stroke-[2.5]"></i>
+                    <a href="{{ $homeDashboardRoute }}" class="flex items-center shrink-0" title="{{ $portalName }} Dashboard">
+                        <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}"
+                             alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Financial Services Private Limited') }}"
+                             class="h-8 sm:h-9 w-auto max-w-[140px] object-contain">
                     </a>
                 </div>
 
@@ -388,11 +412,13 @@
             <!-- Right Section: System Status, Notifications, Help, Fullscreen & Profile -->
             <div class="flex items-center gap-2 sm:gap-3">
                 
-                <!-- System Operational Status Pill -->
-                <div class="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold shadow-2xs">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>System Online</span>
-                </div>
+                @unless($authUser?->isCustomer())
+                    <!-- System Operational Status Pill -->
+                    <div class="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-bold shadow-2xs">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>System Online</span>
+                    </div>
+                @endunless
 
                 <!-- Notification Bell with Orange Badge (12) (44px touch target) -->
                 <a href="{{ $navNotificationRoute }}" 
@@ -483,38 +509,34 @@
                         <div class="py-1 text-xs font-semibold">
                             @if($authUser?->isPartner())
                                 <a href="{{ route('partner.profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i> My DSA Profile
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i> My Partner Profile
                                 </a>
+                                @if($authUser->partner?->isOperationalApproved())
                                 <a href="{{ route('partner.kyc') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
                                     <i data-lucide="shield-check" class="w-4 h-4 text-slate-400"></i> KYC Verification
                                 </a>
                                 <a href="{{ route('partner.commissions') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
                                     <i data-lucide="wallet" class="w-4 h-4 text-slate-400"></i> Commission Ledger
                                 </a>
+                                @endif
                                 <a href="{{ route('partner.support') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="headphones" class="w-4 h-4 text-slate-400"></i> Helpdesk & Support
-                                </a>
-                                <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i> View Public Website
+                                    <i data-lucide="headphones" class="w-4 h-4 text-slate-400"></i> Helpdesk &amp; Support
                                 </a>
                             @elseif($authUser?->isCustomer())
                                 <a href="{{ route('customer.profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i> My Profile
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400"></i> My Customer Profile
+                                </a>
+                                <a href="{{ route('customer.documents') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
+                                    <i data-lucide="folder-lock" class="w-4 h-4 text-slate-400"></i> KYC Verification
                                 </a>
                                 <a href="{{ route('customer.applications.index') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
                                     <i data-lucide="file-text" class="w-4 h-4 text-slate-400"></i> My Applications
-                                </a>
-                                <a href="{{ route('customer.documents') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="folder-lock" class="w-4 h-4 text-slate-400"></i> Document Vault
                                 </a>
                                 <a href="{{ route('customer.security') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
                                     <i data-lucide="shield-check" class="w-4 h-4 text-slate-400"></i> Security Settings
                                 </a>
                                 <a href="{{ route('customer.support') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="headphones" class="w-4 h-4 text-slate-400"></i> Customer Support
-                                </a>
-                                <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">
-                                    <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i> View Public Website
+                                    <i data-lucide="headphones" class="w-4 h-4 text-slate-400"></i> Helpdesk &amp; Support
                                 </a>
                             @else
                                 <a href="{{ route('admin.profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#F8FAFC] hover:text-[#F4511E] transition">

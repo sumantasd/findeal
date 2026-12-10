@@ -137,7 +137,7 @@
                         <span class="font-bold text-slate-800">{{ $application->customer->city ?? '—' }}</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 font-semibold block text-[11px]">DSA Sourcing Partner</span>
+                        <span class="text-slate-400 font-semibold block text-[11px]">Sourcing Partner</span>
                         <span class="font-bold text-sky-600">
                             {{ $application->partner ? ($application->partner->partner_code . ' • ' . $application->partner->company_name) : 'Direct Inbound' }}
                         </span>
@@ -286,7 +286,7 @@
                             <option value="Documents Pending">Documents Pending from Customer</option>
                             <option value="Under Verification">Under Verification & Field KYC</option>
                             <option value="Underwriter Review">Underwriter Credit Assessment</option>
-                            <option value="Queries Raised">Queries Raised with DSA / Borrower</option>
+                            <option value="Queries Raised">Queries Raised with Partner / Borrower</option>
                             <option value="Recommended for Sanction">Recommended for Sanction</option>
                             <option value="Sanctioned">Sanction Approved</option>
                             <option value="Rejected">Reject Application</option>

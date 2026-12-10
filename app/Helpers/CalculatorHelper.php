@@ -13,7 +13,7 @@ class CalculatorHelper
     {
         return [
             // Loan EMI Calculators
-            ['slug' => 'personal-loan-emi', 'name' => 'Personal Loan EMI Calculator', 'category' => 'Loan EMI Calculators', 'category_slug' => 'loan-emi', 'icon' => 'wallet', 'desc' => 'Calculate monthly EMIs, total interest outgo, and repayment schedule for personal loans.'],
+            ['slug' => 'personal-loan-emi', 'name' => 'Salaried Personal Loan EMI Calculator', 'category' => 'Loan EMI Calculators', 'category_slug' => 'loan-emi', 'icon' => 'wallet', 'desc' => 'Calculate monthly EMIs, total interest outgo, and repayment schedule for salaried personal loans.'],
             ['slug' => 'home-loan-emi', 'name' => 'Home Loan EMI Calculator', 'category' => 'Loan EMI Calculators', 'category_slug' => 'loan-emi', 'icon' => 'home', 'desc' => 'Estimate monthly EMIs and interest breakdown for long-term home loans up to 30 years.'],
             ['slug' => 'business-loan-emi', 'name' => 'Business Loan EMI Calculator', 'category' => 'Loan EMI Calculators', 'category_slug' => 'loan-emi', 'icon' => 'briefcase', 'desc' => 'Plan commercial borrowing and monthly cash flow EMIs for SME business expansion.'],
             ['slug' => 'commercial-loan-emi', 'name' => 'Commercial Loan EMI Calculator', 'category' => 'Loan EMI Calculators', 'category_slug' => 'loan-emi', 'icon' => 'building-2', 'desc' => 'Calculate monthly payments for commercial property purchase and corporate debt.'],
@@ -56,14 +56,14 @@ class CalculatorHelper
         }
 
         if (!$found) {
-            // Default or fallback to Personal Loan EMI
+            // Default or fallback to Salaried Personal Loan EMI
             $found = [
                 'slug' => 'personal-loan-emi',
-                'name' => 'Personal Loan EMI Calculator',
+                'name' => 'Salaried Personal Loan EMI Calculator',
                 'category' => 'Loan EMI Calculators',
                 'category_slug' => 'loan-emi',
                 'icon' => 'wallet',
-                'desc' => 'Calculate monthly EMIs, total interest outgo, and repayment schedule for personal loans.'
+                'desc' => 'Calculate monthly EMIs, total interest outgo, and repayment schedule for salaried personal loans.'
             ];
         }
 
@@ -117,15 +117,15 @@ class CalculatorHelper
     {
         return [
             'personal-loan-emi' => [
-                'h1_title' => 'Personal Loan EMI Calculator',
-                'intro_text' => 'Calculate your monthly EMI, total interest payable, and amortization schedule for personal loans across top Indian banks.',
+                'h1_title' => 'Salaried Personal Loan EMI Calculator',
+                'intro_text' => 'Calculate your monthly EMI, total interest payable, and amortization schedule for salaried personal loans across top Indian banks.',
                 'highlights' => [
-                    'Instant real-time calculations for personal loans up to ₹50 Lakhs',
+                    'Instant real-time calculations for salaried personal loans up to ₹50 Lakhs',
                     'Clear Principal vs Interest breakdown for smart budget planning',
                     'Evaluate short vs long tenure impacts on total interest outgo',
                     '100% free online calculator with zero registration required'
                 ],
-                'formula_title' => 'Personal Loan EMI Calculation Formula',
+                'formula_title' => 'Salaried Personal Loan EMI Calculation Formula',
                 'formula_tex' => 'EMI = \frac{P \times r \times (1+r)^n}{(1+r)^n - 1}',
                 'formula_desc' => 'P = Principal Amount, r = Monthly Interest Rate (Annual Rate / 12 / 100), n = Tenure in Months.',
                 'worked_example' => [
@@ -139,11 +139,11 @@ class CalculatorHelper
                 'related_slugs' => ['home-loan-emi', 'business-loan-emi', 'loan-eligibility', 'debt-to-income'],
                 'faqs' => [
                     [
-                        'q' => 'How does interest rate affect my Personal Loan EMI?',
+                        'q' => 'How does interest rate affect my Salaried Personal Loan EMI?',
                         'a' => 'Even a 1% reduction in interest rate reduces your monthly EMI and saves thousands in total interest over a 3 to 5 year tenure.'
                     ],
                     [
-                        'q' => 'Can I prepay my personal loan to reduce EMI?',
+                        'q' => 'Can I prepay my salaried personal loan to reduce EMI?',
                         'a' => 'Yes, making partial prepayments reduces your outstanding principal balance, allowing you to either lower your monthly EMI or shorten your loan tenure.'
                     ]
                 ]

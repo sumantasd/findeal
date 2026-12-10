@@ -4,7 +4,10 @@
 @section('page_title', 'Database Snapshots, Storage Health & Backup Diagnostics')
 
 @section('portal_content')
-<div class="space-y-6" x-data="{ createModalOpen: false, restoreWarningOpen: false, selectedBackup: null }">
+@php
+    $deleteConfigured = !empty(config('backup.delete_password_hash'));
+@endphp
+<div class="space-y-6" x-data="{ createModalOpen: false, restoreWarningOpen: false, deleteModalOpen: false, showDeletePassword: false, deleting: false, selectedBackup: null }">
     <!-- Header Banner -->
     <div class="bg-white p-6 rounded-2xl border border-[#E8EDF3] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -33,62 +36,27 @@
             {{ session('success') }}
         </div>
     @endif
-
-    <!-- Diagnostic KPI Meters -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-[#E8EDF3] shadow-xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#64748B] uppercase tracking-wider">Database Status</span>
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-                    <i data-lucide="database" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <p class="text-xl font-black text-emerald-600 mt-2">{{ $database['status'] }}</p>
-            <p class="text-xs text-[#64748B] mt-1 font-medium">{{ $database['table_count'] }} Tables &bull; {{ number_format($database['total_records']) }} Core Records</p>
+    @if(session('error'))
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-bold flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
+            {{ session('error') }}
         </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-[#E8EDF3] shadow-xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#64748B] uppercase tracking-wider">Storage Disk Usage</span>
-                <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
-                    <i data-lucide="hard-drive" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <p class="text-xl font-black text-[#172B45] mt-2">{{ $disk['usage_pct'] }}% <span class="text-xs font-normal text-slate-400">Used</span></p>
-            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-                <div class="bg-[#06345B] h-1.5 rounded-full" style="width: {{ min(100, $disk['usage_pct']) }}%"></div>
-            </div>
-            <p class="text-[11px] text-[#64748B] mt-1 font-medium">{{ $disk['free_space'] }} Available</p>
+    @endif
+    @if($errors->any())
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold space-y-1">
+            @foreach($errors->all() as $err)
+                <div>&bull; {{ $err }}</div>
+            @endforeach
         </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-[#E8EDF3] shadow-xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#64748B] uppercase tracking-wider">Latest Backup</span>
-                <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
-                </div>
+    @endif
+    @if(!$deleteConfigured)
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-start gap-2.5">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+                <strong>Backup Deletion Disabled:</strong> Configure <code>BACKUP_DELETE_PASSWORD_HASH</code> in your server <code>.env</code> file to enable password-protected snapshot deletion.
             </div>
-            <p class="text-lg font-black text-[#172B45] mt-2">
-                {{ $lastBackup ? $lastBackup->created_at->format('d M, H:i') : 'No Backups' }}
-            </p>
-            <p class="text-xs text-[#64748B] mt-1 font-medium">
-                {{ $lastBackup ? $lastBackup->formatted_size : 'Awaiting initialization' }}
-            </p>
         </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-[#E8EDF3] shadow-xs">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#64748B] uppercase tracking-wider">Directory Permissions</span>
-                <div class="w-8 h-8 rounded-lg {{ $environment['backup_dir_writable'] ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center">
-                    <i data-lucide="{{ $environment['backup_dir_writable'] ? 'check-circle' : 'alert-circle' }}" class="w-4 h-4"></i>
-                </div>
-            </div>
-            <p class="text-lg font-black {{ $environment['backup_dir_writable'] ? 'text-[#172B45]' : 'text-rose-600' }} mt-2">
-                {{ $environment['backup_dir_writable'] ? 'Writable (0755)' : 'Read-Only Warning' }}
-            </p>
-            <p class="text-xs text-[#64748B] mt-1 font-mono truncate" title="{{ $environment['backup_dir'] }}">storage/app/backups</p>
-        </div>
-    </div>
+    @endif
 
     <!-- Backups Table Card -->
     <div class="bg-white rounded-2xl border border-[#E8EDF3] shadow-xs overflow-hidden">
@@ -156,6 +124,18 @@
                                         class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-600 transition">
                                     Restore Protocol
                                 </button>
+                                @if($deleteConfigured)
+                                    <button type="button"
+                                            @click="selectedBackup = {{ json_encode($b) }}; showDeletePassword = false; deleting = false; deleteModalOpen = true;"
+                                            class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition inline-flex items-center gap-1 cursor-pointer">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                                    </button>
+                                @else
+                                    <button type="button" disabled title="Configure BACKUP_DELETE_PASSWORD_HASH to enable deletion"
+                                            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-xs font-bold text-slate-400 cursor-not-allowed inline-flex items-center gap-1">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -170,28 +150,6 @@
                     @endforelse
                 </tbody>
             </table>
-        </div>
-    </div>
-
-    <!-- Database Table Distribution Breakdown -->
-    <div class="bg-white rounded-2xl border border-[#E8EDF3] shadow-xs p-6 space-y-4">
-        <div class="flex items-center justify-between border-b pb-3 border-[#E8EDF3]">
-            <div>
-                <h3 class="text-base font-extrabold text-[#172B45]">Core Database Table Statistics</h3>
-                <p class="text-xs text-[#64748B]">Transactional volume and row counts across primary FINDEAL business models.</p>
-            </div>
-            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 font-bold text-xs rounded-lg font-mono">
-                {{ $database['database'] }} ({{ $database['driver'] }})
-            </span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            @foreach($database['table_breakdowns'] as $tableName => $rowCount)
-                <div class="p-3 bg-slate-50 rounded-xl border border-[#E8EDF3]">
-                    <span class="text-[10px] uppercase font-bold text-[#64748B] block truncate" title="{{ $tableName }}">{{ $tableName }}</span>
-                    <span class="text-base font-black text-[#172B45] mt-1 block">{{ number_format($rowCount) }} <span class="text-[10px] font-normal text-slate-400">rows</span></span>
-                </div>
-            @endforeach
         </div>
     </div>
 
@@ -298,6 +256,64 @@
                     Acknowledge & Close
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Password-Protected Backup Delete Confirmation Modal -->
+    <div x-show="deleteModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#E8EDF3] space-y-4" @click.away="if (!deleting) deleteModalOpen = false">
+            <div class="flex items-center justify-between border-b pb-3 border-[#E8EDF3]">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </div>
+                    <h4 class="font-extrabold text-[#172B45] text-base">Delete Backup Snapshot</h4>
+                </div>
+                <button type="button" @click="if (!deleting) deleteModalOpen = false" class="p-1 rounded-lg hover:bg-slate-100 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+                <div class="font-bold">Confirm Snapshot File Deletion</div>
+                <div>Only the selected snapshot file (<span class="font-mono font-bold" x-text="selectedBackup?.backup_name"></span>) will be removed. Your live FINDEAL database and records remain untouched.</div>
+            </div>
+
+            <form :action="'{{ url('/admin/settings/backup') }}/' + (selectedBackup ? selectedBackup.id : '')"
+                  method="POST"
+                  @submit="deleting = true"
+                  class="space-y-4">
+                @csrf
+                @method('DELETE')
+
+                <div>
+                    <label class="block text-xs font-bold text-[#172B45] mb-1">Authorized Backup Deletion Password *</label>
+                    <div class="relative">
+                        <input :type="showDeletePassword ? 'text' : 'password'"
+                               name="password"
+                               required
+                               autocomplete="off"
+                               placeholder="Enter deletion password"
+                               class="w-full pr-16 text-xs">
+                        <button type="button"
+                                @click="showDeletePassword = !showDeletePassword"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#06345B] hover:text-[#F4511E] cursor-pointer"
+                                x-text="showDeletePassword ? 'Hide' : 'Show'"></button>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-[#E8EDF3] flex justify-end gap-2">
+                    <button type="button" @click="deleteModalOpen = false" :disabled="deleting"
+                            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition disabled:opacity-50">
+                        Cancel
+                    </button>
+                    <button type="submit" :disabled="deleting"
+                            class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer">
+                        <span x-show="!deleting">Confirm Delete</span>
+                        <span x-show="deleting" x-cloak>Deleting...</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

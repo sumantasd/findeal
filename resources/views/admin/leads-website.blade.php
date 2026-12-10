@@ -142,11 +142,27 @@
                             <span class="text-[10px] text-slate-400">ID: #{{ $inquiry->id }}</span>
                         </td>
                         <td class="py-3 px-4">
-                            <div class="font-bold text-[#172B45]">{{ $inquiry->full_name }}</div>
-                            <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                            <div class="font-bold text-[#172B45]">{{ $inquiry->customer?->user?->name ?? ($inquiry->full_name ?: 'Guest Eligibility Lead') }}</div>
+                            <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5 mt-0.5">
                                 <span>{{ $inquiry->phone }}</span>
-                                <span>•</span>
-                                <span>{{ $inquiry->email }}</span>
+                                @if($inquiry->customer?->user?->email ?? $inquiry->email)
+                                    <span>•</span>
+                                    <span>{{ $inquiry->customer?->user?->email ?? $inquiry->email }}</span>
+                                @endif
+                            </div>
+                            <div class="mt-1">
+                                @if($inquiry->customer_id)
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                        Customer #{{ $inquiry->customer_id }} Linked
+                                        @if($inquiry->loanApplication)
+                                            &bull; {{ $inquiry->loanApplication->application_no }}
+                                        @endif
+                                    </span>
+                                @elseif($inquiry->auth_status === 'pending_auth')
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">
+                                        Pending Customer Auth
+                                    </span>
+                                @endif
                             </div>
                         </td>
                         <td class="py-3 px-4">
@@ -268,7 +284,7 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div class="p-3 bg-slate-50 rounded-xl">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Full Name</span>
-                            <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="selectedInquiry?.full_name"></span>
+                            <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="selectedInquiry?.customer?.user?.name || selectedInquiry?.full_name || 'Guest (Pending Registration)'"></span>
                         </div>
                         <div class="p-3 bg-slate-50 rounded-xl">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Mobile Number</span>
@@ -276,7 +292,11 @@
                         </div>
                         <div class="p-3 bg-slate-50 rounded-xl">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Email Address</span>
-                            <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="selectedInquiry?.email"></span>
+                            <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="selectedInquiry?.customer?.user?.email || selectedInquiry?.email || 'Not Provided Yet'"></span>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Customer Account Status</span>
+                            <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="selectedInquiry?.customer_id ? ('Linked (Customer #' + selectedInquiry.customer_id + ' • ' + (selectedInquiry.auth_status || 'authenticated') + ')') : (selectedInquiry?.auth_status || 'pending_auth')"></span>
                         </div>
                         <div class="p-3 bg-slate-50 rounded-xl">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Loan Category</span>
@@ -286,11 +306,25 @@
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Requested Amount</span>
                             <span class="font-black text-[#172B45] text-sm mt-0.5 block" x-text="'₹' + Number(selectedInquiry?.requested_amount || 0).toLocaleString()"></span>
                         </div>
-                        <div class="p-3 bg-slate-50 rounded-xl">
+                        <div class="p-3 bg-slate-50 rounded-xl col-span-2">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Submission Channel</span>
                             <span class="font-bold text-slate-800 text-xs mt-0.5 block" x-text="selectedInquiry?.source || 'Website Form'"></span>
                         </div>
                     </div>
+
+                    <template x-if="selectedInquiry?.form_payload && Object.keys(selectedInquiry.form_payload).length > 0">
+                        <div class="p-3.5 bg-blue-50/50 rounded-xl border border-blue-200/60">
+                            <span class="text-[10px] font-bold text-[#06345B] uppercase tracking-wider block mb-2">Submitted Loan-Specific Details</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <template x-for="[key, val] in Object.entries(selectedInquiry.form_payload)" :key="key">
+                                    <div class="text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70">
+                                        <span class="text-slate-400 font-bold uppercase text-[9px] block" x-text="key.replace(/_/g, ' ')"></span>
+                                        <span class="font-bold text-slate-800" x-text="val"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
 
                     <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/60">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Message / Notes Submitted</span>

@@ -8,14 +8,14 @@
             activeFaq: 1, 
             faqCategory: 'all',
             faqs: [
-                { id: 1, cat: 'general', q: 'How does FINDEAL work?', a: 'FINDEAL is a digital financial services marketplace that allows you to compare personal loans, home loans, business loans, credit cards, and insurance from top financial institutions. You can check preliminary eligibility, compare interest rates, and submit application leads seamlessly.' },
+                { id: 1, cat: 'general', q: 'How does FINDEAL work?', a: 'FINDEAL is a digital financial services marketplace that allows you to compare personal loans, home loans, business loans, and property loans from top financial institutions. You can check preliminary eligibility, compare interest rates, and submit application leads seamlessly.' },
                 { id: 2, cat: 'general', q: 'Is FINDEAL free to use for borrowers?', a: 'Yes, FINDEAL is 100% free for users. We do not charge borrowers any service fees for comparing loan offers, calculating EMIs, or checking eligibility on our platform.' },
-                { id: 3, cat: 'loans', q: 'What financial products can I compare on FINDEAL?', a: 'You can compare Personal Loans, Home Loans, Business Loans, Loans Against Property, Car Loans, Education Loans, Credit Cards, and Health/Life Insurance options from leading banks and NBFCs.' },
-                { id: 4, cat: 'loans', q: 'How can I apply for a loan or credit card?', a: 'Simply select your desired financial product, complete the instant eligibility check form on our platform, review available offers from participating lenders, and submit your application online or speak with our financial advisors.' },
+                { id: 3, cat: 'loans', q: 'What financial products can I compare on FINDEAL?', a: 'You can compare Salaried Personal Loans, Home Loans, Business Loans, Loans Against Property, and Car Loans from leading banks and NBFCs.' },
+                { id: 4, cat: 'loans', q: 'How can I apply for a loan?', a: 'Simply select your desired loan product, complete the instant eligibility check form on our platform, review available offers from participating lenders, and submit your application online or speak with our financial advisors.' },
                 { id: 5, cat: 'eligibility', q: 'How can I check my loan eligibility on FINDEAL?', a: 'You can use our interactive EMI and Eligibility Calculators on the website or fill out our quick lead form on the homepage. Enter your required loan amount, monthly income, and tenure to get instant estimated options.' },
                 { id: 6, cat: 'eligibility', q: 'How does my CIBIL / Credit Score affect my loan application?', a: 'A higher credit score (typically 750 or above) increases your chances of fast approval and helps you qualify for lower interest rates. However, FINDEAL works with lenders that cater to a wide range of credit profiles.' },
                 { id: 7, cat: 'security', q: 'How is my personal and financial information protected?', a: 'We use 256-bit bank-grade SSL encryption and strict data protection protocols. Your details are shared only with authorized lending partners to process your specific application.' },
-                { id: 8, cat: 'security', q: 'Can I become a FINDEAL DSA or channel partner?', a: 'Yes! Financial advisors, DSAs, and agents can register on our Partner With Us portal to access multiple lender products and earn attractive, transparent commissions.' }
+                { id: 8, cat: 'security', q: 'Can I become a FINDEAL Partner?', a: 'Yes! Financial advisors and independent business professionals can register on our Partner With FINDEAL portal to access multiple lender products and earn transparent commissions.' }
             ]
         }">
 
@@ -37,7 +37,7 @@
 
                     <!-- Supporting Paragraph -->
                     <p class="text-[#64748B] text-xs sm:text-sm font-medium leading-relaxed mt-3">
-                        Find clear answers to common questions about loans, credit cards, eligibility, financial calculators and using FINDEAL.
+                        Find clear answers to common questions about loans, eligibility, financial calculators and using FINDEAL.
                     </p>
                 </div>
 
@@ -81,7 +81,7 @@
                         Eligibility & Score
                     </button>
                     <button @click="faqCategory = 'security'" :class="faqCategory === 'security' ? 'bg-[#06345B] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2E8F0]'" class="px-4 py-2 rounded-xl text-xs font-black transition whitespace-nowrap">
-                        Security & DSA
+                        Security & Partners
                     </button>
                 </div>
 
@@ -167,7 +167,7 @@
       "name": "How does FINDEAL work?",
       "acceptedAnswer": {
         "@@type": "Answer",
-        "text": "FINDEAL is a digital financial services marketplace that allows you to compare personal loans, home loans, business loans, credit cards, and insurance from top financial institutions."
+        "text": "FINDEAL is a digital financial services marketplace that allows you to compare personal loans, home loans, business loans, and property loans from top financial institutions."
       }
     },
     {
@@ -183,7 +183,7 @@
       "name": "What financial products can I compare on FINDEAL?",
       "acceptedAnswer": {
         "@@type": "Answer",
-        "text": "You can compare Personal Loans, Home Loans, Business Loans, Loans Against Property, Car Loans, Credit Cards, and Insurance options."
+        "text": "You can compare Salaried Personal Loans, Home Loans, Business Loans, Loans Against Property, and Car Loans."
       }
     },
     {

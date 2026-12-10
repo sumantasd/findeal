@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'DSA Partner Dashboard - FINDEAL')
-@section('portal_badge', 'DSA PARTNER PORTAL')
+@section('portal_title', 'Partner Dashboard - FINDEAL')
+@section('portal_badge', 'FINDEAL PARTNER PORTAL')
 
 @section('portal_content')
 <div class="space-y-8 select-none">
@@ -35,20 +35,20 @@
                         <span>ID: {{ $partner->partner_code }}</span>
                     </div>
 
-                    <!-- Verified DSA Channel Status Badge -->
+                    <!-- Verified Partner Channel Status Badge -->
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold tracking-wider uppercase backdrop-blur-md">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>Active Channel</span>
                     </div>
                 </div>
 
-                <!-- Main Heading & Company/DSA Title -->
+                <!-- Main Heading & Company/Partner Title -->
                 <div>
                     <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight drop-shadow-sm">
                         {{ $partner->company_name ?? Auth::user()->name }}
                     </h1>
                     <p class="text-slate-200/90 text-xs sm:text-sm mt-1.5 font-medium leading-relaxed">
-                        Welcome back to your FINDEAL Referral Agent & DSA Management Portal. Manage customer leads, monitor underwriting pipelines, and track eligible commission payouts.
+                        Welcome back to your FINDEAL Partner Portal. Manage customer leads, monitor underwriting pipelines, and track eligible commission payouts.
                     </p>
                 </div>
             </div>
@@ -56,7 +56,8 @@
             <!-- Right Action Buttons Area (Prominent CTAs) -->
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto shrink-0">
                 <!-- Add New Lead CTA (FINDEAL Accent Orange) -->
-                <a href="{{ route('partner.leads') }}" 
+                @if($partner->isOperationalApproved())
+                <a href="{{ route('partner.leads') }}"
                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#F4511E] hover:bg-[#E64A19] text-white font-extrabold text-xs uppercase tracking-wider shadow-[0_4px_16px_rgba(244,81,30,0.4)] hover:shadow-[0_6px_22px_rgba(244,81,30,0.55)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
                     <i data-lucide="user-plus" class="w-4 h-4"></i>
                     <span>Add New Lead</span>
@@ -68,10 +69,67 @@
                     <i data-lucide="file-plus-2" class="w-4 h-4 text-[#F4511E]"></i>
                     <span>Create Application</span>
                 </a>
+                @else
+                <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-300/40 text-amber-100 font-extrabold text-xs uppercase tracking-wider">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-300"></i>
+                    <span>Verification Pending</span>
+                </span>
+                @endif
             </div>
 
         </div>
     </div>
+
+    @if(!$partner->isOperationalApproved())
+    @php $franchiseApp = $partner->franchiseApplication; @endphp
+    <div class="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50/40 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-700">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                    <span>Authorized Loan Service Centre — Verification In Progress</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-black text-[#06345B]">
+                    @if($partner->franchise_status === 'rejected')
+                        Franchise Application Rejected
+                    @elseif($partner->franchise_status === 'correction_required')
+                        Action Required: Document / Details Correction Needed
+                    @else
+                        Awaiting Admin Verification & Partner Code Activation
+                    @endif
+                </h2>
+                <p class="text-sm text-slate-600 max-w-3xl">
+                    Lead submission, loan application creation, and commission payouts are locked until FINDEAL Admin verifies your KYC documents, Franchise Fee payment, and activates your official Partner Code.
+                </p>
+                @if($franchiseApp && $franchiseApp->admin_remarks)
+                <div class="mt-2 p-3 rounded-xl bg-white border border-amber-200 text-xs text-slate-700">
+                    <span class="font-bold text-[#06345B]">Admin Remarks:</span> {{ $franchiseApp->admin_remarks }}
+                </div>
+                @endif
+            </div>
+            @if($franchiseApp)
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0">
+                <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Application ID</div>
+                    <div class="text-xs font-black text-[#06345B] mt-0.5">{{ $franchiseApp->application_no }}</div>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Franchise Fee</div>
+                    <div class="text-xs font-black text-emerald-700 mt-0.5">{{ ucfirst($franchiseApp->payment_status) }}</div>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Agreement</div>
+                    <div class="text-xs font-black text-[#06345B] mt-0.5">{{ $franchiseApp->agreement_status === 'Accepted' ? 'Verified (' . $franchiseApp->agreement_version . ')' : 'Pending' }}</div>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Partner Code</div>
+                    <div class="text-xs font-black text-amber-700 mt-0.5">{{ $partner->partner_code ?: 'Pending Activation' }}</div>
+                </div>
+            </div>
+            @endif
+        </div>
+    </div>
+    @endif
 
     <!-- ======================================================== -->
     <!-- 2. CLUSTER A: LEAD ACQUISITION LIFECYCLE (5 Metrics)     -->

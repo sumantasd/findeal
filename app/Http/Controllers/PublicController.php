@@ -26,7 +26,17 @@ class PublicController extends Controller
         $featuredProducts = LoanProduct::with('category')->where('is_active', true)->where('is_featured', true)->get();
         $lenders = Lender::where('is_active', true)->take(8)->get();
         $faqs = Faq::where('is_active', true)->take(6)->get();
-        $recentBlogs = Blog::with('category')->where('is_published', true)->latest()->take(3)->get();
+        $recentBlogs = Blog::with('category')
+            ->where('is_published', true)
+            ->where(function ($q) {
+                $q->where('slug', 'not like', '%credit-card%')
+                  ->where('slug', 'not like', '%insurance%')
+                  ->where('title', 'not like', '%credit card%')
+                  ->where('title', 'not like', '%insurance%');
+            })
+            ->latest()
+            ->take(3)
+            ->get();
 
         return view('public.home', compact('sections', 'categories', 'featuredProducts', 'lenders', 'faqs', 'recentBlogs'));
     }
@@ -178,7 +188,14 @@ class PublicController extends Controller
         $documentChecklist = ResourceHelper::getDocumentChecklist();
         $glossaryTerms = ResourceHelper::getGlossaryTerms();
 
-        $blogsQuery = Blog::with(['category', 'author'])->where('is_published', true);
+        $blogsQuery = Blog::with(['category', 'author'])
+            ->where('is_published', true)
+            ->where(function ($q) {
+                $q->where('slug', 'not like', '%credit-card%')
+                  ->where('slug', 'not like', '%insurance%')
+                  ->where('title', 'not like', '%credit card%')
+                  ->where('title', 'not like', '%insurance%');
+            });
 
         // Filter blogs by specific category slug if matched
         if (!empty($type) && $type !== 'financial-guides' && $type !== 'resources') {
@@ -189,7 +206,10 @@ class PublicController extends Controller
         }
 
         $blogs = $blogsQuery->latest('published_at')->paginate(9);
-        $categories = BlogCategory::where('is_active', true)->get();
+        $categories = BlogCategory::where('is_active', true)
+            ->where('slug', 'not like', '%credit-card%')
+            ->where('slug', 'not like', '%insurance%')
+            ->get();
         $faqs = Faq::where('is_active', true)->get();
         $loanCategories = LoanCategory::where('is_active', true)->get();
 
@@ -295,6 +315,44 @@ class PublicController extends Controller
     {
         $loanCategories = LoanCategory::where('is_active', true)->get();
         return view('public.contact', compact('loanCategories'));
+    }
+
+    public function submitContact(Request $request)
+    {
+        $rawPhone = preg_replace('/\D+/', '', (string) $request->input('phone', ''));
+        if (strlen($rawPhone) > 10 && str_starts_with($rawPhone, '91')) {
+            $rawPhone = substr($rawPhone, -10);
+        }
+        $request->merge(['phone' => $rawPhone]);
+
+        $validated = $request->validate([
+            'full_name' => ['required', 'string', 'min:2', 'max:255'],
+            'phone'     => ['required', 'string', 'regex:/^[6-9]\d{9}$/'],
+            'email'     => ['required', 'email', 'max:255'],
+            'message'   => ['required', 'string', 'min:5', 'max:2000'],
+        ], [
+            'phone.regex' => 'Please enter a valid 10-digit Indian mobile number.',
+        ]);
+
+        $firstCat = LoanCategory::where('is_active', true)->first() ?? LoanCategory::first();
+        $leadCode = 'CNT-' . strtoupper(\Illuminate\Support\Str::random(6));
+
+        Lead::create([
+            'lead_code'        => $leadCode,
+            'full_name'        => trim($validated['full_name']),
+            'phone'            => $validated['phone'],
+            'email'            => trim($validated['email']),
+            'loan_category_id' => $firstCat?->id,
+            'requested_amount' => 100000,
+            'employment_type'  => 'Salaried',
+            'monthly_income'   => 25000,
+            'source'           => 'Contact Page',
+            'status'           => 'New',
+            'remarks'          => trim($validated['message']),
+            'submitted_at'     => now(),
+        ]);
+
+        return back()->with('success', "Thank you! Your inquiry (#{$leadCode}) has been received. Our team will reach out shortly.");
     }
 
     public function submitLead(Request $request)

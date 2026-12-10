@@ -1,7 +1,7 @@
 @extends('layouts.portal')
 
-@section('portal_title', 'Agent Verification Queue - FINDEAL Admin')
-@section('page_title', 'DSA Partner Verification & Activation')
+@section('portal_title', 'Partner Verification Queue - FINDEAL Admin')
+@section('page_title', 'Partner Verification & Activation')
 
 @section('portal_content')
 <div x-data="{ 
@@ -20,12 +20,12 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F4511E]/10 text-[#F4511E]">Quality & Compliance</span>
                 <span class="text-xs text-slate-400 font-semibold">• Pre-Activation Audit</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Agent Verification & Activation Desk</h1>
+            <h1 class="text-xl md:text-2xl font-black text-[#172B45] tracking-tight mt-1">Partner Verification & Activation Desk</h1>
             <p class="text-xs text-slate-500 font-medium mt-0.5">Final compliance verification stage evaluating all 7 regulatory criteria before permitting live referral routing and commission payout.</p>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('admin.agents.active') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
-                <i data-lucide="users" class="w-3.5 h-3.5 text-slate-500"></i> Active DSAs
+                <i data-lucide="users" class="w-3.5 h-3.5 text-slate-500"></i> Active Partners
             </a>
             <a href="{{ route('admin.agents.verification') }}" class="px-3.5 py-2 rounded-xl bg-[#06345B] hover:bg-[#084273] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Queue
@@ -36,7 +36,7 @@
     <!-- Quick Verification Metrics -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
-            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Total Agents in Queue</span>
+            <span class="text-[11px] font-bold text-slate-500 block uppercase tracking-wider">Total Partners in Queue</span>
             <div class="flex items-baseline justify-between mt-1.5">
                 <span class="text-2xl font-black text-[#172B45]">{{ number_format($totalInQueue) }}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Profiles</span>
@@ -102,7 +102,7 @@
                 <thead>
                     <tr class="bg-slate-50/75 border-b border-slate-200/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                         <th class="py-3 px-4">Partner Code</th>
-                        <th class="py-3 px-4">Agent Name & Agency</th>
+                        <th class="py-3 px-4">Partner Name & Firm</th>
                         <th class="py-3 px-4">Checklist Progress</th>
                         <th class="py-3 px-4">KYC State</th>
                         <th class="py-3 px-4">Settlement Bank</th>

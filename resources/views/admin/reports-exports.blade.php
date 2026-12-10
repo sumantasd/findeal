@@ -42,7 +42,7 @@
                 ['cat' => 'disbursements', 'label' => 'Disbursements', 'icon' => 'banknote', 'desc' => 'Multi-tranche bank disbursals & verification stamps.'],
                 ['cat' => 'commissions', 'label' => 'Commission Ledger', 'icon' => 'wallet', 'desc' => 'Gross, TDS 5%, and net partner commission snapshots.'],
                 ['cat' => 'payouts', 'label' => 'Payout Vouchers', 'icon' => 'send', 'desc' => 'Bank settlement vouchers and transaction UTR numbers.'],
-                ['cat' => 'partners', 'label' => 'DSA & Partners', 'icon' => 'user-check', 'desc' => 'Registered partner directory, earnings & PAN records.'],
+                ['cat' => 'partners', 'label' => 'FINDEAL Partners', 'icon' => 'user-check', 'desc' => 'Registered partner directory, earnings & PAN records.'],
                 ['cat' => 'customers', 'label' => 'Customer Profiles', 'icon' => 'contact', 'desc' => 'Borrower contact info, KYC markers & income data.'],
                 ['cat' => 'employees', 'label' => 'Staff Directory', 'icon' => 'users', 'desc' => 'Internal employee directory & department allocations.'],
                 ['cat' => 'departments', 'label' => 'Departments', 'icon' => 'layers', 'desc' => 'Divisional structures, heads & headcount totals.'],
