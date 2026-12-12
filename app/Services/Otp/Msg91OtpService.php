@@ -37,11 +37,11 @@ class Msg91OtpService
         }
 
         try {
-            $response = Http::withHeaders([
-                'authkey' => $authKey,
+            $response = $this->httpClient([
+                'authkey'      => $authKey,
                 'Content-Type' => 'application/json',
-                'Accept' => 'application/json',
-            ])->timeout(12)->post($url, $payload);
+                'Accept'       => 'application/json',
+            ])->post($url, $payload);
 
             $body = $response->json() ?? [];
             $isSuccess = $response->successful() && (($body['type'] ?? '') === 'success');
@@ -85,10 +85,10 @@ class Msg91OtpService
         $url = $this->configService->getBaseUrl() . '/otp/verify';
 
         try {
-            $response = Http::withHeaders([
+            $response = $this->httpClient([
                 'authkey' => $authKey,
-                'Accept' => 'application/json',
-            ])->timeout(12)->get($url, [
+                'Accept'  => 'application/json',
+            ])->get($url, [
                 'mobile' => $mobile,
                 'otp' => $otp,
             ]);
@@ -122,35 +122,76 @@ class Msg91OtpService
             ];
         }
 
-        $url = $this->configService->getBaseUrl() . '/user/getDetails';
+        $parts = parse_url($this->configService->getBaseUrl());
+        $origin = ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? 'control.msg91.com');
+        $url = $origin . '/api/balance.php';
 
         try {
             $response = Http::withHeaders([
-                'authkey' => $authKey,
                 'Accept' => 'application/json',
-            ])->timeout(10)->get($url);
+            ])->timeout(10)->get($url, [
+                'authkey' => $authKey,
+                'type'    => 4,
+            ]);
 
-            $body = $response->json() ?? [];
-            $ok = $response->successful() && (($body['type'] ?? 'success') !== 'error');
-            $msg = $ok
-                ? 'MSG91 API connection succeeded.'
-                : ($body['message'] ?? 'MSG91 rejected the configured Auth Key.');
+            $status = $response->status();
+            $rawBody = trim((string) $response->body());
+            $body = $response->json();
+
+            $isNumericBalance = is_numeric($rawBody);
+            $hasErrorFlag = is_array($body) && (
+                (($body['msgType'] ?? '') === 'error') ||
+                (($body['type'] ?? '') === 'error')
+            );
+
+            $ok = $response->successful() && ($isNumericBalance || !$hasErrorFlag);
+
+            if ($ok) {
+                $msg = "MSG91 API connection succeeded (HTTP {$status}).";
+            } elseif (is_array($body) && ($body['msgType'] ?? '') === 'error') {
+                $code = (string) ($body['msg'] ?? 'unknown');
+                $hint = match ($code) {
+                    '201' => 'Invalid MSG91 Auth Key.',
+                    '418' => 'Server IP is not whitelisted in MSG91.',
+                    default => "MSG91 error code {$code}.",
+                };
+                $msg = "MSG91 check failed (HTTP {$status}): {$hint}";
+            } else {
+                $sanitizedMsg = is_array($body) ? ($body['message'] ?? 'MSG91 rejected the configured Auth Key.') : 'MSG91 rejected the configured Auth Key.';
+                $msg = "MSG91 check failed (HTTP {$status}): {$sanitizedMsg}";
+            }
 
             $this->configService->recordGatewayTestResult($ok, $msg);
 
             return [
                 'success' => $ok,
+                'status'  => $status,
                 'message' => $msg,
             ];
         } catch (\Throwable $e) {
-            $msg = 'Unable to connect to MSG91 API: ' . $e->getMessage();
+            // Never log or return raw exception message if it may contain query string authkey
+            $msg = 'Unable to connect to MSG91 API (network or timeout error).';
             $this->configService->recordGatewayTestResult(false, $msg);
 
             return [
                 'success' => false,
+                'status'  => null,
                 'message' => $msg,
             ];
         }
+    }
+
+    protected function httpClient(array $headers)
+    {
+        $options = [];
+        if (defined('CURLOPT_IPRESOLVE') && defined('CURL_IPRESOLVE_V4')) {
+            $options['curl'] = [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4];
+        }
+
+        return Http::withHeaders($headers)
+            ->withOptions($options)
+            ->connectTimeout(5)
+            ->timeout(18);
     }
 
     protected function sanitizeResponse(array $body): array

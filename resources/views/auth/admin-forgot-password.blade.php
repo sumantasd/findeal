@@ -23,7 +23,7 @@
         <div class="relative z-10 flex items-center justify-between">
             <a href="{{ route('home') }}" class="group inline-flex items-center gap-3 transition">
                 <div class="bg-white rounded-xl p-2.5 shadow-xl shadow-black/20 group-hover:scale-[1.02] transition">
-                    <img src="{{ \App\Models\Setting::get('admin_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" 
+                    <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('admin_logo') ?: \App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}" 
                          alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" 
                          class="h-7 sm:h-8 w-auto object-contain">
                 </div>

@@ -158,6 +158,16 @@
                 </div>
             </div>
 
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+                <div class="font-black uppercase tracking-wider text-[11px] flex items-center gap-1.5 text-amber-800">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                    <span>Important: Use MSG91 Template IDs (Not STPL DLT Template IDs)</span>
+                </div>
+                <p class="leading-relaxed text-amber-800/90">
+                    The five template fields below require <strong>MSG91's own Template IDs</strong> from your MSG91 Dashboard (OTP / Templates), <strong>not</strong> the 19-digit STPL DLT Template IDs. Link your DLT Template ID inside MSG91 first, then paste the generated MSG91 Template ID here.
+                </p>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 @foreach($purposeLabels as $purposeKey => $purposeLabel)
                     <div>

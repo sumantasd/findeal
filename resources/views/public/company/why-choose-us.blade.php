@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Why Choose FINDEAL - Benefits & Platform Advantages')
-@section('meta_description', 'Discover why users trust FINDEAL for loan options, financial guides, and loan EMI calculators in one place.')
+@section('title', $cmsPage?->meta_title ?: 'Why Choose FINDEAL - Benefits & Platform Advantages')
+@section('meta_description', $cmsPage?->meta_description ?: 'Discover why users trust FINDEAL for loan options, financial guides, and loan EMI calculators in one place.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -34,11 +37,15 @@
                 </div>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Why Choose <span class="text-[#F4511E]">FINDEAL?</span>
+                    @if(!empty($sections['main_heading']))
+                        {{ $sections['main_heading'] }}
+                    @else
+                        Why Choose <span class="text-[#F4511E]">FINDEAL?</span>
+                    @endif
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-                    Explore financial information, useful tools, and educational resources through a convenient digital experience designed to help you make informed decisions.
+                    {{ $sections['subtitle'] ?? 'Explore financial information, useful tools, and educational resources through a convenient digital experience designed to help you make informed decisions.' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-2">

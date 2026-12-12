@@ -6,8 +6,11 @@
     $isHub = empty($type);
 @endphp
 
-@section('title', ($isHub ? 'Financial & Loan EMI Calculators' : $meta['name']) . ' | FINDEAL')
-@section('meta_description', $meta['intro_text'])
+@section('title', ($isHub && !empty($cmsPage?->meta_title)) ? $cmsPage->meta_title : (($isHub ? 'Financial & Loan EMI Calculators' : $meta['name']) . ' | FINDEAL'))
+@section('meta_description', ($isHub && !empty($cmsPage?->meta_description)) ? $cmsPage->meta_description : $meta['intro_text'])
+@if($isHub && !empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 <!-- ================================================== -->

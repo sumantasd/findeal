@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'About Us - Making Financial Opportunities More Accessible | FINDEAL')
-@section('meta_description', 'FINDEAL is your trusted platform to explore loan options, financial resources and useful EMI tools in one place.')
+@section('title', $cmsPage?->meta_title ?: 'About Us - Making Financial Opportunities More Accessible | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'FINDEAL is your trusted platform to explore loan options, financial resources and useful EMI tools in one place.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -32,17 +35,21 @@
                 </div>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Making Financial Opportunities <span class="text-[#F4511E]">More Accessible</span>
+                    @if(!empty($sections['main_heading']))
+                        {{ $sections['main_heading'] }}
+                    @else
+                        Making Financial Opportunities <span class="text-[#F4511E]">More Accessible</span>
+                    @endif
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                    FINDEAL helps people explore loan options, eligibility guides, and financial tools in one place, making financial information easier to understand and compare.
+                    {{ $sections['subtitle'] ?? 'FINDEAL helps people explore loan options, eligibility guides, and financial tools in one place, making financial information easier to understand and compare.' }}
                 </p>
 
                 <!-- Action Buttons -->
                 <div class="flex flex-wrap items-center gap-4 pt-2">
-                    <a href="{{ route('public.calculators') }}" class="px-6 py-3.5 rounded-full bg-[#F4511E] hover:bg-[#d84315] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 group">
-                        <span>Explore Financial Solutions</span>
+                    <a href="{{ !empty($sections['cta_url']) && $sections['cta_url'] !== '#apply' ? $sections['cta_url'] : route('public.calculators') }}" class="px-6 py-3.5 rounded-full bg-[#F4511E] hover:bg-[#d84315] text-white font-extrabold text-xs sm:text-sm shadow-md shadow-orange-500/20 transition-all flex items-center gap-2 group">
+                        <span>{{ !empty($sections['cta_text']) && $sections['cta_text'] !== 'Apply Now' ? $sections['cta_text'] : 'Explore Financial Solutions' }}</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
                     </a>
                     <a href="{{ route('public.contact') }}" class="px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#06345B] border border-slate-300 font-extrabold text-xs sm:text-sm shadow-xs transition">
@@ -120,6 +127,8 @@
         </div>
     </div>
 </div>
+
+@include('partials.cms-page-extras')
 
 <!-- 2. COMPANY OVERVIEW SECTION -->
 <div id="company-overview" class="py-16 bg-white">

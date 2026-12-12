@@ -305,6 +305,13 @@
                                         <i data-lucide="user-x" class="w-3.5 h-3.5"></i>
                                     </button>
                                 </form>
+                                @if(auth()->user()?->isDeveloper())
+                                    <a href="{{ route('admin.developer.partners.show', $agent->id) }}" class="px-2 py-1 rounded-lg border border-[#06345B]/30 text-[#06345B] hover:bg-slate-50 text-xs font-bold" title="Developer View Details">Dev</a>
+                                    <form action="{{ route('admin.developer.partners.trash', $agent->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Move Partner #{{ $agent->id }} to Developer Trash?');">
+                                        @csrf
+                                        <button type="submit" class="px-2 py-1 rounded-lg bg-[#F4511E] text-white text-xs font-bold hover:bg-[#d84315]" title="Move to Trash">Trash</button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Media & Press - Company Information & News | FINDEAL')
-@section('meta_description', 'Official press releases, media resources, and contact details for journalists and publishers covering FINDEAL.')
+@section('title', $cmsPage?->meta_title ?: 'Media & Press - Company Information & News | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Official press releases, media resources, and contact details for journalists and publishers covering FINDEAL.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -21,15 +24,21 @@
             <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">PRESS & MEDIA ROOM</span>
 
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                FINDEAL in the <span class="text-[#F4511E]">Media</span>
+                @if(!empty($sections['main_heading']))
+                    {{ $sections['main_heading'] }}
+                @else
+                    FINDEAL in the <span class="text-[#F4511E]">Media</span>
+                @endif
             </h1>
 
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                Company information, official statements, and media contact resources for journalists, publications, and industry analysts.
+                {{ $sections['subtitle'] ?? 'Company information, official statements, and media contact resources for journalists, publications, and industry analysts.' }}
             </p>
         </div>
     </div>
 </div>
+
+@include('partials.cms-page-extras')
 
 <!-- 2. ABOUT FINDEAL OVERVIEW & MEDIA ENQUIRY -->
 <div class="py-16 bg-white">

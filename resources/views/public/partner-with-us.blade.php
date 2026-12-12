@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Partner With Us - Build Better Financial Opportunities | FINDEAL')
-@section('meta_description', 'Explore partnership opportunities with FINDEAL for financial institutions, FINDEAL Partners, distribution networks, and technology integrators.')
+@section('title', $cmsPage?->meta_title ?: 'Partner With Us - Build Better Financial Opportunities | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Explore partnership opportunities with FINDEAL for financial institutions, FINDEAL Partners, distribution networks, and technology integrators.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -22,11 +25,15 @@
                 <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">COLLABORATION & GROWTH</span>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Let’s Build Better Financial <span class="text-[#F4511E]">Opportunities Together</span>
+                    @if(!empty($sections['main_heading']))
+                        {{ $sections['main_heading'] }}
+                    @else
+                        Let’s Build Better Financial <span class="text-[#F4511E]">Opportunities Together</span>
+                    @endif
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-                    FINDEAL collaborates with financial institutions, distribution networks, FINDEAL Partners, and technology integrators to broaden access to credit and build user-centric financial experiences.
+                    {{ $sections['subtitle'] ?? 'FINDEAL collaborates with financial institutions, distribution networks, FINDEAL Partners, and technology integrators to broaden access to credit and build user-centric financial experiences.' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-2">

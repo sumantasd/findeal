@@ -14,11 +14,15 @@ class Partner extends Model
         'user_id', 'partner_code', 'company_name', 'business_type', 'applicant_category',
         'pan_number', 'gst_number', 'bank_name', 'account_number',
         'ifsc_code', 'tier', 'total_earnings', 'status',
-        'franchise_status', 'partner_code_activated_at', 'activated_by'
+        'franchise_status', 'partner_code_activated_at', 'activated_by',
+        'is_demo', 'trashed_by', 'trashed_at', 'trash_reason', 'previous_status', 'anonymized_at',
     ];
 
     protected $casts = [
         'partner_code_activated_at' => 'datetime',
+        'is_demo' => 'boolean',
+        'trashed_at' => 'datetime',
+        'anonymized_at' => 'datetime',
     ];
 
     public function franchiseApplication()

@@ -11,14 +11,15 @@
         $homeUrl = route('employee.dashboard');
     }
 
-    $adminLogo = \App\Models\Setting::get('admin_logo') ?: \App\Models\Setting::get('site_logo', 'images/findeal-official-logo.jpg');
+    $rawAdminLogo = \App\Models\Setting::get('admin_logo') ?: \App\Models\Setting::get('site_logo');
+    $resolvedAdminLogo = \App\Services\Media\PublicMediaService::resolve($rawAdminLogo, 'images/findeal-official-logo.jpg');
     $theme = $theme ?? 'dark'; // 'dark' for dark sidebar, 'light' for white top header
 @endphp
 
 <a href="{{ $homeUrl }}" class="flex items-center gap-2.5 group focus:outline-none select-none">
-    @if($adminLogo && file_exists(public_path(ltrim($adminLogo, '/'))))
+    @if($resolvedAdminLogo)
         <div class="{{ $theme === 'dark' ? 'bg-white px-2.5 py-1 rounded-xl shadow-sm border border-slate-200/50' : '' }} flex items-center transition-transform group-hover:scale-[1.02]">
-            <img src="{{ asset(ltrim($adminLogo, '/')) }}" alt="FINDEAL Financial Services Private Limited" class="h-7 sm:h-8 w-auto object-contain">
+            <img src="{{ $resolvedAdminLogo }}" alt="FINDEAL Financial Services Private Limited" class="h-7 sm:h-8 w-auto object-contain">
         </div>
     @else
         <!-- Brand Mark Icon with Orange Gradient & Subtle Shadow -->

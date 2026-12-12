@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'FINDEAL - Loan Assistance, Financial Products & FINDEAL Partner Services')</title>
     <meta name="description" content="@yield('meta_description', 'Explore personal loans, home loans, business loans, vehicle loans and other financial products with FINDEAL. Get information about eligibility, documentation and available lending options.')">
+    @hasSection('meta_keywords')
+        <meta name="keywords" content="@yield('meta_keywords')">
+    @endif
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
 
     <!-- Open Graph / Social Sharing Metadata -->
@@ -12,7 +15,7 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="@yield('title', 'FINDEAL - Loan Assistance, Financial Products & FINDEAL Partner Services')">
     <meta property="og:description" content="@yield('meta_description', 'Explore personal loans, home loans, business loans, vehicle loans and other financial products with FINDEAL.')">
-    <meta property="og:image" content="{{ asset('images/findeal-official-logo.jpg') }}">
+    <meta property="og:image" content="{{ url(\App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg')) }}">
     <meta name="twitter:card" content="summary_large_image">
 
     <!-- Fonts -->
@@ -22,7 +25,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('images/findeal_logo.png')) }}" type="image/png">
+    <link rel="icon" href="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_favicon'), 'images/findeal_logo.png') }}" type="image/png">
 
     <!-- Structured Data (Schema.org / JSON-LD) -->
     <script type="application/ld+json">
@@ -97,7 +100,16 @@
         $headerPhone = \App\Models\Setting::get('header_phone', '+91 98002 10503');
         $headerPhoneSecondary = \App\Models\Setting::get('header_phone_secondary', '+91 76790 96826');
         $headerEmail = \App\Models\Setting::get('header_email', 'info@findeal.in');
+        $footerPhone = \App\Models\Setting::get('footer_phone') ?: $headerPhone;
+        $footerEmail = \App\Models\Setting::get('footer_email') ?: $headerEmail;
+        $topbarAnnouncement = \App\Models\Setting::get('topbar_announcement');
         $headerContactLabel = \App\Models\Setting::get('header_contact_label');
+        $copyrightText = \App\Models\Setting::get('copyright_text');
+        $mainNavMenuJson = \App\Models\Setting::get('main_nav_menu');
+        $mainNavCustomItems = $mainNavMenuJson ? json_decode($mainNavMenuJson, true) : [];
+        if (!is_array($mainNavCustomItems)) {
+            $mainNavCustomItems = [];
+        }
         $topHeaderMenuJson = \App\Models\Setting::get('top_header_menu');
         $topHeaderMenu = $topHeaderMenuJson ? json_decode($topHeaderMenuJson, true) : [
             ['label' => 'About Us', 'url' => route('public.about-us'), 'target' => '_self', 'is_active' => true],
@@ -109,25 +121,32 @@
 
     <!-- Top Utility Header (Not sticky, in normal document flow) -->
     <div class="bg-white py-2 px-4 border-b border-slate-100 hidden sm:block">
-        <div class="max-w-7xl mx-auto flex justify-between sm:justify-end items-center gap-6 text-xs">
-            @if($headerContactLabel)
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider hidden lg:inline">{{ $headerContactLabel }}</span>
-            @endif
+        <div class="max-w-7xl mx-auto flex justify-between items-center gap-6 text-xs">
+            <div class="hidden lg:flex items-center gap-2 min-w-0">
+                @if($topbarAnnouncement)
+                    <span class="text-[11px] font-semibold text-[#064A78] truncate">{{ $topbarAnnouncement }}</span>
+                @elseif($headerContactLabel)
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{{ $headerContactLabel }}</span>
+                @endif
+            </div>
+            <div class="flex items-center gap-6 ml-auto">
             <!-- Phone Numbers & Email -->
             <div class="flex items-center gap-3.5 font-bold text-[#032F4F]">
-                <a href="tel:+919800210503" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
+                <a href="tel:{{ preg_replace('/[^\d+]/', '', $headerPhone) }}" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
                     <i data-lucide="phone" class="w-3.5 h-3.5 fill-[#032F4F] text-[#032F4F]"></i>
-                    <span>+91 98002 10503</span>
+                    <span>{{ $headerPhone }}</span>
                 </a>
+                @if($headerPhoneSecondary)
+                    <span class="text-slate-300">|</span>
+                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $headerPhoneSecondary) }}" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-[#064A78]"></i>
+                        <span>{{ $headerPhoneSecondary }}</span>
+                    </a>
+                @endif
                 <span class="text-slate-300">|</span>
-                <a href="tel:+917679096826" class="flex items-center gap-1.5 hover:text-[#F15A24] transition">
-                    <i data-lucide="phone" class="w-3.5 h-3.5 text-[#064A78]"></i>
-                    <span>+91 76790 96826</span>
-                </a>
-                <span class="text-slate-300">|</span>
-                <a href="mailto:info@findeal.in" class="flex items-center gap-1.5 hover:text-[#F15A24] transition text-slate-600 font-semibold">
+                <a href="mailto:{{ $headerEmail }}" class="flex items-center gap-1.5 hover:text-[#F15A24] transition text-slate-600 font-semibold">
                     <i data-lucide="mail" class="w-3.5 h-3.5 text-[#F15A24]"></i>
-                    <span>info@findeal.in</span>
+                    <span>{{ $headerEmail }}</span>
                 </a>
             </div>
             <!-- Utility Links -->
@@ -139,6 +158,7 @@
                     @endif
                 @endforeach
             </div>
+            </div>
         </div>
     </div>
 
@@ -149,7 +169,7 @@
                 
                 <!-- Official FINDEAL Logo Asset -->
                 <a href="{{ route('home') }}" class="flex items-center shrink-0">
-                    <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', \App\Models\Setting::get('site_name', 'FINDEAL')) }}" class="h-12 sm:h-14 w-auto object-contain">
+                    <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}" alt="{{ \App\Models\Setting::get('logo_alt_text', \App\Models\Setting::get('site_name', 'FINDEAL')) }}" class="h-12 sm:h-14 w-auto object-contain">
                 </a>
 
                 <!-- Desktop Navigation Menu (Home, About Us, Loans, Calculators, Resources, Company, Contact) -->
@@ -468,6 +488,14 @@
                         Contact
                     </a>
 
+                    @foreach($mainNavCustomItems as $navCustom)
+                        @if(!empty($navCustom['label']) && !empty($navCustom['url']) && (!isset($navCustom['is_active']) || $navCustom['is_active']))
+                            <a href="{{ $navCustom['url'] }}" target="{{ $navCustom['target'] ?? '_self' }}" class="hover:text-[#F15A24] py-6 transition-colors duration-150 font-semibold text-slate-700 whitespace-nowrap">
+                                {{ $navCustom['label'] }}
+                            </a>
+                        @endif
+                    @endforeach
+
                 </nav>
 
                 <!-- Auth / CTA Actions -->
@@ -547,7 +575,7 @@
         <!-- 1. Drawer Top Header: Logo, Phone, Login/User, and Close Button -->
         <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
             <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center">
-                <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-10 w-auto object-contain">
+                <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-10 w-auto object-contain">
             </a>
             
             <div class="flex items-center gap-1.5">
@@ -861,7 +889,7 @@
                     <div>
                         <div class="mb-4">
                             <div class="bg-white rounded-md px-2.5 py-1.5 inline-block shadow-xs border border-slate-200/20">
-                                <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
+                                <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
                             </div>
                         </div>
                         <p class="text-[#A9C0D4] text-xs leading-relaxed font-normal">
@@ -1063,7 +1091,7 @@
                 <!-- Section 1 Mobile: Brand & Connect With Us -->
                 <div class="space-y-4 border-b border-slate-800/80 pb-5">
                     <div class="bg-white rounded-md px-2.5 py-1.5 inline-block shadow-xs border border-slate-200/20">
-                        <img src="{{ \App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
+                        <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('footer_logo') ?: \App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Logo') }}" class="h-8 w-auto object-contain">
                     </div>
                     <p class="text-[#A9C0D4] text-xs leading-relaxed font-normal">
                         {{ \App\Models\Setting::get('footer_description', 'FINDEAL is a financial product discovery and assistance platform helping individuals and businesses explore loan options, eligibility criteria, documentation, and partner opportunities.') }}
@@ -1149,20 +1177,22 @@
                             <i data-lucide="phone" class="w-4 h-4 text-[#19B8F2] shrink-0 mt-0.5"></i>
                             <div class="space-y-1">
                                 <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">PHONE:</span>
-                                <a href="tel:+919800210503" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
-                                    +91 98002 10503
+                                <a href="tel:{{ preg_replace('/[^\d+]/', '', $footerPhone) }}" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                    {{ $footerPhone }}
                                 </a>
-                                <a href="tel:+917679096826" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
-                                    +91 76790 96826
-                                </a>
+                                @if($headerPhoneSecondary)
+                                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $headerPhoneSecondary) }}" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition font-bold block">
+                                        {{ $headerPhoneSecondary }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5">
                             <i data-lucide="mail" class="w-4 h-4 text-[#19B8F2] shrink-0"></i>
                             <div>
                                 <span class="text-white font-bold block text-[10px] uppercase tracking-wider mb-0.5">EMAIL:</span>
-                                <a href="mailto:info@findeal.in" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
-                                    info@findeal.in
+                                <a href="mailto:{{ $footerEmail }}" class="text-xs text-[#A9C0D4] hover:text-[#F4511E] transition block">
+                                    {{ $footerEmail }}
                                 </a>
                             </div>
                         </div>
@@ -1177,7 +1207,11 @@
         <div class="findeal-footer-bottom-bar border-t border-slate-800/80 py-4 relative z-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-[#A9C0D4] gap-3 font-normal text-xs text-center md:text-left">
                 <div>
-                    &copy; 2023–26 <a href="https://findeal.in/" class="hover:text-white transition font-medium">Findeal Financial Services Private Limited</a>. All Rights Reserved.
+                    @if($copyrightText)
+                        {{ $copyrightText }}
+                    @else
+                        &copy; 2023–26 <a href="https://findeal.in/" class="hover:text-white transition font-medium">Findeal Financial Services Private Limited</a>. All Rights Reserved.
+                    @endif
                 </div>
                 <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-4 text-[#A9C0D4]">
                     <a href="{{ route('public.privacy-policy') }}" class="hover:text-white transition">Privacy Policy</a>

@@ -7,16 +7,20 @@ use App\Http\Controllers\OtpController;
 use App\Http\Controllers\PartnerAgreementController;
 use App\Http\Controllers\PartnerFranchiseController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\DeveloperAuthController;
 use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\EmployeePortalController;
 use App\Http\Controllers\AdminPortalController;
 use App\Http\Controllers\AdminOtpSettingsController;
 use App\Http\Controllers\AdminFranchiseController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\DeveloperControlCenterController;
 use App\Http\Controllers\DocumentAccessController;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsurePartnerApproved;
+use App\Http\Middleware\HideAdminFromGuests;
 
 // SECURE PRIVATE FILE PREVIEW & DOWNLOAD ROUTES
 Route::middleware(['auth'])->group(function () {
@@ -84,6 +88,11 @@ Route::get('/partner-franchise/apply/kyc/{docType}/preview', [PartnerFranchiseCo
 Route::delete('/partner-franchise/apply/kyc/{docType}', [PartnerFranchiseController::class, 'deleteKycDoc'])->name('partner.franchise.kyc.delete');
 Route::post('/partner-franchise/apply/agreement/send-otp', [PartnerFranchiseController::class, 'sendAgreementOtp'])->middleware('throttle:15,1')->name('partner.franchise.agreement.send-otp');
 Route::post('/partner-franchise/apply/agreement/verify', [PartnerFranchiseController::class, 'verifyAgreementOtp'])->middleware('throttle:15,1')->name('partner.franchise.agreement.verify');
+Route::post('/partner-franchise/apply/agreement/leegality/initiate', [PartnerFranchiseController::class, 'initiateLeegalityEsign'])->middleware('throttle:15,1')->name('partner.franchise.agreement.leegality.initiate');
+Route::match(['get', 'post'], '/partner-franchise/apply/agreement/leegality/verify', [PartnerFranchiseController::class, 'verifyLeegalityEsign'])->middleware('throttle:20,1')->name('partner.franchise.agreement.leegality.verify');
+Route::post('/webhooks/leegality/franchise', [PartnerFranchiseController::class, 'leegalityWebhook'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('partner.franchise.leegality.webhook');
 Route::post('/partner-franchise/apply/agreement/retry-email/{applicationNo?}', [PartnerFranchiseController::class, 'retryAgreementEmail'])->middleware('throttle:10,1')->name('partner.franchise.agreement.retry-email');
 Route::get('/partner-franchise/agreement/download/{applicationNo?}', [PartnerFranchiseController::class, 'downloadAgreement'])->name('partner.franchise.agreement.download');
 Route::post('/partner-franchise/apply/payment/order', [PartnerFranchiseController::class, 'createPaymentOrder'])->middleware('throttle:20,1')->name('partner.franchise.payment.order');
@@ -121,13 +130,24 @@ Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->
 Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 
-// Dedicated Separate Admin Authentication Routes
-Route::get('/admin/login', [AuthController::class, 'showAdminLoginForm'])->name('admin.login');
-Route::post('/admin/login', [AuthController::class, 'adminLogin']);
-Route::get('/admin/forgot-password', [AuthController::class, 'showAdminForgotPasswordForm'])->name('admin.password.request');
-Route::post('/admin/forgot-password', [AuthController::class, 'sendAdminResetLinkEmail'])->name('admin.password.email');
-Route::get('/admin/reset-password/{token}', [AuthController::class, 'showAdminResetPasswordForm'])->name('admin.password.reset');
-Route::post('/admin/reset-password', [AuthController::class, 'adminResetPassword'])->name('admin.password.update');
+// Dedicated Separate Admin Authentication Routes (Non-guessable path from ADMIN_ACCESS_PATH)
+$adminAccessPath = trim((string) config('developer.admin_access_path'), '/');
+if ($adminAccessPath !== '') {
+    Route::get('/' . $adminAccessPath, [AuthController::class, 'showAdminLoginForm'])->name('admin.login');
+    Route::post('/' . $adminAccessPath, [AuthController::class, 'adminLogin'])->middleware('throttle:10,1');
+    Route::get('/' . $adminAccessPath . '/forgot-password', [AuthController::class, 'showAdminForgotPasswordForm'])->name('admin.password.request');
+    Route::post('/' . $adminAccessPath . '/forgot-password', [AuthController::class, 'sendAdminResetLinkEmail'])->middleware('throttle:10,1')->name('admin.password.email');
+    Route::get('/' . $adminAccessPath . '/reset-password/{token}', [AuthController::class, 'showAdminResetPasswordForm'])->name('admin.password.reset');
+    Route::post('/' . $adminAccessPath . '/reset-password', [AuthController::class, 'adminResetPassword'])->name('admin.password.update');
+}
+
+// Dedicated Separate Developer Authentication Routes (Non-guessable path from DEVELOPER_ACCESS_PATH)
+$developerAccessPath = trim((string) config('developer.developer_access_path'), '/');
+if ($developerAccessPath !== '') {
+    Route::get('/' . $developerAccessPath, [DeveloperAuthController::class, 'showLoginForm'])->name('developer.login');
+    Route::post('/' . $developerAccessPath, [DeveloperAuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/' . $developerAccessPath . '/logout', [DeveloperAuthController::class, 'logout'])->middleware('auth')->name('developer.logout');
+}
 
 // 3. CUSTOMER PORTAL (CUSTOMER ROLE)
 Route::middleware(['auth', EnsureRole::class . ':customer'])->prefix('customer')->name('customer.')->group(function () {
@@ -298,7 +318,7 @@ Route::middleware(['auth', EnsureRole::class . ':employee'])->prefix('employee')
 });
 
 // 6. ADMIN PANEL & SUPER ADMIN (ADMIN / SUPER ADMIN ROLE)
-Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware([HideAdminFromGuests::class, EnsureRole::class . ':admin,super_admin'])->prefix('admin')->name('admin.')->group(function () {
     // 1. Dashboard
     Route::get('/dashboard', [AdminPortalController::class, 'dashboard'])->name('dashboard');
     Route::get('/dashboard/kpis', [AdminPortalController::class, 'dashboardKpis'])->name('dashboard.kpis');
@@ -569,4 +589,48 @@ Route::middleware(['auth', EnsureRole::class . ':admin,super_admin'])->prefix('a
     Route::post('/super-config/update', [AdminPortalController::class, 'updateSuperConfig'])->name('super-config.update');
     Route::post('/super-config/clear-cache', [AdminPortalController::class, 'clearPlatformCache'])->name('super-config.clear-cache');
     Route::post('/super-config/purge-jobs', [AdminPortalController::class, 'purgeFailedJobs'])->name('super-config.purge-jobs');
+
+    // 17. Backup & Restore Center
+    Route::prefix('backup')->name('backup.')->group(function () {
+        Route::get('/', [BackupController::class, 'index'])->middleware(EnsurePermission::class . ':settings.view')->name('index');
+        Route::post('/create', [BackupController::class, 'create'])->middleware(EnsurePermission::class . ':settings.edit')->name('create');
+        Route::post('/{id}/verify', [BackupController::class, 'verify'])->middleware(EnsurePermission::class . ':settings.view')->name('verify');
+        Route::get('/{id}/download', [BackupController::class, 'download'])->middleware(EnsurePermission::class . ':settings.view')->name('download');
+        Route::post('/{id}/restore', [BackupController::class, 'restore'])->middleware(['developer', 'throttle:5,1'])->name('restore');
+        Route::delete('/{id}', [BackupController::class, 'destroy'])->middleware(['developer', 'throttle:5,1'])->name('delete');
+    });
+
 });
+
+// 18. Developer Control Center (Strictly Developer-Only & Hidden Under DEVELOPER_ACCESS_PATH)
+if ($developerAccessPath !== '') {
+    Route::prefix($developerAccessPath . '/console')
+        ->name('admin.developer.')
+        ->middleware(['auth', 'active', 'developer'])
+        ->group(function () {
+            Route::get('/', [DeveloperControlCenterController::class, 'dashboard'])->name('dashboard');
+            Route::get('/demo-cleanup', [DeveloperControlCenterController::class, 'demoCleanupIndex'])->name('demo-cleanup');
+            Route::post('/demo-cleanup', [DeveloperControlCenterController::class, 'executeDemoCleanup'])->middleware('throttle:5,1')->name('demo-cleanup.execute');
+
+            Route::get('/customers', [DeveloperControlCenterController::class, 'customersIndex'])->name('customers');
+            Route::get('/customers/{id}', [DeveloperControlCenterController::class, 'showCustomer'])->name('customers.show');
+            Route::post('/customers/{id}/trash', [DeveloperControlCenterController::class, 'trashCustomer'])->name('customers.trash');
+
+            Route::get('/partners', [DeveloperControlCenterController::class, 'partnersIndex'])->name('partners');
+            Route::get('/partners/{id}', [DeveloperControlCenterController::class, 'showPartner'])->name('partners.show');
+            Route::post('/partners/{id}/trash', [DeveloperControlCenterController::class, 'trashPartner'])->name('partners.trash');
+
+            Route::get('/trash', [DeveloperControlCenterController::class, 'trashIndex'])->name('trash');
+            Route::post('/trash/customers/{id}/restore', [DeveloperControlCenterController::class, 'restoreCustomer'])->name('trash.customers.restore');
+            Route::post('/trash/partners/{id}/restore', [DeveloperControlCenterController::class, 'restorePartner'])->name('trash.partners.restore');
+            Route::get('/trash/{type}/{id}/permanent-delete', [DeveloperControlCenterController::class, 'permanentDeletePreview'])->name('trash.permanent-delete');
+            Route::post('/trash/{type}/{id}/permanent-delete', [DeveloperControlCenterController::class, 'executePermanentDelete'])->middleware('throttle:5,1')->name('trash.permanent-delete.execute');
+
+            Route::get('/full-reset', [DeveloperControlCenterController::class, 'fullResetIndex'])->name('full-reset');
+            Route::post('/full-reset/preview', [DeveloperControlCenterController::class, 'fullResetPreview'])->name('full-reset.preview');
+            Route::post('/full-reset/backups', [DeveloperControlCenterController::class, 'fullResetCreateBackups'])->middleware('throttle:5,1')->name('full-reset.backups');
+            Route::post('/full-reset/execute', [DeveloperControlCenterController::class, 'fullResetExecute'])->middleware('throttle:3,1')->name('full-reset.execute');
+
+            Route::get('/audit-logs', [DeveloperControlCenterController::class, 'auditLogs'])->name('audit-logs');
+        });
+}

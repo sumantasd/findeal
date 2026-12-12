@@ -1,14 +1,22 @@
 @extends('layouts.app')
 
-@section('title', 'Compare Loan Products & Interest Rates | FINDEAL')
+@section('title', $cmsPage?->meta_title ?: 'Compare Loan Products & Interest Rates | FINDEAL')
+@if(!empty($cmsPage?->meta_description))
+    @section('meta_description', $cmsPage->meta_description)
+@endif
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 <div class="bg-slate-900 text-white py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 class="text-3xl sm:text-4xl font-black">Loan Comparison Engine</h1>
-        <p class="text-slate-300 text-sm mt-2">Compare interest rates, tenure options, processing fees, and eligibility across 25+ partner banks and NBFCs.</p>
+        <h1 class="text-3xl sm:text-4xl font-black">{{ $sections['main_heading'] ?? 'Loan Comparison Engine' }}</h1>
+        <p class="text-slate-300 text-sm mt-2">{{ $sections['subtitle'] ?? 'Compare interest rates, tenure options, processing fees, and eligibility across 25+ partner banks and NBFCs.' }}</p>
     </div>
 </div>
+
+@include('partials.cms-page-extras')
 
 <div class="py-12 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">

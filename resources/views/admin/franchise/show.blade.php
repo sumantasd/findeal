@@ -94,8 +94,13 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                         <div class="font-bold text-[#06345B]">Digital Agreement ({{ $application->agreement_version ?: '—' }})</div>
-                        <div class="mt-1 text-slate-600">Status: <strong>{{ $application->agreement_status }}</strong></div>
-                        <div class="text-slate-500">Accepted At: {{ $application->agreementConfirmation?->confirmed_at?->format('d M Y, h:i A') ?: '—' }}</div>
+                        <div class="mt-1 text-slate-600">eSign Status: <strong>{{ $application->agreement_status }}</strong> @if($application->esign_provider) ({{ ucfirst($application->esign_provider) }}) @endif</div>
+                        <div class="text-slate-500">Signed / Accepted At: {{ ($application->esign_signed_at ?? $application->agreementConfirmation?->confirmed_at)?->format('d M Y, h:i A') ?: '—' }}</div>
+                        @if($application->esign_document_id)
+                            <div class="text-slate-500 font-mono">eSign Doc ID: {{ $application->esign_document_id }}</div>
+                        @endif
+                        <div class="text-slate-500">Mobile Verified: <strong>{{ $application->registration_otp_verified_at ? 'Verified (' . $application->registration_otp_verified_at->format('d M Y, h:i A') . ')' : 'Pending' }}</strong></div>
+                        <div class="text-slate-500">Final Submitted At: <strong>{{ $application->submitted_at?->format('d M Y, h:i A') ?: 'Not Submitted' }}</strong></div>
                         <div class="text-slate-500">Email Dispatch: <strong>{{ ucfirst($application->agreement_email_status ?? 'pending') }}</strong></div>
                         <div class="text-slate-500">IP: {{ $application->agreementConfirmation?->ip_address ?: '—' }}</div>
                     </div>

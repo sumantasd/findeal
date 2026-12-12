@@ -13,7 +13,7 @@
         async sendAgreementOtp() {
             if (this.sending || this.cooldown > 0) return;
             this.sending = true;
-            this.statusMsg = '';
+            this.statusMsg = 'Sending OTP via SMS gateway. Please wait...';
             this.statusError = false;
             try {
                 const res = await fetch('{{ route('partner.agreement.send-otp') }}', {

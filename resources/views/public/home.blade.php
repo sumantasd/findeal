@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'FINDEAL - Find the Right Financial Solution | Compare Loans Across Top Lenders')
-@section('meta_description', 'FINDEAL is your trusted financial services marketplace. Compare personal loans, home loans, business loans, and property loans from top financial institutions.')
+@section('title', $cmsPage?->meta_title ?: 'FINDEAL - Find the Right Financial Solution | Compare Loans Across Top Lenders')
+@section('meta_description', $cmsPage?->meta_description ?: 'FINDEAL is your trusted financial services marketplace. Compare personal loans, home loans, business loans, and property loans from top financial institutions.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -27,7 +30,7 @@
     <!-- Right-Side Blended Corporate Photo (Desktop Full-Height Flush Right) -->
     <div class="hidden lg:block absolute right-0 top-0 bottom-0 w-[47%] xl:w-[48%] pointer-events-none z-10 overflow-hidden">
         <img
-            src="{{ !empty($sections['hero_image']) ? $sections['hero_image'] : asset('images/findeal_hero_people.jpg') }}"
+            src="{{ \App\Services\Media\PublicMediaService::resolve($sections['hero_image'] ?? null, 'images/findeal_hero_people.jpg') }}"
             alt="FINDEAL Financial Corporate Team"
             class="w-full h-full object-cover object-[50%_15%]"
             style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.65) 14%, black 28%); mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.65) 14%, black 28%);"
@@ -63,7 +66,7 @@
 
                 <!-- Supporting Paragraph -->
                 <p class="text-[#253B55] text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-xl font-medium">
-                    Compare and apply for salaried personal, home, business and property loans from multiple trusted lenders — all in one place.
+                    {{ $sections['subtitle'] ?? 'Compare and apply for salaried personal, home, business and property loans from multiple trusted lenders — all in one place.' }}
                 </p>
 
                 <!-- 4 Horizontal Feature Cards (Single Row on Desktop, 2x2 on Mobile) -->
@@ -85,7 +88,7 @@
                         </div>
                         <div class="min-w-0">
                             <h4 class="text-[11px] sm:text-[11.5px] font-extrabold text-[#06345B] leading-tight whitespace-nowrap">{{ $sections['hero_card2_title'] ?? 'Simple Process' }}</h4>
-                            <p class="text-[9.5px] sm:text-[10px] text-[#475E75] font-medium leading-tight mt-0.5 whitespace-nowrap">Quick &amp; hassle-free</p>
+                            <p class="text-[9.5px] sm:text-[10px] text-[#475E75] font-medium leading-tight mt-0.5 whitespace-nowrap">{{ $sections['hero_card2_sub'] ?? 'Quick & hassle-free' }}</p>
                         </div>
                     </div>
 
@@ -95,7 +98,7 @@
                         </div>
                         <div class="min-w-0">
                             <h4 class="text-[11px] sm:text-[11.5px] font-extrabold text-[#06345B] leading-tight whitespace-nowrap">{{ $sections['hero_card3_title'] ?? 'Expert Support' }}</h4>
-                            <p class="text-[9.5px] sm:text-[10px] text-[#475E75] font-medium leading-tight mt-0.5 whitespace-nowrap">Dedicated assistance</p>
+                            <p class="text-[9.5px] sm:text-[10px] text-[#475E75] font-medium leading-tight mt-0.5 whitespace-nowrap">{{ $sections['hero_card3_sub'] ?? 'Dedicated assistance' }}</p>
                         </div>
                     </div>
 
@@ -105,7 +108,7 @@
                         </div>
                         <div class="min-w-0">
                             <h4 class="text-[11px] sm:text-[11.5px] font-extrabold text-[#06345B] leading-tight whitespace-nowrap">{{ $sections['hero_card4_title'] ?? 'Safe & Secure' }}</h4>
-                            <p class="text-[9.5px] sm:text-[10px] text-[#475E75] font-medium leading-tight mt-0.5 whitespace-nowrap">Your data is protected</p>
+                            <p class="text-[9.5px] sm:text-[10px] text-[#475E75] font-medium leading-tight mt-0.5 whitespace-nowrap">{{ $sections['hero_card4_sub'] ?? 'Your data is protected' }}</p>
                         </div>
                     </div>
 
@@ -130,7 +133,7 @@
             <div class="lg:hidden relative mt-2">
                 <div class="relative rounded-2xl overflow-hidden shadow-lg">
                     <img
-                        src="{{ !empty($sections['hero_image']) ? $sections['hero_image'] : asset('images/findeal_hero_people.jpg') }}"
+                        src="{{ \App\Services\Media\PublicMediaService::resolve($sections['hero_image'] ?? null, 'images/findeal_hero_people.jpg') }}"
                         alt="FINDEAL Financial Corporate Team"
                         class="w-full h-[270px] sm:h-[360px] object-cover object-top"
                     >
@@ -138,8 +141,8 @@
                     <div class="absolute bottom-3 right-3 bg-[#06345B]/85 backdrop-blur-md border border-white/25 rounded-2xl px-3.5 py-2.5 shadow-xl flex items-center gap-2.5 text-white">
                         <i data-lucide="users" class="w-5 h-5 text-white shrink-0"></i>
                         <div>
-                            <h5 class="text-xs font-extrabold leading-tight">Trusted by Thousands</h5>
-                            <p class="text-[10px] text-white/85 font-medium leading-tight mt-0.5">for a Better Financial Future</p>
+                            <h5 class="text-xs font-extrabold leading-tight">{{ $sections['hero_badge_title'] ?? 'Trusted by Thousands' }}</h5>
+                            <p class="text-[10px] text-white/85 font-medium leading-tight mt-0.5">{{ $sections['hero_badge_sub'] ?? 'for a Better Financial Future' }}</p>
                         </div>
                     </div>
                 </div>
@@ -150,8 +153,8 @@
                 <div class="relative mb-2 mr-2 bg-[#06345B]/85 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-3.5 shadow-[0_14px_32px_rgba(3,47,79,0.34)] flex items-center gap-3.5 text-white z-30">
                     <i data-lucide="users" class="w-7 h-7 text-white shrink-0"></i>
                     <div>
-                        <h5 class="text-[15px] font-extrabold leading-tight tracking-tight">Trusted by Thousands</h5>
-                        <p class="text-xs text-white/90 font-medium leading-tight mt-0.5">for a Better Financial Future</p>
+                        <h5 class="text-[15px] font-extrabold leading-tight tracking-tight">{{ $sections['hero_badge_title'] ?? 'Trusted by Thousands' }}</h5>
+                        <p class="text-xs text-white/90 font-medium leading-tight mt-0.5">{{ $sections['hero_badge_sub'] ?? 'for a Better Financial Future' }}</p>
                     </div>
                 </div>
             </div>

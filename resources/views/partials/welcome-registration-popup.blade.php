@@ -102,7 +102,7 @@
                 <!-- Prominent Brand Logo -->
                 <div class="absolute top-3.5 left-4 sm:top-5 sm:left-5 z-10">
                     <div class="bg-white rounded-xl px-2.5 py-1.5 shadow-md inline-block">
-                        <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}"
+                        <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}"
                              alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}"
                              class="h-7 sm:h-8 w-auto object-contain">
                     </div>

@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Our Team - FINDEAL')
-@section('meta_description', 'Meet the team and organizational pillars driving FINDEAL\'s mission to make financial information and tools accessible.')
+@section('title', $cmsPage?->meta_title ?: 'Our Team - FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Meet the team and organizational pillars driving FINDEAL\'s mission to make financial information and tools accessible.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -34,11 +37,15 @@
                 </div>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Meet the People Behind <span class="text-[#F4511E]">FINDEAL</span>
+                    @if(!empty($sections['main_heading']))
+                        {{ $sections['main_heading'] }}
+                    @else
+                        Meet the People Behind <span class="text-[#F4511E]">FINDEAL</span>
+                    @endif
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-                    Discover the people and collaborative efforts behind our mission to make financial information and digital experiences more accessible.
+                    {{ $sections['subtitle'] ?? 'Discover the people and collaborative efforts behind our mission to make financial information and digital experiences more accessible.' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-2">

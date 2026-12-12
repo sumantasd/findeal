@@ -16,7 +16,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('images/findeal_logo.png')) }}" type="image/png">
+    <link rel="icon" href="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_favicon'), 'images/findeal_logo.png') }}" type="image/png">
     
     <style>
         [x-cloak] { display: none !important; }
@@ -382,7 +382,7 @@
                 <!-- Mobile Brand Mark (Visible only on small screens) -->
                 <div class="md:hidden flex items-center mr-1">
                     <a href="{{ $homeDashboardRoute }}" class="flex items-center shrink-0" title="{{ $portalName }} Dashboard">
-                        <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}"
+                        <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}"
                              alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL Financial Services Private Limited') }}"
                              class="h-8 sm:h-9 w-auto max-w-[140px] object-contain">
                     </a>

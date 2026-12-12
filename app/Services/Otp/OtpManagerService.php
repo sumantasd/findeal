@@ -153,7 +153,8 @@ class OtpManagerService
 
             $gatewayName = 'msg91';
             $gatewayResponse = $dispatch['raw_response'] ?? [];
-            $otpHashPayload = Hash::make('MSG91_REMOTE_' . Str::random(24));
+            // Live OTP is verified remotely by MSG91; avoid ~200ms bcrypt overhead while keeping a non-hashable sentinel.
+            $otpHashPayload = 'MSG91_REMOTE_' . Str::random(24);
         } else {
             $testOtp = $this->configService->getTestOtp();
             if ($testOtp === null) {

@@ -103,9 +103,9 @@ class BackupDiagnosticsDeletionTest extends TestCase
             'created_by'      => $admin->id,
         ]);
 
-        // Unauthenticated blocked
+        // Unauthenticated blocked with generic 404 (no redirect to /login or secret admin URL)
         $this->delete(route('admin.settings.backup.delete', $b1->id), ['password' => $secretPass])
-            ->assertRedirect(route('login'));
+            ->assertStatus(404);
 
         // Unauthorized admin without settings.edit blocked
         $viewPerm = Permission::firstOrCreate(['name' => 'settings.view'], ['display_name' => 'View Settings']);

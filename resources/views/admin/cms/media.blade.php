@@ -112,7 +112,8 @@
                 @foreach($mediaFiles as $media)
                 <div class="group relative bg-[#F4F7FB] border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
                     <div class="h-32 bg-slate-200 overflow-hidden flex items-center justify-center p-2 relative">
-                        <img src="{{ $media->file_path }}" alt="{{ $media->alt_text }}" class="max-h-full max-w-full object-contain">
+                        @php($resolvedMediaUrl = \App\Services\Media\PublicMediaService::resolve($media->file_path, 'images/findeal-official-logo.jpg'))
+                        <img src="{{ $resolvedMediaUrl }}" alt="{{ $media->alt_text }}" class="max-h-full max-w-full object-contain">
                     </div>
                     <div class="p-3 space-y-1 flex-grow flex flex-col justify-between">
                         <div>
@@ -120,7 +121,7 @@
                             <p class="text-[10px] text-slate-400 font-mono mt-0.5">{{ number_format($media->file_size / 1024, 1) }} KB</p>
                         </div>
                         <div class="pt-2 flex items-center justify-between gap-1 border-t border-slate-200/60">
-                            <button x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ url($media->file_path) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="text-[10px] font-bold text-[#064A78] hover:text-[#06345B] flex items-center gap-1 transition">
+                            <button x-data="{ copied: false }" @click="navigator.clipboard.writeText('{{ url($resolvedMediaUrl) }}'); copied = true; setTimeout(() => copied = false, 2000)" class="text-[10px] font-bold text-[#064A78] hover:text-[#06345B] flex items-center gap-1 transition">
                                 <i data-lucide="copy" class="w-3 h-3"></i>
                                 <span x-text="copied ? 'Copied!' : 'Copy URL'" :class="copied ? 'text-emerald-600 font-extrabold' : ''"></span>
                             </button>

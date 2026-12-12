@@ -17,7 +17,7 @@
         2 => (bool) ($app && !empty($app->applicant_category)),
         3 => (bool) ($app && $app->registration_otp_verified_at !== null),
         4 => (bool) ($app && $app->hasAllMandatoryKycDocs()),
-        5 => (bool) ($app && $app->agreement_status === 'Accepted'),
+        5 => (bool) ($app && $app->isAgreementSigned()),
         6 => (bool) ($app && $app->submitted_at !== null),
         7 => (bool) ($app && $app->submitted_at !== null),
     ];
@@ -34,6 +34,12 @@
         cooldown: 0,
         otpMsg: '',
         otpError: false,
+        initiatingEsign: false,
+        verifyingEsign: false,
+        esignMsg: '',
+        esignError: false,
+        termsAccepted: @js((bool) ($app?->isAgreementSigned())),
+        submitting: false,
         paying: false,
         payMsg: '',
         payError: false,
@@ -47,7 +53,7 @@
         async sendRegistrationOtp() {
             if (this.sendingRegOtp || this.regCooldown > 0) return;
             this.sendingRegOtp = true;
-            this.regOtpMsg = '';
+            this.regOtpMsg = 'Sending OTP via SMS gateway. Please wait...';
             this.regOtpError = false;
             try {
                 const res = await fetch('{{ route('partner.franchise.registration-otp.send') }}', {
@@ -76,7 +82,7 @@
         async sendAgreementOtp() {
             if (this.sendingOtp || this.cooldown > 0) return;
             this.sendingOtp = true;
-            this.otpMsg = '';
+            this.otpMsg = 'Sending OTP via SMS gateway. Please wait...';
             this.otpError = false;
             try {
                 const res = await fetch('{{ route('partner.franchise.agreement.send-otp') }}', {
@@ -99,6 +105,73 @@
                 this.otpError = true;
             } finally {
                 this.sendingOtp = false;
+            }
+        },
+
+        async initiateLeegalityEsign() {
+            if (this.initiatingEsign) return;
+            if (!this.termsAccepted) {
+                this.esignMsg = 'Please accept the Franchise Agreement Terms & Conditions before proceeding to Aadhaar OTP eSign.';
+                this.esignError = true;
+                return;
+            }
+            this.initiatingEsign = true;
+            this.esignMsg = 'Connecting to Leegality Aadhaar OTP eSign...';
+            this.esignError = false;
+            try {
+                const res = await fetch('{{ route('partner.franchise.agreement.leegality.initiate') }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ terms_accepted: 1 })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    this.esignMsg = data.message || 'Unable to initiate Leegality Aadhaar OTP eSign.';
+                    this.esignError = true;
+                    return;
+                }
+                if (data.already_signed) {
+                    window.location.href = '{{ route('register.partner', ['step' => 6]) }}';
+                    return;
+                }
+                if (data.sign_url) {
+                    this.esignMsg = 'Redirecting to Leegality Aadhaar OTP eSign...';
+                    window.location.href = data.sign_url;
+                    return;
+                }
+                this.esignMsg = data.message || 'eSign session initiated.';
+            } catch (e) {
+                this.esignMsg = 'Network error while initiating Leegality Aadhaar OTP eSign.';
+                this.esignError = true;
+            } finally {
+                this.initiatingEsign = false;
+            }
+        },
+
+        async verifyLeegalityEsign() {
+            if (this.verifyingEsign) return;
+            this.verifyingEsign = true;
+            this.esignMsg = 'Verifying Leegality eSign status...';
+            this.esignError = false;
+            try {
+                const res = await fetch('{{ route('partner.franchise.agreement.leegality.verify') }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    this.esignMsg = data.message || 'Agreement signing is not yet completed.';
+                    this.esignError = true;
+                    return;
+                }
+                this.esignMsg = data.message || 'Agreement signed successfully.';
+                window.location.href = '{{ route('register.partner', ['step' => 6]) }}';
+            } catch (e) {
+                this.esignMsg = 'Network error while verifying eSign status.';
+                this.esignError = true;
+            } finally {
+                this.verifyingEsign = false;
             }
         },
 
@@ -514,12 +587,12 @@
             @endif
         </div>
 
-        <!-- STEP 5: Franchise Agreement & OTP Consent -->
+        <!-- STEP 5: Franchise Agreement & Leegality Aadhaar OTP eSign -->
         <div x-show="step === 5" x-cloak class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-black text-[#06345B]">Step 5: FINDEAL Franchise Agreement ({{ $agreementVersion }})</h2>
-                    <p class="text-xs text-slate-500">Review the complete agreement below and confirm acceptance via mobile OTP.</p>
+                    <p class="text-xs text-slate-500">Review the complete agreement below and sign electronically using Leegality Aadhaar OTP eSign.</p>
                 </div>
                 <a href="{{ route('partner.franchise.agreement.download') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-[#06345B] hover:bg-slate-50">
                     Download Copy
@@ -530,40 +603,61 @@
                 {{ $renderedAgreement }}
             </div>
 
-            <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <span class="text-xs font-bold text-[#06345B]">Agreement Verification OTP sent to: <strong>+91 {{ $app?->phone }}</strong></span>
-                    <button type="button" @click="sendAgreementOtp()" :disabled="sendingOtp || cooldown > 0"
-                            class="px-4 py-2 rounded-xl bg-[#06345B] hover:bg-[#052949] text-white font-bold text-xs disabled:opacity-50 cursor-pointer">
-                        <span x-show="!sendingOtp && cooldown === 0">Send Agreement OTP</span>
-                        <span x-show="sendingOtp" x-cloak>Sending...</span>
-                        <span x-show="!sendingOtp && cooldown > 0" x-cloak>Resend in <span x-text="cooldown"></span>s</span>
-                    </button>
-                </div>
-
-                <div x-show="otpMsg" x-cloak :class="otpError ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200'"
-                     class="p-3 rounded-xl border text-xs font-bold" x-text="otpMsg"></div>
-
-                <form action="{{ route('partner.franchise.agreement.verify') }}" method="POST" class="space-y-4">
-                    @csrf
-                    <label class="flex items-start gap-2.5 text-xs text-slate-700 font-semibold cursor-pointer">
-                        <input type="checkbox" name="accept_terms" value="1" required class="mt-0.5 rounded border-slate-300 text-[#F4511E]">
-                        <span>I have read and accept the FINDEAL Franchise Agreement terms. I understand that mobile OTP confirmation is an electronic acceptance record (not a certified DSC/Aadhaar eSign).</span>
-                    </label>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Enter 6-Digit Agreement OTP *</label>
-                        <input type="text" name="otp_code" maxlength="6" required placeholder="6-digit OTP" class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-slate-200 text-sm tracking-widest font-bold bg-white">
+            @if($app?->isAgreementSigned())
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-emerald-800">&#10003; Franchise Agreement Signed via Leegality Aadhaar OTP eSign</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase">{{ $app->agreement_status }}</span>
                     </div>
-
-                    <div class="flex justify-between pt-3 border-t border-slate-200">
+                    @if($app->esign_document_id)
+                        <div class="text-[11px] text-emerald-700 font-mono">Document ID: {{ $app->esign_document_id }}</div>
+                    @endif
+                    <div class="flex justify-between pt-3 border-t border-emerald-200">
                         <button type="button" @click="step = 4" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white">&larr; Back</button>
-                        <button type="submit" class="px-7 py-3 rounded-xl bg-[#F4511E] hover:bg-[#d84315] text-white font-black text-xs uppercase tracking-wider shadow-md cursor-pointer">
-                            Accept Agreement &amp; Proceed to Payment &rarr;
+                        <button type="button" @click="step = 6" class="px-7 py-3 rounded-xl bg-[#F4511E] hover:bg-[#d84315] text-white font-black text-xs uppercase tracking-wider shadow-md cursor-pointer">
+                            Continue to Franchise Fee Payment &rarr;
                         </button>
                     </div>
-                </form>
-            </div>
+                </div>
+            @else
+                <div class="p-4 rounded-2xl bg-[#F4F7FB] border border-slate-200 space-y-4">
+                    @if(!($leegalityConfigured ?? false))
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                            Leegality Aadhaar OTP eSign is not configured yet in Admin &rarr; Settings &rarr; Franchise Settings. Please configure Leegality credentials before proceeding.
+                        </div>
+                    @endif
+
+                    <div class="text-xs text-slate-600">
+                        <strong class="text-[#06345B]">Aadhaar OTP eSign:</strong> You will be securely redirected to Leegality to verify your Aadhaar OTP and digitally sign the Franchise Agreement. FINDEAL never collects or stores your Aadhaar OTP.
+                    </div>
+
+                    <div x-show="esignMsg" x-cloak :class="esignError ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200'"
+                         class="p-3 rounded-xl border text-xs font-bold" x-text="esignMsg"></div>
+
+                    <label class="flex items-start gap-2.5 text-xs text-slate-700 font-semibold cursor-pointer">
+                        <input type="checkbox" x-model="termsAccepted" class="mt-0.5 rounded border-slate-300 text-[#F4511E]">
+                        <span>I have read and accept the FINDEAL Franchise Agreement terms and consent to complete electronic signing via Leegality Aadhaar OTP eSign.</span>
+                    </label>
+
+                    <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-slate-200">
+                        <button type="button" @click="step = 4" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white">&larr; Back</button>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            @if($app?->esign_document_id)
+                                <button type="button" @click="verifyLeegalityEsign()" :disabled="verifyingEsign"
+                                        class="px-5 py-3 rounded-xl border border-[#06345B] text-[#06345B] hover:bg-slate-50 font-black text-xs uppercase tracking-wider disabled:opacity-50 cursor-pointer">
+                                    <span x-show="!verifyingEsign">Verify eSign Status</span>
+                                    <span x-show="verifyingEsign" x-cloak>Checking...</span>
+                                </button>
+                            @endif
+                            <button type="button" @click="initiateLeegalityEsign()" :disabled="initiatingEsign"
+                                    class="px-7 py-3 rounded-xl bg-[#F4511E] hover:bg-[#d84315] text-white font-black text-xs uppercase tracking-wider shadow-md disabled:opacity-50 cursor-pointer">
+                                <span x-show="!initiatingEsign">Sign Agreement with Aadhaar OTP &rarr;</span>
+                                <span x-show="initiatingEsign" x-cloak>Initiating eSign...</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- STEP 6: Application Submission (Review, Franchise Fee Payment & Final Submit) -->
@@ -596,7 +690,9 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-600">Franchise Agreement ({{ $app->agreement_version }})</span>
-                        <span class="font-bold text-emerald-700">&#10003; Accepted via OTP</span>
+                        <span class="font-bold {{ $app->isAgreementSigned() ? 'text-emerald-700' : 'text-amber-700' }}">
+                            {{ $app->isAgreementSigned() ? '✓ ' . ($app->agreement_status === 'Signed' ? 'Signed via Aadhaar eSign' : 'Accepted') : 'Pending' }}
+                        </span>
                     </div>
                     <div class="flex justify-between items-center pt-1 border-t border-slate-200">
                         <span class="text-slate-600">Agreement Email ({{ $app->email }})</span>
@@ -604,7 +700,7 @@
                             {{ ucfirst($app->agreement_email_status ?? 'pending') }}
                         </span>
                     </div>
-                    @if($app->agreement_status === 'Accepted' && $app->agreement_email_status !== 'sent')
+                    @if($app->isAgreementSigned() && $app->agreement_email_status !== 'sent')
                         <form method="POST" action="{{ route('partner.franchise.agreement.retry-email') }}" class="pt-1">
                             @csrf
                             <button type="submit" class="px-3 py-1 rounded-lg bg-[#06345B] text-white font-bold text-[11px]">Retry Agreement Email</button>
@@ -654,14 +750,16 @@
                             <span x-show="!paying">Pay Now &mdash; ₹{{ number_format($fee['total_amount'], 2) }}</span>
                             <span x-show="paying" x-cloak>Initializing Razorpay...</span>
                         </button>
-                        <button type="button" disabled title="Complete Franchise Fee payment to enable Final Submit"
+                        <button type="button" disabled title="Complete Franchise Fee payment to enable Submit Application"
                                 class="px-6 py-3.5 rounded-xl bg-slate-200 text-slate-400 font-black text-xs uppercase tracking-wider cursor-not-allowed">
-                            Final Submit Application
+                            Submit Application
                         </button>
                     </div>
                 </div>
             @else
-                <form action="{{ route('partner.franchise.submit') }}" method="POST" class="space-y-4 pt-3 border-t border-slate-100">
+                <form action="{{ route('partner.franchise.submit') }}" method="POST"
+                      @submit="if (submitting) { $event.preventDefault(); return false; } submitting = true;"
+                      class="space-y-4 pt-3 border-t border-slate-100">
                     @csrf
                     @guest
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -678,8 +776,9 @@
 
                     <div class="flex justify-between items-center pt-2">
                         <button type="button" @click="step = 5" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">&larr; Back</button>
-                        <button type="submit" class="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider shadow-md cursor-pointer">
-                            Final Submit Application &rarr;
+                        <button type="submit" :disabled="submitting" class="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider shadow-md disabled:opacity-60 cursor-pointer">
+                            <span x-show="!submitting">Submit Application &rarr;</span>
+                            <span x-show="submitting" x-cloak>Submitting Application...</span>
                         </button>
                     </div>
                 </form>

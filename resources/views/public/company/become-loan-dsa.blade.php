@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Become a FINDEAL Partner - Register Online | FINDEAL')
-@section('meta_description', 'Become a FINDEAL Partner. Access 25+ banks & NBFCs, real-time Partner Portal, and transparent commission tracking.')
+@section('title', $cmsPage?->meta_title ?: 'Become a FINDEAL Partner - Register Online | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Become a FINDEAL Partner. Access 25+ banks & NBFCs, real-time Partner Portal, and transparent commission tracking.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -22,11 +25,15 @@
                 <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">FINDEAL PARTNER PROGRAM</span>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Become a FINDEAL Partner with <span class="text-[#F4511E]">FINDEAL</span>
+                    @if(!empty($sections['main_heading']))
+                        {{ $sections['main_heading'] }}
+                    @else
+                        Become a FINDEAL Partner with <span class="text-[#F4511E]">FINDEAL</span>
+                    @endif
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-                    Connect eligible borrowers with top banks and NBFCs, manage loan leads seamlessly through our partner portal, and build a rewarding financial distribution business.
+                    {{ $sections['subtitle'] ?? 'Connect eligible borrowers with top banks and NBFCs, manage loan leads seamlessly through our partner portal, and build a rewarding financial distribution business.' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-2">

@@ -57,7 +57,7 @@ class AdminFranchiseController extends Controller
                                           ->where('submitted_at', '>=', now()->subDays(7))->count(),
             'pending_kyc'            => PartnerFranchiseApplication::whereIn('kyc_status', ['Pending', 'Submitted'])
                                           ->where('application_status', '!=', 'Draft')->count(),
-            'agreement_completed'    => PartnerFranchiseApplication::where('agreement_status', 'Accepted')
+            'agreement_completed'    => PartnerFranchiseApplication::whereIn('agreement_status', ['Signed', 'Accepted'])
                                           ->where('application_status', '!=', 'Draft')->count(),
             'paid_count'             => PartnerFranchiseApplication::where('payment_status', 'Successful')->count(),
             'payment_failed'         => PartnerFranchiseApplication::where('payment_status', 'Failed')->count(),
@@ -188,8 +188,8 @@ class AdminFranchiseController extends Controller
     {
         $application = PartnerFranchiseApplication::with('partner')->findOrFail($id);
 
-        if ($application->payment_status !== 'Successful' || $application->agreement_status !== 'Accepted') {
-            return back()->with('error', 'Cannot approve application before Franchise Fee payment and Agreement verification are completed.');
+        if ($application->payment_status !== 'Successful' || !$application->isAgreementSigned()) {
+            return back()->with('error', 'Cannot approve application before Franchise Fee payment and Agreement eSign verification are completed.');
         }
 
         $remarks = $request->input('remarks');
@@ -371,11 +371,18 @@ class AdminFranchiseController extends Controller
         $razorpayKeyId = $this->configService->getRazorpayKeyId();
         $maskedKeySecret = $this->configService->maskSecret($this->configService->getRazorpayKeySecret());
         $maskedWebhookSecret = $this->configService->maskSecret($this->configService->getRazorpayWebhookSecret());
+        $leegalityEnabled = $this->configService->isLeegalityEnabled();
+        $leegalityBaseUrl = $this->configService->getLeegalityBaseUrl();
+        $leegalityWorkflowId = $this->configService->getLeegalityWorkflowId();
+        $maskedLeegalityAuthToken = $this->configService->maskSecret($this->configService->getLeegalityAuthToken());
+        $maskedLeegalityWebhookSecret = $this->configService->maskSecret($this->configService->getLeegalityWebhookSecret());
 
         return view('admin.franchise.settings', compact(
             'fee', 'categories', 'agreementVersion', 'agreementContent',
             'locationsJson', 'partnerCodePrefix', 'razorpayKeyId',
-            'maskedKeySecret', 'maskedWebhookSecret'
+            'maskedKeySecret', 'maskedWebhookSecret',
+            'leegalityEnabled', 'leegalityBaseUrl', 'leegalityWorkflowId',
+            'maskedLeegalityAuthToken', 'maskedLeegalityWebhookSecret'
         ));
     }
 
@@ -392,6 +399,11 @@ class AdminFranchiseController extends Controller
             'razorpay_key_id'                => 'nullable|string|max:120',
             'razorpay_key_secret'            => 'nullable|string|max:120',
             'razorpay_webhook_secret'        => 'nullable|string|max:120',
+            'leegality_enabled'              => 'nullable|boolean',
+            'leegality_base_url'             => 'nullable|url|max:255',
+            'leegality_workflow_id'          => 'nullable|string|max:120',
+            'leegality_auth_token'           => 'nullable|string|max:255',
+            'leegality_webhook_secret'       => 'nullable|string|max:255',
         ]);
 
         if (!empty($validated['franchise_locations_json'])) {
@@ -416,6 +428,11 @@ class AdminFranchiseController extends Controller
             'razorpay_key_id'                => $validated['razorpay_key_id'] ?? '',
             'razorpay_key_secret'            => $validated['razorpay_key_secret'] ?? '',
             'razorpay_webhook_secret'        => $validated['razorpay_webhook_secret'] ?? '',
+            'leegality_enabled'              => $request->boolean('leegality_enabled'),
+            'leegality_base_url'             => $validated['leegality_base_url'] ?? '',
+            'leegality_workflow_id'          => $validated['leegality_workflow_id'] ?? '',
+            'leegality_auth_token'           => $validated['leegality_auth_token'] ?? '',
+            'leegality_webhook_secret'       => $validated['leegality_webhook_secret'] ?? '',
         ];
         if ($request->has('franchise_locations_json')) {
             $payload['franchise_locations_json'] = $validated['franchise_locations_json'] ?? '';

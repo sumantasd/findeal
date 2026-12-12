@@ -39,7 +39,7 @@
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-black text-[#06345B]">Application Submitted Successfully</h2>
                 <p class="text-sm text-slate-600">
-                    Your FINDEAL Authorized Franchise Partner application (<strong>{{ $application->application_no }}</strong>) has been submitted and is currently <strong>{{ $application->application_status }}</strong>. Operational Partner Portal access will unlock after Admin verification and Partner Code activation.
+                    Your application has been submitted successfully and is now under verification. Our team will review your application within <strong>1 working day</strong>. You will be notified once the verification process is completed.
                 </p>
             </div>
 

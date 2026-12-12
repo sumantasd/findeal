@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Models\Customer;
 use App\Models\OtpVerification;
@@ -91,10 +92,23 @@ class AuthController extends Controller
 
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
+            ActivityLog::create([
+                'user_id' => $user->id,
+                'action' => 'admin_login_succeeded',
+                'description' => "Admin User #{$user->id} signed in via Admin portal.",
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
             return redirect()->intended(route('admin.dashboard'));
         }
 
         RateLimiter::hit($throttleKey, 60);
+        ActivityLog::create([
+            'action' => 'admin_login_failed',
+            'description' => "Failed Admin login attempt from IP {$request->ip()}.",
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return back()->withErrors([
             'email' => 'The provided administrator credentials do not match our records.',

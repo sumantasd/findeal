@@ -34,7 +34,7 @@
                     return;
                 }
                 this.sendingOtp = true;
-                this.statusMsg = '';
+                this.statusMsg = 'Sending OTP via SMS gateway. Please wait...';
                 this.statusError = false;
                 try {
                     const res = await fetch('{{ route('otp.send') }}', {
@@ -74,7 +74,7 @@
             async verifyOtp() {
                 if (this.verifyingOtp) return;
                 this.verifyingOtp = true;
-                this.statusMsg = '';
+                this.statusMsg = 'Verifying OTP. Please wait...';
                 this.statusError = false;
                 try {
                     const res = await fetch('{{ route('register.customer.verify-otp') }}', {

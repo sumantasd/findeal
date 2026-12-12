@@ -13,6 +13,7 @@ use App\Models\PartnerFranchisePayment;
 use App\Models\PartnerKyc;
 use App\Models\User;
 use App\Services\Franchise\FranchiseConfigurationService;
+use App\Services\Franchise\LeegalityService;
 use App\Services\Franchise\RazorpayService;
 use App\Services\Otp\OtpManagerService;
 use App\Services\Otp\OtpPurpose;
@@ -44,7 +45,8 @@ class PartnerFranchiseController extends Controller
     public function __construct(
         protected FranchiseConfigurationService $configService,
         protected RazorpayService $razorpayService,
-        protected OtpManagerService $otpManager
+        protected OtpManagerService $otpManager,
+        protected LeegalityService $leegalityService
     ) {
     }
 
@@ -72,6 +74,7 @@ class PartnerFranchiseController extends Controller
             ? ($application->agreement_snapshot ?: $this->configService->renderAgreementForApplication($application))
             : '';
         $razorpayKeyId = $this->configService->getRazorpayKeyId();
+        $leegalityConfigured = $this->leegalityService->isConfigured();
 
         return view('public.partner-franchise-apply', compact(
             'application',
@@ -80,7 +83,8 @@ class PartnerFranchiseController extends Controller
             'locationTree',
             'agreementVersion',
             'renderedAgreement',
-            'razorpayKeyId'
+            'razorpayKeyId',
+            'leegalityConfigured'
         ));
     }
 
@@ -170,13 +174,15 @@ class PartnerFranchiseController extends Controller
 
         if (!$application) {
             $token = Str::random(64);
-            $application = PartnerFranchiseApplication::create(array_merge($validated, [
-                'application_no' => $this->generateUniqueApplicationNo(),
-                'user_id' => Auth::id(),
-                'current_step' => 2,
-                'application_status' => 'Draft',
-                'session_token' => $token,
-            ]));
+            $application = DB::transaction(function () use ($validated, $token) {
+                return PartnerFranchiseApplication::create(array_merge($validated, [
+                    'application_no' => $this->generateUniqueApplicationNo(),
+                    'user_id' => Auth::id(),
+                    'current_step' => 2,
+                    'application_status' => 'Draft',
+                    'session_token' => $token,
+                ]));
+            });
 
             $request->session()->put(self::SESSION_APP_ID, $application->id);
             $request->session()->put(self::SESSION_APP_TOKEN, $token);
@@ -519,6 +525,127 @@ class PartnerFranchiseController extends Controller
         }
     }
 
+    public function initiateLeegalityEsign(Request $request)
+    {
+        $application = $this->resolveActiveApplication($request);
+        if (!$application) {
+            return response()->json(['success' => false, 'message' => 'Application session not found.'], 404);
+        }
+        if (!$application->hasAllMandatoryKycDocs()) {
+            return response()->json(['success' => false, 'message' => 'Please upload all mandatory KYC documents before signing the Agreement.'], 422);
+        }
+
+        $request->validate([
+            'terms_accepted' => 'accepted',
+        ], [
+            'terms_accepted.accepted' => 'Please accept the Franchise Agreement Terms & Conditions before proceeding to Aadhaar eSign.',
+        ]);
+
+        if ($application->isAgreementSigned()) {
+            return response()->json([
+                'success' => true,
+                'already_signed' => true,
+                'message' => 'Franchise Agreement is already signed.',
+                'agreement_status' => $application->agreement_status,
+            ]);
+        }
+
+        $agreementText = $application->agreement_snapshot ?: $this->configService->renderAgreementForApplication($application);
+        $callbackUrl = route('partner.franchise.agreement.leegality.verify');
+        $result = $this->leegalityService->initiateEsign($application, $agreementText, $callbackUrl);
+
+        if ($result['success']) {
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'franchise_agreement_esign_initiated',
+                'description' => "Initiated Leegality Aadhaar OTP eSign for Franchise Application #{$application->application_no}.",
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'entity_type' => PartnerFranchiseApplication::class,
+                'entity_id' => $application->id,
+            ]);
+        }
+
+        return response()->json($result, $result['success'] ? 200 : 422);
+    }
+
+    public function verifyLeegalityEsign(Request $request)
+    {
+        $application = $this->resolveActiveApplication($request);
+        $documentId = $request->input('document_id') ?? $request->input('documentId');
+
+        if (!$application && !empty($documentId)) {
+            $application = PartnerFranchiseApplication::where('esign_document_id', (string) $documentId)->first();
+        }
+
+        if (!$application) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Application session not found.'], 404);
+            }
+            return redirect()->route('register.partner', ['step' => 5])->withErrors(['agreement' => 'Application session not found.']);
+        }
+
+        $result = $this->leegalityService->verifyAndCompleteEsign($application);
+
+        if (!$result['success']) {
+            if ($request->expectsJson()) {
+                return response()->json($result, 422);
+            }
+            return redirect()->route('register.partner', ['step' => 5])->withErrors(['agreement' => $result['message']]);
+        }
+
+        $freshApp = $application->fresh();
+        $agreementContent = $freshApp->agreement_snapshot ?: $this->configService->renderAgreementForApplication($freshApp);
+        $this->dispatchAgreementEmail($freshApp, $agreementContent);
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'franchise_agreement_esigned',
+            'description' => "Completed Leegality Aadhaar OTP eSign for Franchise Application #{$application->application_no}.",
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'entity_type' => PartnerFranchiseApplication::class,
+            'entity_id' => $application->id,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()->route('register.partner', ['step' => 6])
+            ->with('success', $result['message']);
+    }
+
+    public function leegalityWebhook(Request $request)
+    {
+        $rawPayload = $request->getContent();
+        $signature = $request->header('X-Leegality-Signature') ?? $request->header('X-Webhook-Signature');
+
+        if (!$this->leegalityService->verifyWebhookSignature($rawPayload, $signature)) {
+            return response()->json(['message' => 'Invalid Leegality webhook signature.'], 401);
+        }
+
+        $payload = json_decode($rawPayload, true);
+        if (!is_array($payload)) {
+            return response()->json(['message' => 'Invalid JSON payload.'], 400);
+        }
+
+        $documentId = (string) ($payload['documentId'] ?? ($payload['data']['documentId'] ?? ''));
+        $status = strtoupper((string) ($payload['status'] ?? ($payload['event'] ?? ($payload['data']['status'] ?? ''))));
+
+        if ($documentId !== '' && in_array($status, ['COMPLETED', 'SIGNED', 'SUCCESS', 'DOCUMENT.SIGNED', 'DOCUMENT_SIGNED'], true)) {
+            $application = PartnerFranchiseApplication::where('esign_document_id', $documentId)->first();
+            if ($application && !$application->isAgreementSigned()) {
+                $this->leegalityService->markApplicationSigned($application, $payload);
+                $freshApp = $application->fresh();
+                $agreementContent = $freshApp->agreement_snapshot ?: $this->configService->renderAgreementForApplication($freshApp);
+                $this->dispatchAgreementEmail($freshApp, $agreementContent);
+            }
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+
     public function downloadAgreement(Request $request, ?string $applicationNo = null)
     {
         $application = $applicationNo
@@ -551,8 +678,8 @@ class PartnerFranchiseController extends Controller
         if (!$application) {
             return response()->json(['success' => false, 'message' => 'Application session not found.'], 404);
         }
-        if (!$application->hasAllMandatoryKycDocs() || $application->agreement_status !== 'Accepted') {
-            return response()->json(['success' => false, 'message' => 'Complete KYC upload and Agreement verification before paying the Franchise Fee.'], 422);
+        if (!$application->hasAllMandatoryKycDocs() || !$application->isAgreementSigned()) {
+            return response()->json(['success' => false, 'message' => 'Complete KYC upload and Agreement eSign before paying the Franchise Fee.'], 422);
         }
 
         $order = $this->razorpayService->createFranchiseFeeOrder($application);
@@ -725,11 +852,15 @@ class PartnerFranchiseController extends Controller
         if (!$application->hasAllMandatoryKycDocs()) {
             return redirect()->route('register.partner', ['step' => 4])->withErrors(['kyc' => 'Please upload all mandatory KYC documents.']);
         }
-        if ($application->agreement_status !== 'Accepted') {
-            return redirect()->route('register.partner', ['step' => 5])->withErrors(['agreement' => 'Please accept and verify the Franchise Agreement via OTP.']);
+        if (!$application->isAgreementSigned()) {
+            return redirect()->route('register.partner', ['step' => 5])->withErrors(['agreement' => 'Please complete Agreement signing via Leegality Aadhaar OTP eSign.']);
         }
         if ($application->payment_status !== 'Successful') {
             return redirect()->route('register.partner', ['step' => 6])->withErrors(['payment' => 'Franchise Fee payment must be verified before final submission.']);
+        }
+
+        if ($application->submitted_at !== null) {
+            return redirect()->route('partner.franchise.success', $application->application_no);
         }
 
         if (!Auth::check()) {
@@ -740,19 +871,29 @@ class PartnerFranchiseController extends Controller
 
         $agreementOtpData = $request->session()->get('franchise_agreement_otp_' . $application->id, []);
 
-        $user = DB::transaction(function () use ($request, $application, $agreementOtpData) {
+        $outcome = DB::transaction(function () use ($request, $application, $agreementOtpData) {
+            $lockedApp = PartnerFranchiseApplication::where('id', $application->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedApp->submitted_at !== null) {
+                return ['already_submitted' => true, 'user' => $lockedApp->user];
+            }
+
+            if (!$lockedApp->isAgreementSigned() || $lockedApp->payment_status !== 'Successful') {
+                abort(422, 'Agreement signing and Franchise Fee payment must be completed before final submission.');
+            }
+
             $user = Auth::user();
 
             if (!$user) {
-                $existingPhone = User::where('phone', $application->phone)->first();
+                $existingPhone = User::where('phone', $lockedApp->phone)->first();
                 if ($existingPhone) {
                     abort(422, 'Mobile number already associated with an existing account.');
                 }
 
                 $user = User::create([
-                    'name' => $application->full_name,
-                    'email' => $application->email,
-                    'phone' => $application->phone,
+                    'name' => $lockedApp->full_name,
+                    'email' => $lockedApp->email,
+                    'phone' => $lockedApp->phone,
                     'role' => 'partner',
                     'code' => null,
                     'status' => 'active',
@@ -765,10 +906,10 @@ class PartnerFranchiseController extends Controller
                 $partner = Partner::create([
                     'user_id' => $user->id,
                     'partner_code' => null,
-                    'company_name' => $application->business_name ?: ($application->full_name . ' Centre'),
-                    'business_type' => $application->applicant_category,
-                    'applicant_category' => $application->applicant_category,
-                    'pan_number' => $application->pan_number,
+                    'company_name' => $lockedApp->business_name ?: ($lockedApp->full_name . ' Centre'),
+                    'business_type' => $lockedApp->applicant_category,
+                    'applicant_category' => $lockedApp->applicant_category,
+                    'pan_number' => $lockedApp->pan_number,
                     'status' => 'pending',
                     'franchise_status' => 'pending_verification',
                 ]);
@@ -777,42 +918,46 @@ class PartnerFranchiseController extends Controller
             PartnerKyc::updateOrCreate(
                 ['partner_id' => $partner->id],
                 [
-                    'pan_file' => $application->pan_doc_path,
-                    'aadhaar_front' => $application->aadhaar_doc_path,
-                    'cancelled_cheque' => $application->bank_proof_doc_path,
-                    'gst_certificate' => $application->trade_license_doc_path,
+                    'pan_file' => $lockedApp->pan_doc_path,
+                    'aadhaar_front' => $lockedApp->aadhaar_doc_path,
+                    'cancelled_cheque' => $lockedApp->bank_proof_doc_path,
+                    'gst_certificate' => $lockedApp->trade_license_doc_path,
                     'verification_status' => 'pending',
                 ]
             );
 
+            $isLeegality = $lockedApp->esign_provider === 'leegality';
             $confirmation = PartnerAgreementConfirmation::create([
                 'partner_id' => $partner->id,
                 'user_id' => $user->id,
-                'otp_verification_id' => $agreementOtpData['otp_verification_id'] ?? null,
-                'agreement_code' => $application->application_no,
-                'agreement_version' => $application->agreement_version ?: $this->configService->getAgreementVersion(),
-                'verified_phone' => $application->phone,
+                'otp_verification_id' => $isLeegality ? null : ($agreementOtpData['otp_verification_id'] ?? null),
+                'agreement_code' => $lockedApp->application_no,
+                'agreement_version' => $lockedApp->agreement_version ?: $this->configService->getAgreementVersion(),
+                'verified_phone' => $lockedApp->phone,
                 'ip_address' => $agreementOtpData['ip_address'] ?? $request->ip(),
                 'user_agent' => $agreementOtpData['user_agent'] ?? $request->userAgent(),
                 'metadata' => [
-                    'gateway' => $agreementOtpData['gateway'] ?? 'otp',
-                    'verification_method' => 'mobile_otp',
-                    'note' => 'Electronic OTP acceptance confirmation (not a legally recognized digital signature).',
+                    'gateway' => $isLeegality ? 'leegality' : ($agreementOtpData['gateway'] ?? 'otp'),
+                    'verification_method' => $isLeegality ? 'aadhaar_otp_esign' : 'mobile_otp',
+                    'document_id' => $lockedApp->esign_document_id,
+                    'note' => $isLeegality
+                        ? 'Electronically signed via Leegality Aadhaar OTP eSign.'
+                        : 'Electronic OTP acceptance confirmation.',
                 ],
-                'confirmed_at' => now(),
+                'confirmed_at' => $lockedApp->esign_signed_at ?? now(),
             ]);
 
-            $application->payments()->update([
+            $lockedApp->payments()->update([
                 'partner_id' => $partner->id,
                 'user_id' => $user->id,
             ]);
 
-            $application->update([
+            $lockedApp->update([
                 'user_id' => $user->id,
                 'partner_id' => $partner->id,
                 'agreement_confirmation_id' => $confirmation->id,
                 'kyc_status' => 'Submitted',
-                'application_status' => 'Pending Verification',
+                'application_status' => 'Under Verification',
                 'current_step' => 7,
                 'submitted_at' => now(),
                 'session_token' => null,
@@ -821,15 +966,20 @@ class PartnerFranchiseController extends Controller
             ActivityLog::create([
                 'user_id' => $user->id,
                 'action' => 'franchise_application_submitted',
-                'description' => "Submitted Franchise Application #{$application->application_no} (Pending Verification).",
+                'description' => "Submitted Franchise Application #{$lockedApp->application_no} (Under Verification).",
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
                 'entity_type' => PartnerFranchiseApplication::class,
-                'entity_id' => $application->id,
+                'entity_id' => $lockedApp->id,
             ]);
 
-            return $user;
+            return ['already_submitted' => false, 'user' => $user];
         });
+
+        $user = $outcome['user'];
+        if ($outcome['already_submitted']) {
+            return redirect()->route('partner.franchise.success', $application->application_no);
+        }
 
         $request->session()->forget([self::SESSION_APP_ID, self::SESSION_APP_TOKEN, 'franchise_agreement_otp_' . $application->id]);
 
@@ -910,10 +1060,22 @@ class PartnerFranchiseController extends Controller
 
     protected function generateUniqueApplicationNo(): string
     {
-        do {
-            $no = 'FND-FRN-' . date('Y') . '-' . strtoupper(Str::random(5));
-        } while (PartnerFranchiseApplication::where('application_no', $no)->exists());
+        $prefix = 'FININD';
+        $existingNumbers = PartnerFranchiseApplication::withTrashed()
+            ->where('application_no', 'like', $prefix . '%')
+            ->lockForUpdate()
+            ->pluck('application_no');
 
-        return $no;
+        $maxSequence = 1000;
+        foreach ($existingNumbers as $appNo) {
+            if (preg_match('/^FININD(\d+)$/', (string) $appNo, $matches)) {
+                $seq = (int) $matches[1];
+                if ($seq > $maxSequence) {
+                    $maxSequence = $seq;
+                }
+            }
+        }
+
+        return $prefix . ($maxSequence + 1);
     }
 }

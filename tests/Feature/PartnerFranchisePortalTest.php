@@ -246,9 +246,10 @@ class PartnerFranchisePortalTest extends TestCase
         Mail::assertSent(FranchiseSubmissionConfirmationMail::class, fn ($m) => $m->hasTo($app->email));
 
         $app->refresh();
-        $this->assertSame('Pending Verification', $app->application_status);
+        $this->assertSame('Under Verification', $app->application_status);
         $this->assertSame(7, $app->current_step);
-        $this->assertStringStartsWith('FND-FRN-', $app->application_no);
+        $this->assertStringStartsWith('FININD', $app->application_no);
+        $this->assertMatchesRegularExpression('/^FININD\d{4,}$/', $app->application_no);
 
         // Step 7 Finish confirmation renders 7-step progress and Track Application Status
         $this->get(route('partner.franchise.success', $app->application_no))
@@ -453,7 +454,7 @@ class PartnerFranchisePortalTest extends TestCase
         $this->get(route('register.partner', ['step' => 6]))
             ->assertStatus(200)
             ->assertSee('✓ Successful')
-            ->assertSee('Final Submit Application');
+            ->assertSee('Submit Application');
 
         $app->refresh();
         $this->assertSame('Successful', $app->payment_status);
@@ -833,5 +834,204 @@ class PartnerFranchisePortalTest extends TestCase
 
         $limitedNav = app(\App\Services\Navigation\NavigationService::class)->getNavigationForUser($noPermAdmin);
         $this->assertNotContains('partner_status', array_column($limitedNav, 'id'));
+    }
+
+    public function test_sequential_finind_application_number_and_leegality_esign_with_separate_submit_and_admin_approval(): void
+    {
+        Mail::fake();
+        Storage::fake('local');
+
+        $admin = $this->createAdminUser();
+        $this->actingAs($admin)->post(route('admin.settings.franchise.save'), [
+            'franchise_fee_base'             => 8449,
+            'franchise_gst_rate'             => 18,
+            'franchise_agreement_version'    => '3.0',
+            'franchise_agreement_content'    => str_repeat('FINDEAL Franchise Agreement {{application_no}} {{applicant_name}} ', 3),
+            'franchise_applicant_categories' => "CSC Centre Owner\nOther",
+            'partner_code_prefix'            => 'FND',
+            'razorpay_key_id'                => 'rzp_test_leegality1',
+            'razorpay_key_secret'            => 'rzp_secret_leegality1',
+            'razorpay_webhook_secret'        => 'rzp_wh_leegality1',
+            'leegality_enabled'              => '1',
+            'leegality_base_url'             => 'https://app1.leegality.com/api/v3.0',
+            'leegality_workflow_id'          => 'wkf_findeal_01',
+            'leegality_auth_token'           => 'leegality_token_secret_123',
+            'leegality_webhook_secret'       => 'leegality_wh_secret_123',
+        ])->assertRedirect();
+
+        auth()->logout();
+        $this->flushSession();
+
+        // Pre-existing legacy FND-FRN record must not break FININD1001 sequence
+        PartnerFranchiseApplication::create([
+            'application_no'     => 'FND-FRN-2026-LEGACY',
+            'full_name'          => 'Legacy Partner',
+            'phone'              => '9800000001',
+            'email'              => 'legacy@example.com',
+            'application_status' => 'Approved',
+        ]);
+
+        Http::fake([
+            'https://app1.leegality.com/api/v3.0/sign/request' => Http::response([
+                'status' => 1,
+                'data'   => [
+                    'documentId' => 'doc_lee_1001',
+                    'invitees'   => [
+                        ['signUrl' => 'https://app1.leegality.com/sign/doc_lee_1001'],
+                    ],
+                ],
+            ], 200),
+            'https://app1.leegality.com/api/v3.0/sign/request/details*' => Http::response([
+                'status' => 1,
+                'data'   => [
+                    'documentId' => 'doc_lee_1001',
+                    'status'     => 'COMPLETED',
+                ],
+            ], 200),
+            'https://api.razorpay.com/v1/orders' => Http::response([
+                'id'     => 'order_lee_1001',
+                'amount' => 996982,
+            ], 200),
+        ]);
+
+        // Step 1: Details -> generates FININD1001
+        $this->post(route('partner.franchise.details.save'), [
+            'full_name'           => 'Aarav Sen',
+            'father_name'         => 'Bikash Sen',
+            'dob'                 => '15/08/1995',
+            'gender'              => 'Male',
+            'phone'               => '9831122334',
+            'email'               => 'aarav@example.com',
+            'residential_address' => '12 Hill Cart Road',
+            'state'               => 'West Bengal',
+            'district'            => 'Darjeeling',
+            'block'               => 'Matigara',
+            'gram_panchayat'      => 'Matigara-I',
+            'village_town'        => 'Matigara',
+            'pincode'             => '734010',
+            'business_name'       => 'Sen Digital Seva',
+            'business_address'    => '12 Hill Cart Road',
+            'pan_number'          => 'ABCDE1234F',
+            'aadhaar_number'      => '123456789012',
+        ])->assertRedirect(route('register.partner', ['step' => 2]));
+
+        $app1 = PartnerFranchiseApplication::where('phone', '9831122334')->firstOrFail();
+        $this->assertSame('FININD1001', $app1->application_no);
+
+        // Step 2: Category & Step 3: Mobile OTP
+        $this->post(route('partner.franchise.category.save'), ['applicant_category' => 'CSC Centre Owner'])
+            ->assertRedirect(route('register.partner', ['step' => 3]));
+        $app1->update(['registration_otp_verified_at' => now(), 'current_step' => 4]);
+
+        // Step 4: Upload mandatory KYC docs
+        $this->post(route('partner.franchise.kyc.upload'), [
+            'pan_doc'        => UploadedFile::fake()->image('pan.jpg'),
+            'aadhaar_doc'    => UploadedFile::fake()->image('aadhaar.jpg'),
+            'selfie_doc'     => UploadedFile::fake()->image('selfie.jpg'),
+            'bank_proof_doc' => UploadedFile::fake()->image('bank.jpg'),
+        ])->assertRedirect(route('register.partner', ['step' => 5]));
+
+        // Step 5: Initiate Leegality Aadhaar OTP eSign (must accept terms)
+        $this->postJson(route('partner.franchise.agreement.leegality.initiate'), [])
+            ->assertStatus(422);
+
+        $this->postJson(route('partner.franchise.agreement.leegality.initiate'), ['terms_accepted' => 1])
+            ->assertStatus(200)
+            ->assertJson([
+                'success'     => true,
+                'document_id' => 'doc_lee_1001',
+                'sign_url'    => 'https://app1.leegality.com/sign/doc_lee_1001',
+            ]);
+
+        // Complete Leegality eSign verification
+        $this->postJson(route('partner.franchise.agreement.leegality.verify'))
+            ->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'signed'  => true,
+            ]);
+
+        $app1->refresh();
+        $this->assertSame('Signed', $app1->agreement_status);
+        $this->assertSame('leegality', $app1->esign_provider);
+        $this->assertSame('doc_lee_1001', $app1->esign_document_id);
+
+        // Step 6: Razorpay payment succeeds -> must NOT auto-submit application!
+        $this->postJson(route('partner.franchise.payment.order'))
+            ->assertStatus(200)
+            ->assertJson(['success' => true, 'order_id' => 'order_lee_1001']);
+
+        $sig = hash_hmac('sha256', 'order_lee_1001|pay_lee_1001', 'rzp_secret_leegality1');
+        $this->postJson(route('partner.franchise.payment.verify'), [
+            'razorpay_order_id'   => 'order_lee_1001',
+            'razorpay_payment_id' => 'pay_lee_1001',
+            'razorpay_signature'  => $sig,
+        ])->assertStatus(200)->assertJson(['success' => true]);
+
+        $app1->refresh();
+        $this->assertSame('Successful', $app1->payment_status);
+        $this->assertNull($app1->submitted_at);
+        $this->assertNotSame('Under Verification', $app1->application_status);
+
+        // Separate Final Submission by applicant
+        $this->post(route('partner.franchise.submit'), [
+            'password'              => 'StrongPass@123',
+            'password_confirmation' => 'StrongPass@123',
+        ])->assertRedirect(route('partner.franchise.success', 'FININD1001'));
+
+        $app1->refresh();
+        $this->assertSame('Under Verification', $app1->application_status);
+        $this->assertNotNull($app1->submitted_at);
+
+        // Duplicate submit attempt redirects cleanly without creating duplicate partner/records
+        $this->post(route('partner.franchise.submit'), [
+            'password'              => 'StrongPass@123',
+            'password_confirmation' => 'StrongPass@123',
+        ])->assertRedirect(route('partner.franchise.success', 'FININD1001'));
+
+        // Confirmation screen renders required 1 working day message & statuses
+        $this->get(route('partner.franchise.success', 'FININD1001'))
+            ->assertStatus(200)
+            ->assertSee('Application Submitted Successfully')
+            ->assertSee('1 working day')
+            ->assertSee('FININD1001')
+            ->assertSee('Under Verification')
+            ->assertSee('Signed');
+
+        // Admin can approve Signed + Under Verification application
+        $this->actingAs($admin)
+            ->post(route('admin.franchise.approve', $app1->id))
+            ->assertRedirect();
+
+        $app1->refresh();
+        $this->assertSame('Approved', $app1->application_status);
+        $this->assertNotNull($app1->partner_code);
+
+        // Second applicant gets sequential FININD1002
+        auth()->logout();
+        $this->flushSession();
+
+        $this->post(route('partner.franchise.details.save'), [
+            'full_name'           => 'Priya Das',
+            'father_name'         => 'Ratan Das',
+            'dob'                 => '20/05/1994',
+            'gender'              => 'Female',
+            'phone'               => '9831122335',
+            'email'               => 'priya@example.com',
+            'residential_address' => '45 Sevoke Road',
+            'state'               => 'West Bengal',
+            'district'            => 'Darjeeling',
+            'block'               => 'Matigara',
+            'gram_panchayat'      => 'Matigara-II',
+            'village_town'        => 'Siliguri',
+            'pincode'             => '734001',
+            'business_name'       => 'Das Services',
+            'business_address'    => '45 Sevoke Road',
+            'pan_number'          => 'BCDEF1234G',
+            'aadhaar_number'      => '234567890123',
+        ])->assertRedirect(route('register.partner', ['step' => 2]));
+
+        $app2 = PartnerFranchiseApplication::where('phone', '9831122335')->firstOrFail();
+        $this->assertSame('FININD1002', $app2->application_no);
     }
 }

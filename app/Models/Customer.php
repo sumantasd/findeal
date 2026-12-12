@@ -13,7 +13,14 @@ class Customer extends Model
     protected $fillable = [
         'user_id', 'pan_number', 'aadhaar_number', 'dob', 'gender',
         'city', 'state', 'pincode', 'employment_type', 'monthly_income',
-        'company_name', 'bank_name', 'address', 'status'
+        'company_name', 'bank_name', 'address', 'status',
+        'is_demo', 'trashed_by', 'trashed_at', 'trash_reason', 'previous_status', 'anonymized_at',
+    ];
+
+    protected $casts = [
+        'is_demo' => 'boolean',
+        'trashed_at' => 'datetime',
+        'anonymized_at' => 'datetime',
     ];
 
     public function user()

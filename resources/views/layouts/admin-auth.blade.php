@@ -7,7 +7,7 @@
     <title>@yield('title', 'Admin Portal - FINDEAL')</title>
     
     <!-- Favicon -->
-    <link rel="icon" href="{{ \App\Models\Setting::get('site_favicon', asset('images/findeal_logo.png')) }}" type="image/png">
+    <link rel="icon" href="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_favicon'), 'images/findeal_logo.png') }}" type="image/png">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

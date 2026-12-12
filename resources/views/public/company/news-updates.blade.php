@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'News & Updates - FINDEAL Platform Announcements')
-@section('meta_description', 'Latest news, financial guides, platform updates, and press announcements from FINDEAL.')
+@section('title', $cmsPage?->meta_title ?: 'News & Updates - FINDEAL Platform Announcements')
+@section('meta_description', $cmsPage?->meta_description ?: 'Latest news, financial guides, platform updates, and press announcements from FINDEAL.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -21,13 +24,21 @@
             <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">ANNOUNCEMENTS & ARTICLES</span>
 
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                News & <span class="text-[#F4511E]">Updates</span>
+                @if(!empty($sections['main_heading']))
+                    {{ $sections['main_heading'] }}
+                @else
+                    News & <span class="text-[#F4511E]">Updates</span>
+                @endif
             </h1>
 
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                Stay informed with FINDEAL announcements, educational guide releases, CIBIL masterclasses, and financial technology updates.
+                {{ $sections['subtitle'] ?? 'Stay informed with FINDEAL announcements, educational guide releases, CIBIL masterclasses, and financial technology updates.' }}
             </p>
         </div>
+    </div>
+</div>
+
+@include('partials.cms-page-extras')
     </div>
 </div>
 

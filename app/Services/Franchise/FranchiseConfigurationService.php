@@ -193,11 +193,60 @@ TEXT;
 
     public function maskSecret(string $secret): string
     {
-        if ($secret === '') {
-            return '';
+        if (strlen($secret) <= 8) {
+            return str_repeat('*', strlen($secret));
         }
-        $len = strlen($secret);
-        return $len <= 4 ? str_repeat('•', $len) : str_repeat('•', max(8, $len - 4)) . substr($secret, -4);
+        return substr($secret, 0, 4) . str_repeat('*', strlen($secret) - 8) . substr($secret, -4);
+    }
+
+    public function isLeegalityEnabled(): bool
+    {
+        $val = Setting::get('leegality_enabled');
+        if ($val === null || $val === '') {
+            return (bool) config('leegality.enabled', false);
+        }
+
+        return in_array((string) $val, ['1', 'true', 'yes', 'on'], true);
+    }
+
+    public function getLeegalityBaseUrl(): string
+    {
+        $val = trim((string) Setting::get('leegality_base_url', ''));
+        return $val !== '' ? rtrim($val, '/') : rtrim((string) config('leegality.base_url', 'https://app1.leegality.com/api/v3.0'), '/');
+    }
+
+    public function getLeegalityAuthToken(): string
+    {
+        $encrypted = Setting::get('leegality_auth_token_encrypted');
+        if (!empty($encrypted)) {
+            try {
+                return Crypt::decryptString((string) $encrypted);
+            } catch (\Throwable $e) {
+                return (string) config('leegality.auth_token', '');
+            }
+        }
+
+        return (string) config('leegality.auth_token', '');
+    }
+
+    public function getLeegalityWorkflowId(): string
+    {
+        $val = trim((string) Setting::get('leegality_workflow_id', ''));
+        return $val !== '' ? $val : (string) config('leegality.workflow_id', '');
+    }
+
+    public function getLeegalityWebhookSecret(): string
+    {
+        $encrypted = Setting::get('leegality_webhook_secret_encrypted');
+        if (!empty($encrypted)) {
+            try {
+                return Crypt::decryptString((string) $encrypted);
+            } catch (\Throwable $e) {
+                return (string) config('leegality.webhook_secret', '');
+            }
+        }
+
+        return (string) config('leegality.webhook_secret', '');
     }
 
     public function saveSettings(array $data): void
@@ -221,6 +270,21 @@ TEXT;
         }
         if (!empty($data['razorpay_webhook_secret'])) {
             Setting::set('razorpay_webhook_secret_encrypted', Crypt::encryptString(trim((string) $data['razorpay_webhook_secret'])), 'franchise', 'Razorpay Webhook Secret (Encrypted)');
+        }
+        if (array_key_exists('leegality_enabled', $data)) {
+            Setting::set('leegality_enabled', !empty($data['leegality_enabled']) ? '1' : '0', 'franchise', 'Leegality eSign Enabled');
+        }
+        if (isset($data['leegality_base_url'])) {
+            Setting::set('leegality_base_url', rtrim(trim((string) $data['leegality_base_url']), '/'), 'franchise', 'Leegality API Base URL');
+        }
+        if (isset($data['leegality_workflow_id'])) {
+            Setting::set('leegality_workflow_id', trim((string) $data['leegality_workflow_id']), 'franchise', 'Leegality Workflow ID');
+        }
+        if (!empty($data['leegality_auth_token'])) {
+            Setting::set('leegality_auth_token_encrypted', Crypt::encryptString(trim((string) $data['leegality_auth_token'])), 'franchise', 'Leegality Auth Token (Encrypted)');
+        }
+        if (!empty($data['leegality_webhook_secret'])) {
+            Setting::set('leegality_webhook_secret_encrypted', Crypt::encryptString(trim((string) $data['leegality_webhook_secret'])), 'franchise', 'Leegality Webhook Secret (Encrypted)');
         }
     }
 }

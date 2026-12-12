@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Financial Knowledge Hub, Guides & Document Checklists | FINDEAL')
-@section('meta_description', 'Explore free financial resources, CIBIL score guides, loan document checklists, financial glossary, and expert borrowing guides on FINDEAL.')
+@section('title', $cmsPage?->meta_title ?: 'Financial Knowledge Hub, Guides & Document Checklists | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Explore free financial resources, CIBIL score guides, loan document checklists, financial glossary, and expert borrowing guides on FINDEAL.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 

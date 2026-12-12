@@ -18,27 +18,41 @@ class NavigationService
             return [];
         }
 
+        $nav = [];
         if ($user->isSuperAdmin()) {
-            return $this->getSuperAdminNavigation();
-        }
-
-        if ($user->isAdmin()) {
-            return $this->getAdminNavigation($user);
-        }
-
-        if ($user->isEmployee()) {
+            $nav = $this->getSuperAdminNavigation();
+        } elseif ($user->isAdmin()) {
+            $nav = $this->getAdminNavigation($user);
+        } elseif ($user->isEmployee()) {
             return $this->getEmployeeNavigation($user);
-        }
-
-        if ($user->isPartner()) {
+        } elseif ($user->isPartner()) {
             return $this->getPartnerNavigation($user);
-        }
-
-        if ($user->isCustomer()) {
+        } elseif ($user->isCustomer()) {
             return $this->getCustomerNavigation();
         }
 
-        return [];
+        if ($user->isDeveloper() && ($user->isAdmin() || $user->isSuperAdmin())) {
+            $nav[] = [
+                'id' => 'developer_control_center',
+                'label' => 'Developer Control Center',
+                'icon' => 'terminal',
+                'route' => 'admin.developer.dashboard',
+                'active' => 'admin.developer*',
+                'badge' => 'DEV',
+                'children' => [
+                    ['label' => 'Developer Dashboard', 'route' => 'admin.developer.dashboard'],
+                    ['label' => 'Backup & Restore', 'route' => 'admin.backup.index'],
+                    ['label' => 'Demo Data Cleanup', 'route' => 'admin.developer.demo-cleanup'],
+                    ['label' => 'Customer Management', 'route' => 'admin.developer.customers'],
+                    ['label' => 'Partner Management', 'route' => 'admin.developer.partners'],
+                    ['label' => 'Trash / Recycle Bin', 'route' => 'admin.developer.trash'],
+                    ['label' => 'Full Website Data Reset', 'route' => 'admin.developer.full-reset'],
+                    ['label' => 'Audit Logs', 'route' => 'admin.developer.audit-logs'],
+                ],
+            ];
+        }
+
+        return $nav;
     }
 
     /**
@@ -269,6 +283,7 @@ class NavigationService
                     ['label' => 'Franchise Settings', 'route' => 'admin.settings.franchise'],
                     ['label' => 'Document Rules', 'route' => 'admin.settings.upload-rules'],
                     ['label' => 'Backup Diagnostics', 'route' => 'admin.settings.backup-status'],
+                    ['label' => 'Backup & Restore', 'route' => 'admin.backup.index'],
                 ],
             ],
 

@@ -1,16 +1,21 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy | FINDEAL')
-@section('meta_description', 'Read FINDEAL privacy policy regarding data protection, personal information security, and customer privacy rights.')
+@section('title', $cmsPage?->meta_title ?: 'Privacy Policy | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Read FINDEAL privacy policy regarding data protection, personal information security, and customer privacy rights.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 <section class="py-12 sm:py-16 bg-[#F4F7FB] border-b border-slate-200/60">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <span class="text-xs font-black text-[#F15A24] uppercase tracking-wider block">FINDEAL LEGAL POLICY</span>
-        <h1 class="text-3xl sm:text-4xl font-black text-[#032F4F] tracking-tight">Privacy Policy</h1>
-        <p class="text-slate-600 text-xs sm:text-sm font-medium">Last updated: January 2026</p>
+        <h1 class="text-3xl sm:text-4xl font-black text-[#032F4F] tracking-tight">{{ $sections['main_heading'] ?? 'Privacy Policy' }}</h1>
+        <p class="text-slate-600 text-xs sm:text-sm font-medium">{{ $sections['subtitle'] ?? 'Last updated: January 2026' }}</p>
     </div>
 </section>
+
+@include('partials.cms-page-extras')
 
 <section class="py-12 bg-white">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-slate-700 text-xs sm:text-sm font-normal leading-relaxed">

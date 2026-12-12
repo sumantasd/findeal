@@ -19,6 +19,7 @@ use App\Models\Page;
 use App\Models\Media;
 use App\Models\Setting;
 use App\Models\ActivityLog;
+use App\Services\Media\PublicMediaService;
 use App\Models\Role;
 use App\Models\Permission;
 use App\Models\LoanScheme;
@@ -534,6 +535,7 @@ class AdminPortalController extends Controller
             'topbar_announcement' => 'nullable|string',
             'header_phone' => 'nullable|string',
             'header_email' => 'nullable|string',
+            'site_logo' => 'nullable|file|mimes:jpeg,png,jpg,svg,webp|max:4096',
         ]);
 
         Setting::set('site_name', $request->site_name, 'header', 'Website Name');
@@ -541,14 +543,10 @@ class AdminPortalController extends Controller
         Setting::set('header_phone', $request->header_phone, 'header', 'Header Phone');
         Setting::set('header_email', $request->header_email, 'header', 'Header Email');
 
-        if ($request->hasFile('site_logo')) {
-            $file = $request->file('site_logo');
-            $filename = 'logo_' . time() . '.' . $file->getClientOriginalExtension();
-            if (!file_exists(public_path('uploads/cms'))) {
-                mkdir(public_path('uploads/cms'), 0777, true);
-            }
-            $file->move(public_path('uploads/cms'), $filename);
-            Setting::set('site_logo', '/uploads/cms/' . $filename, 'header', 'Header Logo');
+        if ($request->hasFile('site_logo') && $request->file('site_logo')->isValid()) {
+            PublicMediaService::deletePublicFile(Setting::get('site_logo'));
+            $stored = PublicMediaService::storeCmsFile($request->file('site_logo'));
+            Setting::set('site_logo', $stored['url'], 'header', 'Header Logo');
         }
 
         if ($request->has('nav_items')) {
@@ -575,16 +573,20 @@ class AdminPortalController extends Controller
             $page = Page::where('slug', 'home')->first();
         }
 
-        $sections = $request->input('sections', []);
+        $request->validate([
+            'title'            => 'nullable|string|max:255',
+            'meta_title'       => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'hero_image'       => 'nullable|file|mimes:jpeg,png,jpg,webp|max:5120',
+        ]);
 
-        if ($request->hasFile('hero_image')) {
-            $file = $request->file('hero_image');
-            $filename = 'hero_' . time() . '.' . $file->getClientOriginalExtension();
-            if (!file_exists(public_path('uploads/cms'))) {
-                mkdir(public_path('uploads/cms'), 0777, true);
-            }
-            $file->move(public_path('uploads/cms'), $filename);
-            $sections['hero_image'] = '/uploads/cms/' . $filename;
+        $sections = $request->input('sections', []);
+        $existingSections = $page->section_data ?? [];
+
+        if ($request->hasFile('hero_image') && $request->file('hero_image')->isValid()) {
+            PublicMediaService::deletePublicFile($existingSections['hero_image'] ?? null);
+            $stored = PublicMediaService::storeCmsFile($request->file('hero_image'));
+            $sections['hero_image'] = $stored['url'];
         }
 
         $page->update([
@@ -606,22 +608,18 @@ class AdminPortalController extends Controller
     public function storeMedia(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'file' => 'required|file|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
             'alt_text' => 'nullable|string|max:255',
         ]);
 
-        if ($request->hasFile('file')) {
+        if ($request->hasFile('file') && $request->file('file')->isValid()) {
             $file = $request->file('file');
-            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
-            if (!file_exists(public_path('uploads/cms'))) {
-                mkdir(public_path('uploads/cms'), 0777, true);
-            }
-            $file->move(public_path('uploads/cms'), $filename);
+            $stored = PublicMediaService::storeCmsFile($file);
 
             Media::create([
                 'name' => $file->getClientOriginalName(),
-                'file_path' => '/uploads/cms/' . $filename,
-                'mime_type' => $file->getClientMimeType(),
+                'file_path' => $stored['url'],
+                'mime_type' => $file->getMimeType() ?: $file->getClientMimeType(),
                 'file_size' => $file->getSize(),
                 'alt_text' => $request->input('alt_text', $file->getClientOriginalName()),
             ]);
@@ -635,10 +633,7 @@ class AdminPortalController extends Controller
     public function destroyMedia($id)
     {
         $media = Media::findOrFail($id);
-        $filePath = public_path($media->file_path);
-        if (file_exists($filePath) && is_file($filePath)) {
-            @unlink($filePath);
-        }
+        PublicMediaService::deletePublicFile($media->file_path);
         $media->delete();
 
         return back()->with('success', 'Media file deleted successfully.');
@@ -748,66 +743,47 @@ class AdminPortalController extends Controller
 
         // Removal checkboxes
         if ($request->has('remove_footer_logo')) {
-            $oldFooter = Setting::get('footer_logo');
-            if ($oldFooter && file_exists(public_path($oldFooter))) {
-                @unlink(public_path($oldFooter));
-            }
+            PublicMediaService::deletePublicFile(Setting::get('footer_logo'));
             Setting::set('footer_logo', null, 'branding', 'Footer Logo');
         }
         if ($request->has('remove_admin_logo')) {
-            $oldAdmin = Setting::get('admin_logo');
-            if ($oldAdmin && file_exists(public_path($oldAdmin))) {
-                @unlink(public_path($oldAdmin));
-            }
+            PublicMediaService::deletePublicFile(Setting::get('admin_logo'));
             Setting::set('admin_logo', null, 'branding', 'Admin Logo');
         }
         if ($request->has('remove_favicon')) {
             $oldFav = Setting::get('site_favicon');
-            if ($oldFav && $oldFav !== '/favicon.ico' && file_exists(public_path($oldFav))) {
-                @unlink(public_path($oldFav));
+            if ($oldFav && $oldFav !== '/favicon.ico') {
+                PublicMediaService::deletePublicFile($oldFav);
             }
             Setting::set('site_favicon', null, 'branding', 'Favicon');
         }
 
-        $uploadDir = public_path('uploads/cms');
-        if (!file_exists($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
         // 1. Site Logo Upload
         if ($request->hasFile('site_logo') && $request->file('site_logo')->isValid()) {
-            $file = $request->file('site_logo');
-            $ext = strtolower($file->getClientOriginalExtension());
-            $filename = 'site_logo_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
-            $file->move($uploadDir, $filename);
-            Setting::set('site_logo', '/uploads/cms/' . $filename, 'branding', 'Main Website Logo');
+            PublicMediaService::deletePublicFile(Setting::get('site_logo'));
+            $stored = PublicMediaService::storeCmsFile($request->file('site_logo'));
+            Setting::set('site_logo', $stored['url'], 'branding', 'Main Website Logo');
         }
 
         // 2. Footer Logo Upload
         if ($request->hasFile('footer_logo') && $request->file('footer_logo')->isValid()) {
-            $file = $request->file('footer_logo');
-            $ext = strtolower($file->getClientOriginalExtension());
-            $filename = 'footer_logo_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
-            $file->move($uploadDir, $filename);
-            Setting::set('footer_logo', '/uploads/cms/' . $filename, 'branding', 'Footer Logo');
+            PublicMediaService::deletePublicFile(Setting::get('footer_logo'));
+            $stored = PublicMediaService::storeCmsFile($request->file('footer_logo'));
+            Setting::set('footer_logo', $stored['url'], 'branding', 'Footer Logo');
         }
 
         // 3. Admin Logo Upload
         if ($request->hasFile('admin_logo') && $request->file('admin_logo')->isValid()) {
-            $file = $request->file('admin_logo');
-            $ext = strtolower($file->getClientOriginalExtension());
-            $filename = 'admin_logo_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
-            $file->move($uploadDir, $filename);
-            Setting::set('admin_logo', '/uploads/cms/' . $filename, 'branding', 'Admin Logo');
+            PublicMediaService::deletePublicFile(Setting::get('admin_logo'));
+            $stored = PublicMediaService::storeCmsFile($request->file('admin_logo'));
+            Setting::set('admin_logo', $stored['url'], 'branding', 'Admin Logo');
         }
 
         // 4. Favicon Upload
         if ($request->hasFile('site_favicon') && $request->file('site_favicon')->isValid()) {
-            $file = $request->file('site_favicon');
-            $ext = strtolower($file->getClientOriginalExtension());
-            $filename = 'favicon_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $ext;
-            $file->move($uploadDir, $filename);
-            Setting::set('site_favicon', '/uploads/cms/' . $filename, 'branding', 'Website Favicon');
+            PublicMediaService::deletePublicFile(Setting::get('site_favicon'));
+            $stored = PublicMediaService::storeCmsFile($request->file('site_favicon'));
+            Setting::set('site_favicon', $stored['url'], 'branding', 'Website Favicon');
         }
 
         if ($request->has('header_phone')) {

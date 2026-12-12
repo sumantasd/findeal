@@ -1,15 +1,21 @@
 @extends('layouts.app')
 
-@section('title', 'Contact Us - FINDEAL')
+@section('title', $cmsPage?->meta_title ?: 'Contact Us - FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Have questions about loan eligibility, partner onboarding, or ongoing applications? Our dedicated team is here to assist you across India.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 <div class="bg-[#06345B] text-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
         <span class="text-xs font-extrabold text-[#FF6500] uppercase tracking-widest">Get in Touch</span>
-        <h1 class="text-4xl font-black">Contact FINDEAL Financial Services</h1>
-        <p class="text-slate-300 max-w-2xl mx-auto">Have questions about loan eligibility, partner onboarding, or ongoing applications? Our dedicated team is here to assist you across India.</p>
+        <h1 class="text-4xl font-black">{{ $sections['main_heading'] ?? 'Contact FINDEAL Financial Services' }}</h1>
+        <p class="text-slate-300 max-w-2xl mx-auto">{{ $sections['subtitle'] ?? 'Have questions about loan eligibility, partner onboarding, or ongoing applications? Our dedicated team is here to assist you across India.' }}</p>
     </div>
 </div>
+
+@include('partials.cms-page-extras')
 
 <div class="py-16 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">

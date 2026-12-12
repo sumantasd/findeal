@@ -16,15 +16,21 @@ class SystemBackup extends Model
         'backup_type',
         'file_path',
         'file_size_bytes',
+        'checksum_sha256',
         'status',
         'is_verified',
         'verification_notes',
+        'manifest_json',
+        'excluded_items_json',
+        'notes',
         'created_by',
     ];
 
     protected $casts = [
         'file_size_bytes' => 'integer',
         'is_verified' => 'boolean',
+        'manifest_json' => 'array',
+        'excluded_items_json' => 'array',
     ];
 
     public function creator()

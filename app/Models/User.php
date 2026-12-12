@@ -21,6 +21,12 @@ class User extends Authenticatable
         'code',
         'avatar',
         'password',
+        'is_demo',
+        'trashed_by',
+        'trashed_at',
+        'trash_reason',
+        'previous_status',
+        'anonymized_at',
     ];
 
     protected $hidden = [
@@ -33,6 +39,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_demo' => 'boolean',
+            'trashed_at' => 'datetime',
+            'anonymized_at' => 'datetime',
         ];
     }
 
@@ -66,6 +75,16 @@ class User extends Authenticatable
     public function isCustomer(): bool
     {
         return $this->role === 'customer';
+    }
+
+    public function isDeveloper(): bool
+    {
+        if ($this->status !== 'active' || $this->trashed()) {
+            return false;
+        }
+
+        $allowedIds = config('developer.user_ids', []);
+        return !empty($allowedIds) && in_array((int) $this->id, $allowedIds, true);
     }
 
     // Relationships

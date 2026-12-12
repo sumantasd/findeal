@@ -356,5 +356,150 @@ class Msg91OtpIntegrationTest extends TestCase
         // Secret Auth Key must NEVER appear in plain text in HTML; masked tail must appear
         $page->assertDontSee('real_secret_key_5678');
         $page->assertSee('5678');
+        $page->assertSee("Use MSG91 Template IDs (Not STPL DLT Template IDs)");
+    }
+
+    public function test_15_msg91_test_connection_uses_balance_endpoint_and_reports_sanitized_status(): void
+    {
+        app(\App\Services\Otp\OtpConfigurationService::class)->saveSettings([
+            'msg91_enabled'           => '1',
+            'msg91_auth_key'          => 'secret_key_for_test_9999',
+            'msg91_sender_id'         => 'FINDEL',
+            'otp_expiry_minutes'      => 5,
+            'otp_resend_cooldown_seconds' => 60,
+            'otp_max_attempts'        => 5,
+            'otp_max_resend_attempts' => 3,
+        ]);
+
+        Http::fake([
+            'control.msg91.com/api/balance.php*' => Http::sequence()
+                ->push('125', 200)
+                ->push(['msg' => '201', 'msgType' => 'error'], 200)
+                ->push(['msg' => '418', 'msgType' => 'error'], 200),
+        ]);
+
+        $service = app(\App\Services\Otp\Msg91OtpService::class);
+
+        $ok = $service->testConnection();
+        $this->assertTrue($ok['success']);
+        $this->assertSame(200, $ok['status']);
+        $this->assertStringNotContainsString('secret_key_for_test_9999', $ok['message']);
+
+        $badKey = $service->testConnection();
+        $this->assertFalse($badKey['success']);
+        $this->assertSame(200, $badKey['status']);
+        $this->assertStringContainsString('Invalid MSG91 Auth Key', $badKey['message']);
+        $this->assertStringNotContainsString('secret_key_for_test_9999', $badKey['message']);
+
+        $ipBlocked = $service->testConnection();
+        $this->assertFalse($ipBlocked['success']);
+        $this->assertSame(200, $ipBlocked['status']);
+        $this->assertStringContainsString('IP is not whitelisted', $ipBlocked['message']);
+        $this->assertStringNotContainsString('secret_key_for_test_9999', $ipBlocked['message']);
+    }
+
+    public function test_16_live_mode_sentinel_is_non_bcrypt_dev_mode_hashes_and_settings_batch_loaded(): void
+    {
+        // 1. Development test mode still stores bcrypt hash
+        app(\App\Services\Otp\OtpConfigurationService::class)->saveSettings([
+            'msg91_enabled'               => '0',
+            'otp_test_mode_enabled'       => '1',
+            'otp_expiry_minutes'          => 5,
+            'otp_resend_cooldown_seconds' => 60,
+            'otp_max_attempts'            => 5,
+            'otp_max_resend_attempts'     => 3,
+        ]);
+
+        $devSend = app(\App\Services\Otp\OtpManagerService::class)->send('9876543288', OtpPurpose::CUSTOMER_REGISTRATION);
+        $this->assertTrue($devSend['success']);
+        $devRecord = OtpVerification::where('phone', '9876543288')->latest('id')->firstOrFail();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('862486', $devRecord->otp_hash));
+
+        // 2. Live mode stores non-bcrypt sentinel, sends single HTTP request (no retry on failure), and clears cache on update
+        $configService = app(\App\Services\Otp\OtpConfigurationService::class);
+        $configService->saveSettings([
+            'msg91_enabled'                        => '1',
+            'otp_test_mode_enabled'                => '0',
+            'msg91_auth_key'                       => 'live_test_key_1234',
+            'msg91_sender_id'                      => 'FINDEL',
+            'msg91_template_customer_registration' => 'MSG91_TPL_1',
+            'otp_expiry_minutes'                   => 5,
+            'otp_resend_cooldown_seconds'          => 60,
+            'otp_max_attempts'                     => 5,
+            'otp_max_resend_attempts'              => 3,
+        ]);
+
+        // Verify batched query count: reading all config values takes at most 1 settings query
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+        $configService->clearCache();
+        $configService->getActiveMode();
+        $configService->getAuthKey();
+        $configService->getSenderId();
+        $configService->getTemplateId(OtpPurpose::CUSTOMER_REGISTRATION);
+        $configService->getExpiryMinutes();
+        $configService->getResendCooldownSeconds();
+        $configService->getMaxVerificationAttempts();
+        $configService->getMaxResendAttempts();
+        $settingsQueries = array_filter(\Illuminate\Support\Facades\DB::getQueryLog(), fn ($q) => str_contains($q['query'], 'settings'));
+        $this->assertCount(1, $settingsQueries);
+
+        // Admin setting update immediately reflects without stale cache
+        $configService->saveSettings([
+            'msg91_enabled'                        => '1',
+            'msg91_sender_id'                      => 'FNDEAL',
+            'msg91_template_customer_registration' => 'MSG91_TPL_2',
+            'otp_expiry_minutes'                   => 7,
+            'otp_resend_cooldown_seconds'          => 45,
+            'otp_max_attempts'                     => 5,
+            'otp_max_resend_attempts'              => 3,
+        ]);
+        $this->assertSame('FNDEAL', $configService->getSenderId());
+        $this->assertSame(7, $configService->getExpiryMinutes());
+
+        Http::fake([
+            'control.msg91.com/api/v5/otp' => Http::sequence()
+                ->push(['type' => 'success', 'request_id' => 'req_live_001'], 200)
+                ->push(['type' => 'error', 'message' => 'Gateway error'], 500),
+        ]);
+
+        $liveSend = app(\App\Services\Otp\OtpManagerService::class)->send('9876543289', OtpPurpose::CUSTOMER_REGISTRATION);
+        $this->assertTrue($liveSend['success']);
+        $liveRecord = OtpVerification::where('phone', '9876543289')->latest('id')->firstOrFail();
+        $this->assertStringStartsWith('MSG91_REMOTE_', $liveRecord->otp_hash);
+        $this->assertStringStartsNotWith('$2y$', $liveRecord->otp_hash);
+
+        // Verify live-mode sentinel cannot be verified in development_test mode
+        $configService->saveSettings([
+            'msg91_enabled'               => '0',
+            'otp_test_mode_enabled'       => '1',
+            'otp_expiry_minutes'          => 5,
+            'otp_resend_cooldown_seconds' => 60,
+            'otp_max_attempts'            => 5,
+            'otp_max_resend_attempts'     => 3,
+        ]);
+        $crossModeVerify = app(\App\Services\Otp\OtpManagerService::class)->verify('9876543289', OtpPurpose::CUSTOMER_REGISTRATION, '862486');
+        $this->assertFalse($crossModeVerify['success']);
+        $this->assertSame('MODE_MISMATCH', $crossModeVerify['error_code']);
+
+        // Restore live mode and verify no automatic retry on 500 error (exactly 2 total requests)
+        $configService->saveSettings([
+            'msg91_enabled'                        => '1',
+            'otp_test_mode_enabled'                => '0',
+            'msg91_template_customer_registration' => 'MSG91_TPL_2',
+            'otp_expiry_minutes'                   => 5,
+            'otp_resend_cooldown_seconds'          => 60,
+            'otp_max_attempts'                     => 5,
+            'otp_max_resend_attempts'              => 3,
+        ]);
+        $failedSend = app(\App\Services\Otp\OtpManagerService::class)->send('9876543290', OtpPurpose::CUSTOMER_REGISTRATION);
+        $this->assertFalse($failedSend['success']);
+        Http::assertSentCount(2);
+
+        // Verify frontend loading messages exist
+        $this->get(route('register.customer'))
+            ->assertStatus(200)
+            ->assertSee('Sending OTP via SMS gateway. Please wait...')
+            ->assertSee('Verifying OTP. Please wait...');
     }
 }

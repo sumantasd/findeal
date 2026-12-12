@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Our Mission & Vision - FINDEAL')
-@section('meta_description', 'Discover FINDEAL\'s mission and vision to make financial information easier to discover, understand, and compare across India.')
+@section('title', $cmsPage?->meta_title ?: 'Our Mission & Vision - FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Discover FINDEAL\'s mission and vision to make financial information easier to discover, understand, and compare across India.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 

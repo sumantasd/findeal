@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Careers - Build Your Future | FINDEAL')
-@section('meta_description', 'Explore career opportunities at FINDEAL. Contribute to fintech engineering, product design, credit research, and partner relations.')
+@section('title', $cmsPage?->meta_title ?: 'Careers - Build Your Future | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Explore career opportunities at FINDEAL. Contribute to fintech engineering, product design, credit research, and partner relations.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -22,11 +25,15 @@
                 <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">JOIN OUR TEAM</span>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                    Build Your Career with <span class="text-[#F4511E]">FINDEAL</span>
+                    @if(!empty($sections['main_heading']))
+                        {{ $sections['main_heading'] }}
+                    @else
+                        Build Your Career with <span class="text-[#F4511E]">FINDEAL</span>
+                    @endif
                 </h1>
 
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-                    Join a team of fintech engineers, credit researchers, and digital product designers working to make financial information and credit tools accessible across India.
+                    {{ $sections['subtitle'] ?? 'Join a team of fintech engineers, credit researchers, and digital product designers working to make financial information and credit tools accessible across India.' }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 pt-2">

@@ -18,7 +18,7 @@
         <div class="relative z-10 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
                 <div class="bg-white rounded-xl p-2 shadow-md inline-block">
-                    <img src="{{ \App\Models\Setting::get('site_logo', asset('images/findeal-official-logo.jpg')) }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-8 w-auto object-contain">
+                    <img src="{{ \App\Services\Media\PublicMediaService::resolve(\App\Models\Setting::get('site_logo'), 'images/findeal-official-logo.jpg') }}" alt="{{ \App\Models\Setting::get('logo_alt_text', 'FINDEAL') }}" class="h-8 w-auto object-contain">
                 </div>
             </a>
             <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[11px] font-extrabold uppercase tracking-widest backdrop-blur-md">

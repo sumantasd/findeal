@@ -60,6 +60,12 @@ class PartnerFranchiseApplication extends Model
         'submitted_at',
         'current_step',
         'session_token',
+        'esign_provider',
+        'esign_document_id',
+        'esign_sign_url',
+        'esign_status',
+        'esign_signed_at',
+        'esign_audit_payload',
     ];
 
     protected $casts = [
@@ -69,6 +75,8 @@ class PartnerFranchiseApplication extends Model
         'agreement_email_sent_at' => 'datetime',
         'reviewed_at' => 'datetime',
         'submitted_at' => 'datetime',
+        'esign_signed_at' => 'datetime',
+        'esign_audit_payload' => 'array',
         'current_step' => 'integer',
     ];
 
@@ -115,6 +123,11 @@ class PartnerFranchiseApplication extends Model
             && !empty($this->aadhaar_doc_path)
             && !empty($this->selfie_doc_path)
             && !empty($this->bank_proof_doc_path);
+    }
+
+    public function isAgreementSigned(): bool
+    {
+        return in_array($this->agreement_status, ['Signed', 'Accepted'], true);
     }
 
     public function getMaskedAadhaarAttribute(): string

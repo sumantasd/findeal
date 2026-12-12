@@ -89,7 +89,7 @@
         <input type="text" name="gram_panchayat" value="{{ request('gram_panchayat') }}" placeholder="Gram Panchayat / Municipality" class="rounded-xl border-slate-200 text-xs font-medium">
         <select name="application_status" class="rounded-xl border-slate-200 text-xs font-medium">
             <option value="">Application Status</option>
-            @foreach(['Pending Verification', 'Submitted', 'Under Review', 'Approved', 'Correction Required', 'Rejected'] as $lbl)
+            @foreach(['Under Verification', 'Pending Verification', 'Submitted', 'Under Review', 'Approved', 'Correction Required', 'Rejected'] as $lbl)
                 <option value="{{ $lbl }}" @selected(request('application_status') === $lbl)>{{ $lbl }}</option>
             @endforeach
         </select>
@@ -107,7 +107,7 @@
         </select>
         <select name="agreement_status" class="rounded-xl border-slate-200 text-xs font-medium">
             <option value="">Agreement Status</option>
-            @foreach(['Accepted', 'Pending'] as $as)
+            @foreach(['Signed', 'Accepted', 'Pending'] as $as)
                 <option value="{{ $as }}" @selected(request('agreement_status') === $as)>{{ $as }}</option>
             @endforeach
         </select>
@@ -131,7 +131,7 @@
                         <th class="px-4 py-3 text-left">Application ID</th>
                         <th class="px-4 py-3 text-left">Applicant / Business</th>
                         <th class="px-4 py-3 text-left">Category & Location</th>
-                        <th class="px-4 py-3 text-left">Aadhaar (Masked)</th>
+                        <th class="px-4 py-3 text-left">Verification & eSign</th>
                         <th class="px-4 py-3 text-left">Franchise Fee</th>
                         <th class="px-4 py-3 text-left">Status / Partner Code</th>
                         <th class="px-4 py-3 text-right">Action</th>
@@ -153,7 +153,19 @@
                                 <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold mb-1">{{ $app->applicant_category }}</span>
                                 <div class="text-slate-500">{{ $app->block }}, {{ $app->district }}, {{ $app->state }}</div>
                             </td>
-                            <td class="px-4 py-3 font-mono text-slate-700">{{ $app->masked_aadhaar }}</td>
+                            <td class="px-4 py-3 text-[11px] space-y-1">
+                                <div class="font-mono text-slate-600">{{ $app->masked_aadhaar }}</div>
+                                <div>
+                                    <span class="inline-block px-1.5 py-0.5 rounded font-bold {{ $app->registration_otp_verified_at ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                                        Mobile: {{ $app->registration_otp_verified_at ? 'Verified' : 'Pending' }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="inline-block px-1.5 py-0.5 rounded font-bold {{ $app->isAgreementSigned() ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                                        eSign: {{ $app->agreement_status ?: 'Pending' }}
+                                    </span>
+                                </div>
+                            </td>
                             <td class="px-4 py-3">
                                 <div class="font-bold text-slate-900">₹{{ number_format((float)($app->successfulPayment?->total_amount ?? 0), 2) }}</div>
                                 <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold {{ $app->payment_status === 'Successful' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">

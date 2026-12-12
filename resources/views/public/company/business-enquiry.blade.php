@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Business Enquiry & Collaboration | FINDEAL')
-@section('meta_description', 'Submit a business enquiry to discuss partnerships, loan distribution, or technology platform integrations with FINDEAL.')
+@section('title', $cmsPage?->meta_title ?: 'Business Enquiry & Collaboration | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Submit a business enquiry to discuss partnerships, loan distribution, or technology platform integrations with FINDEAL.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -21,13 +24,21 @@
             <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">COMMERCIAL COLLABORATION</span>
 
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                Let’s Discuss Your <span class="text-[#F4511E]">Business Requirements</span>
+                @if(!empty($sections['main_heading']))
+                    {{ $sections['main_heading'] }}
+                @else
+                    Let’s Discuss Your <span class="text-[#F4511E]">Business Requirements</span>
+                @endif
             </h1>
 
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                Whether you represent a financial institution, distribution network, corporate affiliate, or technology integrator, we welcome strategic business enquiries.
+                {{ $sections['subtitle'] ?? 'Whether you represent a financial institution, distribution network, corporate affiliate, or technology integrator, we welcome strategic business enquiries.' }}
             </p>
         </div>
+    </div>
+</div>
+
+@include('partials.cms-page-extras')
     </div>
 </div>
 

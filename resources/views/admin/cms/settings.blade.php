@@ -83,7 +83,7 @@
                     </div>
                     <div class="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-center min-h-[80px]">
                         @php
-                            $effectiveSiteLogo = $siteLogo ? asset(ltrim($siteLogo, '/')) : asset('images/findeal-official-logo.jpg');
+                            $effectiveSiteLogo = \App\Services\Media\PublicMediaService::resolve($siteLogo, 'images/findeal-official-logo.jpg');
                         @endphp
                         <img src="{{ $effectiveSiteLogo }}" alt="Main Website Logo" class="max-h-12 w-auto object-contain">
                     </div>
@@ -104,7 +104,7 @@
                     </div>
                     <div class="p-3 bg-slate-900 rounded-xl border border-slate-700 flex flex-col items-center justify-center min-h-[80px]">
                         @if($footerLogo)
-                            <img src="{{ asset(ltrim($footerLogo, '/')) }}" alt="Footer Logo" class="max-h-12 w-auto object-contain">
+                            <img src="{{ \App\Services\Media\PublicMediaService::resolve($footerLogo, 'images/findeal-official-logo.jpg') }}" alt="Footer Logo" class="max-h-12 w-auto object-contain">
                         @else
                             <img src="{{ $effectiveSiteLogo }}" alt="Fallback Footer Logo" class="max-h-10 w-auto object-contain opacity-70">
                             <span class="text-[10px] text-slate-400 italic mt-1">Uses Main Website Logo</span>
@@ -132,7 +132,7 @@
                     </div>
                     <div class="p-3 bg-[#06345B] rounded-xl border border-[#064A78] flex flex-col items-center justify-center min-h-[80px]">
                         @if($adminLogo)
-                            <img src="{{ asset(ltrim($adminLogo, '/')) }}" alt="Admin Panel Logo" class="max-h-12 w-auto object-contain">
+                            <img src="{{ \App\Services\Media\PublicMediaService::resolve($adminLogo, 'images/findeal-official-logo.jpg') }}" alt="Admin Panel Logo" class="max-h-12 w-auto object-contain">
                         @else
                             <img src="{{ $effectiveSiteLogo }}" alt="Fallback Admin Logo" class="max-h-10 w-auto object-contain opacity-70">
                             <span class="text-[10px] text-slate-300 italic mt-1">Uses Main Website Logo</span>
@@ -166,7 +166,7 @@
             <div class="flex flex-col sm:flex-row items-center gap-6 p-4 bg-slate-50 rounded-2xl border border-slate-200">
                 <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
                     @php
-                        $effectiveFavicon = $siteFavicon ? asset(ltrim($siteFavicon, '/')) : asset('favicon.ico');
+                        $effectiveFavicon = \App\Services\Media\PublicMediaService::resolve($siteFavicon, 'images/findeal_logo.png');
                     @endphp
                     <img src="{{ $effectiveFavicon }}" alt="Favicon Preview" class="w-8 h-8 object-contain">
                 </div>

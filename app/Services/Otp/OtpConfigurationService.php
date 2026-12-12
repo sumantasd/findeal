@@ -11,6 +11,47 @@ class OtpConfigurationService
     public const MODE_DEVELOPMENT_TEST = 'development_test';
     public const MODE_UNAVAILABLE = 'unavailable';
 
+    private const OTP_SETTING_KEYS = [
+        'msg91_enabled',
+        'otp_test_mode_enabled',
+        'msg91_auth_key_encrypted',
+        'msg91_sender_id',
+        'msg91_template_customer_registration',
+        'msg91_template_customer_login',
+        'msg91_template_partner_registration',
+        'msg91_template_partner_login',
+        'msg91_template_partner_agreement',
+        'otp_expiry_minutes',
+        'otp_resend_cooldown_seconds',
+        'otp_max_attempts',
+        'otp_max_resend_attempts',
+        'otp_last_test_status',
+        'otp_last_test_message',
+        'otp_last_tested_at',
+        'otp_config_updated_at',
+    ];
+
+    /** @var array<string, mixed>|null */
+    protected ?array $otpSettingsCache = null;
+
+    public function clearCache(): void
+    {
+        $this->otpSettingsCache = null;
+    }
+
+    protected function getOtpSetting(string $key, mixed $default = null): mixed
+    {
+        if ($this->otpSettingsCache === null) {
+            $this->otpSettingsCache = Setting::whereIn('key', self::OTP_SETTING_KEYS)
+                ->pluck('value', 'key')
+                ->all();
+        }
+
+        return array_key_exists($key, $this->otpSettingsCache)
+            ? ($this->otpSettingsCache[$key] ?? $default)
+            : $default;
+    }
+
     public function isLocalOrTestingEnvironment(): bool
     {
         return app()->environment(['local', 'development', 'testing']);
@@ -18,7 +59,7 @@ class OtpConfigurationService
 
     public function isGatewayEnabled(): bool
     {
-        $val = Setting::get('msg91_enabled');
+        $val = $this->getOtpSetting('msg91_enabled');
         if ($val !== null) {
             return filter_var($val, FILTER_VALIDATE_BOOLEAN);
         }
@@ -32,7 +73,7 @@ class OtpConfigurationService
             return false;
         }
 
-        $val = Setting::get('otp_test_mode_enabled');
+        $val = $this->getOtpSetting('otp_test_mode_enabled');
         if ($val !== null) {
             return filter_var($val, FILTER_VALIDATE_BOOLEAN);
         }
@@ -64,7 +105,7 @@ class OtpConfigurationService
 
     public function getAuthKey(): string
     {
-        $encrypted = Setting::get('msg91_auth_key_encrypted');
+        $encrypted = $this->getOtpSetting('msg91_auth_key_encrypted');
         if (!empty($encrypted)) {
             try {
                 return Crypt::decryptString($encrypted);
@@ -98,7 +139,7 @@ class OtpConfigurationService
 
     public function getSenderId(): string
     {
-        return (string) (Setting::get('msg91_sender_id') ?? config('sms.msg91.sender_id', 'FNDEAL'));
+        return (string) ($this->getOtpSetting('msg91_sender_id') ?? config('sms.msg91.sender_id', 'FNDEAL'));
     }
 
     public function getBaseUrl(): string
@@ -112,7 +153,7 @@ class OtpConfigurationService
             return '';
         }
 
-        return (string) (Setting::get("msg91_template_{$purpose}") ?? config("sms.msg91.templates.{$purpose}", ''));
+        return (string) ($this->getOtpSetting("msg91_template_{$purpose}") ?? config("sms.msg91.templates.{$purpose}", ''));
     }
 
     public function getAllTemplates(): array
@@ -126,22 +167,22 @@ class OtpConfigurationService
 
     public function getExpiryMinutes(): int
     {
-        return max(1, (int) (Setting::get('otp_expiry_minutes') ?? config('sms.otp.expiry_minutes', 5)));
+        return max(1, (int) ($this->getOtpSetting('otp_expiry_minutes') ?? config('sms.otp.expiry_minutes', 5)));
     }
 
     public function getResendCooldownSeconds(): int
     {
-        return max(10, (int) (Setting::get('otp_resend_cooldown_seconds') ?? config('sms.otp.resend_cooldown_seconds', 60)));
+        return max(10, (int) ($this->getOtpSetting('otp_resend_cooldown_seconds') ?? config('sms.otp.resend_cooldown_seconds', 60)));
     }
 
     public function getMaxVerificationAttempts(): int
     {
-        return max(1, (int) (Setting::get('otp_max_attempts') ?? config('sms.otp.max_attempts', 5)));
+        return max(1, (int) ($this->getOtpSetting('otp_max_attempts') ?? config('sms.otp.max_attempts', 5)));
     }
 
     public function getMaxResendAttempts(): int
     {
-        return max(1, (int) (Setting::get('otp_max_resend_attempts') ?? config('sms.otp.max_resend_attempts', 3)));
+        return max(1, (int) ($this->getOtpSetting('otp_max_resend_attempts') ?? config('sms.otp.max_resend_attempts', 3)));
     }
 
     public function getMaxOtpsPerHour(): int
@@ -175,6 +216,7 @@ class OtpConfigurationService
         Setting::set('otp_max_attempts', (string) ($data['otp_max_attempts'] ?? 5), 'otp_gateway', 'OTP Max Verification Attempts');
         Setting::set('otp_max_resend_attempts', (string) ($data['otp_max_resend_attempts'] ?? 3), 'otp_gateway', 'OTP Max Resend Attempts');
         Setting::set('otp_config_updated_at', now()->toDateTimeString(), 'otp_gateway', 'Last OTP Config Update');
+        $this->clearCache();
     }
 
     public function recordGatewayTestResult(bool $success, string $message): void
@@ -182,6 +224,7 @@ class OtpConfigurationService
         Setting::set('otp_last_test_status', $success ? 'Passed' : 'Failed', 'otp_gateway', 'Last Gateway Test Status');
         Setting::set('otp_last_test_message', $message, 'otp_gateway', 'Last Gateway Test Message');
         Setting::set('otp_last_tested_at', now()->toDateTimeString(), 'otp_gateway', 'Last Gateway Tested At');
+        $this->clearCache();
     }
 
     public function getStatusSummary(): array
@@ -199,10 +242,10 @@ class OtpConfigurationService
             'resend_cooldown_seconds' => $this->getResendCooldownSeconds(),
             'max_attempts' => $this->getMaxVerificationAttempts(),
             'max_resend_attempts' => $this->getMaxResendAttempts(),
-            'last_test_status' => Setting::get('otp_last_test_status', 'Not Tested'),
-            'last_test_message' => Setting::get('otp_last_test_message', 'No gateway connection test recorded yet.'),
-            'last_tested_at' => Setting::get('otp_last_tested_at'),
-            'last_updated_at' => Setting::get('otp_config_updated_at'),
+            'last_test_status' => $this->getOtpSetting('otp_last_test_status', 'Not Tested'),
+            'last_test_message' => $this->getOtpSetting('otp_last_test_message', 'No gateway connection test recorded yet.'),
+            'last_tested_at' => $this->getOtpSetting('otp_last_tested_at'),
+            'last_updated_at' => $this->getOtpSetting('otp_config_updated_at'),
         ];
     }
 }

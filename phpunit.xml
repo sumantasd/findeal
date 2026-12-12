@@ -32,5 +32,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="ADMIN_ACCESS_PATH" value="test-admin-gate-9a8b7c"/>
+        <env name="DEVELOPER_ACCESS_PATH" value="test-dev-gate-1x2y3z"/>
     </php>
 </phpunit>

@@ -1,7 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Lending Network & Partner Banks | FINDEAL')
-@section('meta_description', 'Explore FINDEAL lending network featuring top Indian Banks and NBFCs including HDFC, SBI, ICICI, Axis Bank, and Bajaj Finserv.')
+@section('title', $cmsPage?->meta_title ?: 'Lending Network & Partner Banks | FINDEAL')
+@section('meta_description', $cmsPage?->meta_description ?: 'Explore FINDEAL lending network featuring top Indian Banks and NBFCs including HDFC, SBI, ICICI, Axis Bank, and Bajaj Finserv.')
+@if(!empty($cmsPage?->meta_keywords))
+    @section('meta_keywords', $cmsPage->meta_keywords)
+@endif
 
 @section('content')
 
@@ -21,15 +24,21 @@
             <span class="text-xs font-black tracking-widest uppercase text-[#F4511E]">INSTITUTIONAL NETWORK</span>
 
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#06345B] leading-[1.15] tracking-tight">
-                Our Lending <span class="text-[#F4511E]">Network</span>
+                @if(!empty($sections['main_heading']))
+                    {{ $sections['main_heading'] }}
+                @else
+                    Our Lending <span class="text-[#F4511E]">Network</span>
+                @endif
             </h1>
 
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-                Discover the institutional banks and registered NBFCs whose loan rates, schemes, and eligibility criteria are summarized on FINDEAL.
+                {{ $sections['subtitle'] ?? 'Discover the institutional banks and registered NBFCs whose loan rates, schemes, and eligibility criteria are summarized on FINDEAL.' }}
             </p>
         </div>
     </div>
 </div>
+
+@include('partials.cms-page-extras')
 
 <!-- 2. UNDERSTANDING LENDING PARTNERS -->
 <div class="py-16 bg-white">

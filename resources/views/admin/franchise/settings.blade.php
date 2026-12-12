@@ -64,6 +64,42 @@
             <div>&bull; Copy the Webhook Secret from Razorpay Dashboard &rarr; Webhooks and save it above.</div>
         </div>
 
+        <div class="pt-4 border-t border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="text-xs font-black text-[#06345B] uppercase tracking-wider">Leegality Aadhaar OTP eSign Configuration</h4>
+                    <p class="text-[11px] text-slate-500">Used in Step 5 of Partner Franchise Registration for Aadhaar OTP eSign.</p>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="leegality_enabled" value="1" @checked(old('leegality_enabled', $leegalityEnabled ?? false)) class="rounded border-slate-300 text-[#06345B]">
+                    <span>Enable Leegality eSign</span>
+                </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Leegality API Base URL</label>
+                    <input type="url" name="leegality_base_url" value="{{ old('leegality_base_url', $leegalityBaseUrl ?? 'https://app1.leegality.com/api/v3.0') }}" placeholder="https://app1.leegality.com/api/v3.0" class="w-full rounded-xl border-slate-200 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Leegality Workflow ID</label>
+                    <input type="text" name="leegality_workflow_id" value="{{ old('leegality_workflow_id', $leegalityWorkflowId ?? '') }}" placeholder="wkf_..." class="w-full rounded-xl border-slate-200 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Leegality Auth Token (Encrypted)</label>
+                    <input type="password" name="leegality_auth_token" value="" placeholder="{{ ($maskedLeegalityAuthToken ?? '') ?: 'Enter Leegality X-Auth-Token' }}" class="w-full rounded-xl border-slate-200 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Leegality Webhook Secret (Encrypted)</label>
+                    <input type="password" name="leegality_webhook_secret" value="" placeholder="{{ ($maskedLeegalityWebhookSecret ?? '') ?: 'Enter Leegality webhook secret' }}" class="w-full rounded-xl border-slate-200 text-xs font-mono">
+                </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                <div class="font-bold text-[#06345B]">Leegality Webhook Configuration:</div>
+                <div>&bull; <strong>Webhook URL:</strong> <code>{{ route('partner.franchise.leegality.webhook') }}</code></div>
+                <div>&bull; Leave Auth Token / Webhook Secret blank to keep the currently saved encrypted value.</div>
+            </div>
+        </div>
+
         <div class="pt-4 border-t border-slate-100">
             <label class="block text-xs font-bold text-slate-700 mb-1">Applicant Categories (one per line)</label>
             <textarea name="franchise_applicant_categories" rows="5" required class="w-full rounded-xl border-slate-200 text-xs font-medium">{{ old('franchise_applicant_categories', $categories) }}</textarea>

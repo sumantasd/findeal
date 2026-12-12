@@ -17,10 +17,23 @@ use Illuminate\Support\Str;
 
 class PublicController extends Controller
 {
+    protected function loadCmsPage(string $slug): array
+    {
+        $cmsPage = Page::where('slug', $slug)->first();
+
+        if ($cmsPage && !$cmsPage->is_published) {
+            abort(404);
+        }
+
+        return [
+            'cmsPage'  => $cmsPage,
+            'sections' => $cmsPage ? ($cmsPage->section_data ?? []) : [],
+        ];
+    }
+
     public function home()
     {
-        $page = Page::where('slug', 'home')->first();
-        $sections = $page ? ($page->section_data ?? []) : [];
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('home');
 
         $categories = LoanCategory::where('is_active', true)->orderBy('sort_order')->get();
         $featuredProducts = LoanProduct::with('category')->where('is_active', true)->where('is_featured', true)->get();
@@ -38,7 +51,7 @@ class PublicController extends Controller
             ->take(3)
             ->get();
 
-        return view('public.home', compact('sections', 'categories', 'featuredProducts', 'lenders', 'faqs', 'recentBlogs'));
+        return view('public.home', compact('cmsPage', 'sections', 'categories', 'featuredProducts', 'lenders', 'faqs', 'recentBlogs'));
     }
 
     public function productPage($slug)
@@ -80,6 +93,7 @@ class PublicController extends Controller
 
     public function compareLoans(Request $request)
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('compare-loans');
         $categoryId = $request->query('category');
         $categories = LoanCategory::where('is_active', true)->get();
         $query = LoanScheme::with(['product.category', 'lender'])->where('is_active', true);
@@ -92,7 +106,7 @@ class PublicController extends Controller
 
         $schemes = $query->get();
 
-        return view('public.compare', compact('categories', 'schemes', 'categoryId'));
+        return view('public.compare', compact('cmsPage', 'sections', 'categories', 'schemes', 'categoryId'));
     }
 
     // CREDIT CARD METHODS
@@ -177,13 +191,15 @@ class PublicController extends Controller
     // CALCULATORS METHOD
     public function calculators(Request $request, $type = null)
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('calculators');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.calculators', compact('type', 'loanCategories'));
+        return view('public.calculators', compact('cmsPage', 'sections', 'type', 'loanCategories'));
     }
 
     // RESOURCES METHODS
     public function resources($type = 'financial-guides')
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('resources');
         $categoriesConfig = ResourceHelper::getCategories();
         $documentChecklist = ResourceHelper::getDocumentChecklist();
         $glossaryTerms = ResourceHelper::getGlossaryTerms();
@@ -214,6 +230,7 @@ class PublicController extends Controller
         $loanCategories = LoanCategory::where('is_active', true)->get();
 
         return view('public.resources', compact(
+            'cmsPage', 'sections',
             'blogs', 'categories', 'faqs', 'type', 'loanCategories',
             'categoriesConfig', 'documentChecklist', 'glossaryTerms'
         ));
@@ -238,83 +255,96 @@ class PublicController extends Controller
     // COMPANY METHODS
     public function aboutUs()
     {
-        $page = Page::where('slug', 'about-us')->first();
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('about-us');
+        $page = $cmsPage;
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.about', compact('page', 'loanCategories'));
+        return view('public.company.about', compact('page', 'cmsPage', 'sections', 'loanCategories'));
     }
 
     public function missionVision()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('mission-vision');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.mission-vision', compact('loanCategories'));
+        return view('public.company.mission-vision', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function team()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('team');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.team', compact('loanCategories'));
+        return view('public.company.team', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function whyChooseUs()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('why-choose-us');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.why-choose-us', compact('loanCategories'));
+        return view('public.company.why-choose-us', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function lendingPartners()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('lending-partners');
         $lenders = Lender::where('is_active', true)->get();
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.lending-partners', compact('lenders', 'loanCategories'));
+        return view('public.company.lending-partners', compact('cmsPage', 'sections', 'lenders', 'loanCategories'));
     }
 
     public function businessEnquiry()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('business-enquiry');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.business-enquiry', compact('loanCategories'));
+        return view('public.company.business-enquiry', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function careers()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('careers');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.careers', compact('loanCategories'));
+        return view('public.company.careers', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function mediaPress()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('media-press');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.media-press', compact('loanCategories'));
+        return view('public.company.media-press', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function partnerWithUs()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('partner-with-us');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.partner-with-us', compact('loanCategories'));
+        return view('public.partner-with-us', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function becomeLoanDsa()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('become-loan-dsa');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.become-loan-dsa', compact('loanCategories'));
+        return view('public.company.become-loan-dsa', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function becomeLoanAgent()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('become-loan-agent');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.company.become-loan-agent', compact('loanCategories'));
+        return view('public.company.become-loan-agent', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function newsUpdates()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('news-updates');
         $loanCategories = LoanCategory::where('is_active', true)->get();
         $blogs = Blog::with('category')->where('is_published', true)->latest()->paginate(6);
-        return view('public.company.news-updates', compact('loanCategories', 'blogs'));
+        return view('public.company.news-updates', compact('cmsPage', 'sections', 'loanCategories', 'blogs'));
     }
 
     public function contact()
     {
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('contact');
         $loanCategories = LoanCategory::where('is_active', true)->get();
-        return view('public.contact', compact('loanCategories'));
+        return view('public.contact', compact('cmsPage', 'sections', 'loanCategories'));
     }
 
     public function submitContact(Request $request)
@@ -389,17 +419,20 @@ class PublicController extends Controller
 
     public function privacyPolicy()
     {
-        return view('public.legal.privacy-policy');
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('privacy-policy');
+        return view('public.legal.privacy-policy', compact('cmsPage', 'sections'));
     }
 
     public function termsConditions()
     {
-        return view('public.legal.terms-conditions');
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('terms-conditions');
+        return view('public.legal.terms-conditions', compact('cmsPage', 'sections'));
     }
 
     public function disclaimer()
     {
-        return view('public.legal.disclaimer');
+        ['cmsPage' => $cmsPage, 'sections' => $sections] = $this->loadCmsPage('disclaimer');
+        return view('public.legal.disclaimer', compact('cmsPage', 'sections'));
     }
 }
 
